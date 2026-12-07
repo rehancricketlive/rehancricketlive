@@ -16,21 +16,48 @@ concurrency:
 
 jobs:
   build:
+    name: Build Web Bundle
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js 22
+      - name: Verify lockfile exists
+        run: |
+          if [ ! -f "package-lock.json" ]; then
+            echo "::error::package-lock.json is missing at repository root."
+            exit 1
+          fi
+
+      - name: Setup Node.js 24
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '24'
           cache: 'npm'
+          cache-dependency-path: 'package-lock.json'
 
       - name: Install dependencies
         run: npm ci
 
-      - name: Type check
+      - name: Check Firebase env configuration (presence only)
+        env:
+          VITE_FIREBASE_API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}
+          VITE_FIREBASE_AUTH_DOMAIN: ${{ secrets.VITE_FIREBASE_AUTH_DOMAIN }}
+          VITE_FIREBASE_PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
+          VITE_FIREBASE_STORAGE_BUCKET: ${{ secrets.VITE_FIREBASE_STORAGE_BUCKET }}
+          VITE_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.VITE_FIREBASE_MESSAGING_SENDER_ID }}
+          VITE_FIREBASE_APP_ID: ${{ secrets.VITE_FIREBASE_APP_ID }}
+          VITE_FIREBASE_DATABASE_URL: ${{ secrets.VITE_FIREBASE_DATABASE_URL }}
+        run: |
+          for var in VITE_FIREBASE_API_KEY VITE_FIREBASE_AUTH_DOMAIN VITE_FIREBASE_PROJECT_ID VITE_FIREBASE_STORAGE_BUCKET VITE_FIREBASE_MESSAGING_SENDER_ID VITE_FIREBASE_APP_ID VITE_FIREBASE_DATABASE_URL; do
+            if [ -n "${!var}" ]; then
+              echo "$var=SET"
+            else
+              echo "::warning::$var is not set in GitHub Actions secrets; deployed site will show Firebase setup screen until configured."
+            fi
+          done
+
+      - name: Type check (TypeScript)
         run: npm run lint
 
       - name: Build production bundle
@@ -46,6 +73,15 @@ jobs:
           VITE_FIREBASE_VAPID_KEY: ${{ secrets.VITE_FIREBASE_VAPID_KEY }}
         run: npm run build
 
+      - name: Prepare GitHub Pages output
+        run: |
+          if [ ! -f "dist/index.html" ]; then
+            echo "::error::dist/index.html was not generated."
+            exit 1
+          fi
+          touch dist/.nojekyll
+          ls -la dist
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
@@ -55,6 +91,7 @@ jobs:
           path: dist
 
   deploy:
+    name: Deploy to GitHub Pages
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
