@@ -2,16 +2,20 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Rehan Cricket Live — Cricket Auction Management Platform</title>
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0B1F3A" />
+    <title>REHAN CRICKET LIVE — Cricket Auction Management Platform</title>
     <meta
       name="description"
-      content="Complete Cricket Auction Management Platform with Live Auction console, Admin Dashboard, Public Website portal, and OBS Broadcast Overlay."
+      content="Real-time Cricket Auction Management Platform with multi-tournament admin dashboard, live bidding engine, public team portal, and OBS broadcast overlays."
     />
-    <meta property="og:title" content="Rehan Cricket Live — Cricket Auction Management Platform" />
+    <meta property="og:title" content="REHAN CRICKET LIVE — Cricket Auction Management Platform" />
     <meta
       property="og:description"
-      content="Complete Cricket Auction Management Platform with Live Auction console, Admin Dashboard, Public Website portal, and OBS Broadcast Overlay."
+      content="Real-time Cricket Auction Management Platform with multi-tournament admin dashboard, live bidding engine, public team portal, and OBS broadcast overlays."
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -19,8 +23,19 @@
       href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('rcl_theme');
+          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (saved === 'dark' || (!saved && prefersDark)) {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
-  <body class="bg-[#F8FAFC] text-[#0F172A] antialiased selection:bg-[#0D6E4F]/15 selection:text-[#0D6E4F]">
+  <body class="bg-[#F4F7FB] dark:bg-[#081222] text-[#0B1F3A] dark:text-slate-100 antialiased selection:bg-[#1D4ED8]/15 selection:text-[#1D4ED8] dark:selection:bg-[#E5B84B]/20 dark:selection:text-[#E5B84B]">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

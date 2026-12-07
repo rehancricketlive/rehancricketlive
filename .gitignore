@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+functions/node_modules/
+
+# Build outputs
+dist/
+functions/lib/
+
+# Environment secrets (NEVER commit)
+.env
+.env.local
+.env.*.local
+functions/.env
+functions/.env.*
+
+# Firebase & Android artifacts
+.firebase/
+firebase-debug.log
+android/.gradle/
+android/app/build/
+android/build/
+android/local.properties
+
+# OS files
+.DS_Store
+Thumbs.db

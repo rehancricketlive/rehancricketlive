@@ -1,0 +1,34 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isAdmin() {
+      return request.auth != null && (
+        request.auth.token.role == 'super_admin' ||
+        request.auth.token.role == 'auction_admin'
+      );
+    }
+
+    function isValidImage() {
+      return request.resource != null
+        && request.resource.size <= 5 * 1024 * 1024
+        && (
+          request.resource.contentType == 'image/jpeg' ||
+          request.resource.contentType == 'image/png' ||
+          request.resource.contentType == 'image/webp'
+        );
+    }
+
+    match /{folder}/{tournamentId}/{fileName} {
+      allow read: if folder in ['players', 'teams', 'tournaments', 'sponsors', 'broadcast'];
+      allow write: if folder in ['players', 'teams', 'tournaments', 'sponsors', 'broadcast']
+        && isAdmin()
+        && isValidImage();
+      allow delete: if folder in ['players', 'teams', 'tournaments', 'sponsors', 'broadcast']
+        && isAdmin();
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
