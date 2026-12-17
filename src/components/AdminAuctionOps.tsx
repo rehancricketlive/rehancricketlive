@@ -95,17 +95,17 @@ export function AdminAuctionOps({
     : [];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* Status & Controls Header */}
-      <div className="bg-white dark:bg-[#0F1D33] border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex flex-wrap items-center justify-between gap-4">
+      <div className="bg-white dark:bg-[#111822] border border-stone-200 dark:border-white/[0.08] rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4 desk-panel">
         <div>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-stone-500 dark:text-slate-400">
             Real-Time Engine · Status:{' '}
-            <strong className="uppercase text-[#0B1F3A] dark:text-[#E5B84B]">
+            <strong className="uppercase text-[#059669] dark:text-[#10B981]">
               {liveAuction?.status ?? 'idle'}
             </strong>
           </p>
-          <p className="text-sm font-medium text-[#0B1F3A] dark:text-white mt-0.5">
+          <p className="text-sm font-medium text-stone-900 dark:text-white mt-0.5">
             {liveAuction?.lastEventMessage || 'Ready to conduct bidding'}
           </p>
         </div>
@@ -121,7 +121,7 @@ export function AdminAuctionOps({
                   'Auction is now LIVE.'
                 )
               }
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg cursor-pointer"
+              className="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#059669] hover:bg-[#047857] rounded-xl cursor-pointer"
             >
               <Play className="w-3.5 h-3.5" />
               {liveAuction?.status === 'paused' ? 'Resume Auction' : 'Start Auction'}
@@ -136,7 +136,7 @@ export function AdminAuctionOps({
                   'Auction paused.'
                 )
               }
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-amber-600 hover:bg-amber-700 rounded-lg cursor-pointer"
+              className="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-stone-950 bg-amber-400 hover:bg-amber-300 rounded-xl cursor-pointer"
             >
               <Pause className="w-3.5 h-3.5" />
               Pause Auction
@@ -153,7 +153,7 @@ export function AdminAuctionOps({
                   `Called ${poolPlayers[0].fullName} to block.`
                 )
               }
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#1D4ED8] hover:bg-[#1E40AF] rounded-lg cursor-pointer"
+              className="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-emerald-700 hover:bg-emerald-600 rounded-xl cursor-pointer"
             >
               Call Next Player
             </button>
@@ -168,7 +168,7 @@ export function AdminAuctionOps({
                 'Auction marked completed.'
               )
             }
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+            className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium border border-stone-200 dark:border-white/[0.1] rounded-xl hover:bg-stone-100 dark:hover:bg-white/[0.06] cursor-pointer"
           >
             <CheckCircle2 className="w-3.5 h-3.5" />
             Complete
@@ -177,38 +177,39 @@ export function AdminAuctionOps({
       </div>
 
       {error && (
-        <div className="p-3.5 rounded-lg bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 text-xs text-red-700 dark:text-red-200">
+        <div className="p-3.5 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 text-xs text-red-700 dark:text-red-200">
           {error}
         </div>
       )}
       {feedback && (
-        <div className="p-3.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 text-xs text-emerald-800 dark:text-emerald-200">
+        <div className="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 text-xs text-emerald-800 dark:text-emerald-200">
           {feedback}
         </div>
       )}
 
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
         {/* Left 8 cols: Current Block + Team Paddles */}
         <div className="xl:col-span-8 space-y-5">
           {currentPlayer ? (
             <>
-              <div className="bg-white dark:bg-[#0F1D33] border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
-                <div className="bg-[#0B1F3A] text-white px-6 py-5 flex flex-wrap items-center justify-between gap-4">
+              <div className="bg-white dark:bg-[#111822] border border-stone-200 dark:border-white/[0.08] rounded-2xl overflow-hidden desk-panel">
+                <div className="bg-gradient-to-r from-[#091512] via-[#0B1F19] to-[#0E1722] text-white px-6 py-5 flex flex-wrap items-center justify-between gap-4 border-b border-emerald-500/20">
                   <div className="flex items-center gap-4 min-w-0">
                     <SafeImage
                       src={currentPlayer.photoUrl}
                       alt={currentPlayer.fullName}
                       fallbackText={currentPlayer.fullName}
-                      className="w-16 h-16 rounded-xl"
+                      accentColor="#059669"
+                      className="w-16 h-16 rounded-xl ring-1 ring-white/15"
                     />
                     <div className="min-w-0">
-                      <p className="text-xs text-[#E5B84B]">
+                      <p className="text-xs font-medium text-amber-400">
                         {currentPlayer.playerCode} · {currentPlayer.categoryName} · {currentPlayer.role}
                       </p>
-                      <h2 className="text-2xl font-display font-bold truncate">
+                      <h2 className="text-3xl font-display font-extrabold uppercase tracking-wide truncate">
                         {currentPlayer.fullName}
                       </h2>
-                      <p className="text-xs text-slate-300">
+                      <p className="text-xs text-emerald-100/75">
                         Base {formatCurrency(currentPlayer.basePrice, currency, unit)} ·{' '}
                         {currentPlayer.stats.matches}M / {currentPlayer.stats.runs}R /{' '}
                         {currentPlayer.stats.wickets}W
@@ -216,19 +217,21 @@ export function AdminAuctionOps({
                     </div>
                   </div>
                   <div className="text-right">
-                    <p className="text-xs text-slate-400">Server Clock</p>
-                    <p className="text-3xl font-mono font-bold tabular-nums">
+                    <p className="text-[11px] uppercase tracking-wider text-emerald-300/75">
+                      Server Clock
+                    </p>
+                    <p className="text-3xl font-mono font-bold tabular-nums text-white">
                       00:{String(countdown).padStart(2, '0')}
                     </p>
                   </div>
                 </div>
 
-                <div className="p-5 flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800">
+                <div className="p-5 flex flex-wrap items-center justify-between gap-4 border-b border-stone-200 dark:border-white/[0.08]">
                   <div>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-stone-500 dark:text-slate-400">
                       {highestBidderTeam ? 'Current Highest Bid' : 'Awaiting Opening Bid'}
                     </p>
-                    <p className="text-3xl font-mono font-bold text-[#1D4ED8] dark:text-[#E5B84B] tabular-nums">
+                    <p className="text-4xl font-display font-extrabold text-[#059669] dark:text-[#10B981] tabular-nums">
                       {formatCurrency(
                         liveAuction?.currentBid ?? currentPlayer.basePrice,
                         currency,
@@ -236,7 +239,7 @@ export function AdminAuctionOps({
                       )}
                     </p>
                     {highestBidderTeam && (
-                      <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
+                      <p className="text-xs text-stone-600 dark:text-slate-300 mt-0.5">
                         Leading: <strong>{highestBidderTeam.name}</strong>
                       </p>
                     )}
@@ -244,7 +247,7 @@ export function AdminAuctionOps({
 
                   <div className="flex flex-wrap items-center gap-2">
                     <div className="inline-flex items-center gap-1.5 mr-2">
-                      <span className="text-xs text-slate-500">Increment</span>
+                      <span className="text-xs text-stone-500 dark:text-slate-400">Increment</span>
                       <input
                         type="number"
                         min={1}
@@ -256,7 +259,7 @@ export function AdminAuctionOps({
                             runAction(() => updateLiveBidIncrement(tournament.id, parsed));
                           }
                         }}
-                        className="w-16 px-2 py-1.5 text-xs font-mono text-right bg-white dark:bg-[#081222] border border-slate-200 dark:border-slate-700 rounded-md"
+                        className="w-16 px-2 py-1.5 text-xs font-mono text-right bg-stone-50 dark:bg-[#0B1017] border border-stone-200 dark:border-white/[0.1] rounded-lg"
                       />
                     </div>
                     <button
@@ -268,7 +271,7 @@ export function AdminAuctionOps({
                           `${currentPlayer.fullName} marked UNSOLD.`
                         )
                       }
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-red-700 dark:text-red-300 border border-red-200 dark:border-red-900 rounded-lg hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
+                      className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-red-700 dark:text-red-300 border border-red-200 dark:border-red-900 rounded-xl hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
                     >
                       <SkipForward className="w-3.5 h-3.5" />
                       Mark Unsold
@@ -291,7 +294,7 @@ export function AdminAuctionOps({
                           `${currentPlayer.fullName} SOLD to ${highestBidderTeam.name}!`
                         );
                       }}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 rounded-lg cursor-pointer"
+                      className="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#059669] hover:bg-[#047857] disabled:opacity-40 rounded-xl cursor-pointer"
                     >
                       <Gavel className="w-3.5 h-3.5" />
                       Confirm SOLD
@@ -330,10 +333,10 @@ export function AdminAuctionOps({
                         }
                         className={`text-left p-3.5 rounded-xl border transition-colors cursor-pointer disabled:cursor-not-allowed ${
                           isLeader
-                            ? 'bg-[#EBF3FC] dark:bg-[#132C4E] border-[#1D4ED8]'
+                            ? 'bg-emerald-50 dark:bg-[#059669]/20 border-[#059669] dark:border-[#10B981]'
                             : disabled
-                              ? 'bg-slate-50 dark:bg-[#081222] border-slate-200 dark:border-slate-800 opacity-55'
-                              : 'bg-white dark:bg-[#081222] border-slate-200 dark:border-slate-700 hover:border-[#1D4ED8]'
+                              ? 'bg-stone-50 dark:bg-[#0B1017] border-stone-200 dark:border-white/[0.06] opacity-55'
+                              : 'bg-stone-50 dark:bg-[#0B1017] border-stone-200 dark:border-white/[0.1] hover:border-[#059669] dark:hover:border-[#10B981]'
                         }`}
                       >
                         <div className="flex items-center justify-between gap-2">
@@ -347,7 +350,7 @@ export function AdminAuctionOps({
                             />
                             <span className="text-sm font-semibold truncate">{team.name}</span>
                           </div>
-                          <span className="text-[11px] font-mono font-semibold shrink-0 tabular-nums">
+                          <span className="text-[11px] font-mono font-semibold shrink-0 tabular-nums text-[#059669] dark:text-[#10B981]">
                             {isLeader
                               ? 'Leading'
                               : isFull
@@ -357,7 +360,7 @@ export function AdminAuctionOps({
                                   : formatCurrency(nextBidAmount, currency, unit)}
                           </span>
                         </div>
-                        <p className="mt-2 text-[11px] text-slate-500 flex justify-between font-mono tabular-nums">
+                        <p className="mt-2 text-[11px] text-stone-500 dark:text-slate-400 flex justify-between font-mono tabular-nums">
                           <span>
                             Squad {team.totalPlayers}/{team.maxSquadSize}
                           </span>
@@ -370,11 +373,11 @@ export function AdminAuctionOps({
               </div>
             </>
           ) : (
-            <div className="bg-white dark:bg-[#0F1D33] border border-slate-200 dark:border-slate-800 rounded-xl p-10 text-center space-y-3">
-              <p className="text-base font-display font-semibold text-[#0B1F3A] dark:text-white">
-                No player currently on the block
+            <div className="bg-white dark:bg-[#111822] border border-stone-200 dark:border-white/[0.08] rounded-2xl p-10 text-center space-y-2 desk-panel">
+              <p className="text-xl font-display font-bold uppercase tracking-wide text-stone-900 dark:text-white">
+                No Player Currently on the Block
               </p>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-stone-500 dark:text-slate-400">
                 Select any eligible player from the Auction Pool queue on the right to start bidding.
               </p>
             </div>
@@ -382,11 +385,11 @@ export function AdminAuctionOps({
 
           {/* Audited Revert / Undo Section */}
           {recentFinalized.length > 0 && (
-            <div className="bg-white dark:bg-[#0F1D33] border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-3">
-              <h3 className="text-sm font-semibold text-[#0B1F3A] dark:text-white">
+            <div className="bg-white dark:bg-[#111822] border border-stone-200 dark:border-white/[0.08] rounded-2xl p-5 space-y-3 desk-panel">
+              <h3 className="text-base font-display font-bold uppercase tracking-wide text-stone-900 dark:text-white">
                 Audited Lot Correction (Revert Finalized)
               </h3>
-              <div className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+              <div className="divide-y divide-stone-100 dark:divide-white/[0.06] text-xs">
                 {recentFinalized.map((p) => (
                   <div key={p.id} className="py-2.5 flex items-center justify-between gap-2">
                     <span>
@@ -399,7 +402,7 @@ export function AdminAuctionOps({
                     <button
                       type="button"
                       onClick={() => setRevertTarget(p)}
-                      className="inline-flex items-center gap-1 text-amber-700 dark:text-[#E5B84B] hover:underline cursor-pointer"
+                      className="inline-flex items-center gap-1 text-amber-600 dark:text-amber-400 hover:underline cursor-pointer"
                     >
                       <RotateCcw className="w-3 h-3" />
                       Revert
@@ -408,7 +411,7 @@ export function AdminAuctionOps({
                 ))}
               </div>
               {revertTarget && (
-                <div className="p-3 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 space-y-2">
+                <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 space-y-2">
                   <p className="text-xs font-medium">
                     Revert <strong>{revertTarget.fullName}</strong> to pool? This restores team
                     purse &amp; writes an immutable audit log entry.
@@ -418,7 +421,7 @@ export function AdminAuctionOps({
                     value={revertReason}
                     onChange={(e) => setRevertReason(e.target.value)}
                     placeholder="Required audit reason (e.g. accidental gavel click)"
-                    className="w-full px-3 py-1.5 text-xs bg-white dark:bg-[#081222] border border-slate-200 dark:border-slate-700 rounded-md"
+                    className="w-full px-3 py-1.5 text-xs bg-white dark:bg-[#0B1017] border border-stone-200 dark:border-white/[0.1] rounded-lg"
                   />
                   <div className="flex gap-2">
                     <button
@@ -436,7 +439,7 @@ export function AdminAuctionOps({
                           setRevertReason('');
                         }, 'Finalized lot reverted and logged.')
                       }
-                      className="px-3 py-1.5 text-xs font-semibold text-white bg-amber-700 rounded-md cursor-pointer disabled:opacity-40"
+                      className="px-3 py-1.5 text-xs font-semibold text-white bg-amber-600 rounded-lg cursor-pointer disabled:opacity-40"
                     >
                       Confirm Revert
                     </button>
@@ -446,7 +449,7 @@ export function AdminAuctionOps({
                         setRevertTarget(null);
                         setRevertReason('');
                       }}
-                      className="px-3 py-1.5 text-xs border border-slate-300 dark:border-slate-700 rounded-md cursor-pointer"
+                      className="px-3 py-1.5 text-xs border border-stone-300 dark:border-white/[0.12] rounded-lg cursor-pointer"
                     >
                       Cancel
                     </button>
@@ -459,9 +462,9 @@ export function AdminAuctionOps({
 
         {/* Right 4 cols: Eligible Queue & Current Bids */}
         <div className="xl:col-span-4 space-y-5">
-          <div className="bg-white dark:bg-[#0F1D33] border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
-            <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-              <h3 className="text-xs font-semibold text-[#0B1F3A] dark:text-white">
+          <div className="bg-white dark:bg-[#111822] border border-stone-200 dark:border-white/[0.08] rounded-2xl overflow-hidden desk-panel">
+            <div className="px-4 py-3 border-b border-stone-200 dark:border-white/[0.08] flex items-center justify-between">
+              <h3 className="text-sm font-display font-bold uppercase tracking-wide text-stone-900 dark:text-white">
                 Eligible Pool Queue ({poolPlayers.length})
               </h3>
               {unsoldPlayers.length > 0 && tournament.rules.allowReAuctionUnsold && (
@@ -474,21 +477,21 @@ export function AdminAuctionOps({
                       setFeedback(`Re-queued ${count} unsold players.`);
                     })
                   }
-                  className="text-[11px] font-medium text-[#1D4ED8] dark:text-[#E5B84B] hover:underline cursor-pointer"
+                  className="text-[11px] font-semibold text-[#059669] dark:text-[#10B981] hover:underline cursor-pointer"
                 >
                   Re-queue Unsold ({unsoldPlayers.length})
                 </button>
               )}
             </div>
             {poolPlayers.length === 0 ? (
-              <p className="p-6 text-xs text-slate-500 text-center">No eligible players waiting.</p>
+              <p className="p-6 text-xs text-stone-500 text-center">No eligible players waiting.</p>
             ) : (
-              <ul className="divide-y divide-slate-100 dark:divide-slate-800 max-h-72 overflow-y-auto text-xs">
+              <ul className="divide-y divide-stone-100 dark:divide-white/[0.06] max-h-72 overflow-y-auto text-xs">
                 {poolPlayers.map((p) => (
                   <li key={p.id} className="px-4 py-2.5 flex items-center justify-between gap-2">
                     <div className="min-w-0">
                       <p className="font-semibold truncate">{p.fullName}</p>
-                      <p className="text-[11px] text-slate-500 truncate">
+                      <p className="text-[11px] text-stone-500 dark:text-slate-400 truncate">
                         {p.playerCode} · {p.categoryName} · {p.role} ·{' '}
                         {formatCurrency(p.basePrice, currency, unit)}
                       </p>
@@ -502,7 +505,7 @@ export function AdminAuctionOps({
                           `${p.fullName} is now on the block.`
                         )
                       }
-                      className="px-2.5 py-1 text-[11px] font-medium border border-slate-300 dark:border-slate-700 rounded-md hover:border-[#1D4ED8] shrink-0 cursor-pointer"
+                      className="px-2.5 py-1 text-[11px] font-semibold border border-stone-200 dark:border-white/[0.12] rounded-lg hover:border-[#059669] hover:text-[#059669] shrink-0 cursor-pointer"
                     >
                       Call
                     </button>
@@ -512,25 +515,25 @@ export function AdminAuctionOps({
             )}
           </div>
 
-          <div className="bg-white dark:bg-[#0F1D33] border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
-            <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-              <h3 className="text-xs font-semibold text-[#0B1F3A] dark:text-white">
+          <div className="bg-white dark:bg-[#111822] border border-stone-200 dark:border-white/[0.08] rounded-2xl overflow-hidden desk-panel">
+            <div className="px-4 py-3 border-b border-stone-200 dark:border-white/[0.08] flex items-center justify-between">
+              <h3 className="text-sm font-display font-bold uppercase tracking-wide text-stone-900 dark:text-white">
                 Active Lot Bids ({currentBids.length})
               </h3>
             </div>
             {currentBids.length === 0 ? (
-              <p className="p-6 text-xs text-slate-500 text-center">No bids yet.</p>
+              <p className="p-6 text-xs text-stone-500 text-center">No bids yet.</p>
             ) : (
-              <ul className="divide-y divide-slate-100 dark:divide-slate-800 max-h-60 overflow-y-auto text-xs">
+              <ul className="divide-y divide-stone-100 dark:divide-white/[0.06] max-h-60 overflow-y-auto text-xs">
                 {currentBids.map((b) => (
                   <li key={b.id} className="px-4 py-2 flex items-center justify-between">
                     <span>
                       <strong>{b.teamShortCode}</strong> ·{' '}
-                      <span className="text-slate-400 font-mono">
+                      <span className="text-stone-400 font-mono">
                         {new Date(b.placedAt).toLocaleTimeString()}
                       </span>
                     </span>
-                    <span className="font-mono font-semibold tabular-nums">
+                    <span className="font-mono font-semibold tabular-nums text-[#059669] dark:text-[#10B981]">
                       {formatCurrency(b.amount, currency, unit)}
                     </span>
                   </li>

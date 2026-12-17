@@ -75,15 +75,15 @@ export function PlatformStyleProvider({ children }: { children: ReactNode }) {
     document.documentElement.setAttribute('data-ui', uiMode);
   }, [uiMode]);
 
-  // Sync native Capacitor Android StatusBar with Apple light/dark theme
+  // Sync native Capacitor Android StatusBar with Stadium light/dark theme
   useEffect(() => {
     if (!isNativeApk) return;
     StatusBar.setOverlaysWebView({ overlay: false }).catch(() => {});
     StatusBar.setStyle({
-      style: theme === 'dark' ? Style.Dark : Style.Light,
+      style: Style.Dark,
     }).catch(() => {});
     StatusBar.setBackgroundColor({
-      color: theme === 'dark' ? '#000000' : '#F2F2F7',
+      color: theme === 'dark' ? '#060A0F' : '#091512',
     }).catch(() => {});
   }, [isNativeApk, theme]);
 

@@ -25,13 +25,13 @@ export function FirebaseConfigScreen() {
 
   return (
     <div className="max-w-4xl mx-auto py-8 sm:py-12 space-y-6">
-      <section className="bg-white dark:bg-[#0F1D33] border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden">
-        <div className="bg-[#0B1F3A] text-white px-6 sm:px-8 py-6 flex flex-wrap items-start justify-between gap-4">
+      <section className="bg-white dark:bg-[#111822] border border-stone-200/80 dark:border-white/[0.08] rounded-2xl overflow-hidden desk-panel">
+        <div className="bg-[#06120F] text-white px-6 sm:px-8 py-6 flex flex-wrap items-start justify-between gap-4 border-b border-emerald-500/20">
           <div className="space-y-1.5">
-            <p className="text-xs font-medium text-[#E5B84B]">
+            <p className="text-xs font-semibold text-amber-400">
               Firebase Configuration Required · Project: {EXPECTED_PROJECT_ID}
             </p>
-            <h1 className="text-2xl sm:text-3xl font-display font-bold tracking-tight">
+            <h1 className="text-3xl font-display font-bold tracking-wide">
               Connect Your Existing Firebase Project
             </h1>
             <p className="text-sm text-slate-300 max-w-2xl">
@@ -40,7 +40,7 @@ export function FirebaseConfigScreen() {
               synchronization, authentication, and auction operations.
             </p>
           </div>
-          <ShieldAlert className="w-8 h-8 text-[#E5B84B] shrink-0" />
+          <ShieldAlert className="w-8 h-8 text-amber-400 shrink-0" />
         </div>
 
         <div className="p-6 sm:p-8 space-y-6">
@@ -52,14 +52,14 @@ export function FirebaseConfigScreen() {
 
           {firebaseServices.missingVars.length > 0 && (
             <div className="space-y-2">
-              <h2 className="text-sm font-semibold text-[#0B1F3A] dark:text-white">
+              <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
                 Missing Environment Variables ({firebaseServices.missingVars.length})
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {firebaseServices.missingVars.map((key) => (
                   <div
                     key={key}
-                    className="px-3.5 py-2 rounded-lg bg-[#F4F7FB] dark:bg-[#081222] border border-slate-200 dark:border-slate-800 font-mono text-xs text-[#0B1F3A] dark:text-slate-200"
+                    className="px-3.5 py-2 rounded-lg bg-stone-50 dark:bg-[#0B1017] border border-stone-200/80 dark:border-white/[0.08] font-mono text-xs text-slate-900 dark:text-slate-200"
                   >
                     {key}
                   </div>
@@ -70,26 +70,26 @@ export function FirebaseConfigScreen() {
 
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-sm font-semibold text-[#0B1F3A] dark:text-white">
+              <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
                 Target Realtime Database &amp; .env Template
               </h2>
               <button
                 type="button"
                 onClick={handleCopy}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#0B1F3A] dark:text-slate-200 bg-[#EBF3FC] dark:bg-slate-800 rounded-lg hover:bg-blue-100 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#059669] dark:text-[#10B981] bg-emerald-50 dark:bg-emerald-500/15 rounded-lg hover:opacity-90 transition-opacity cursor-pointer"
               >
-                {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                 {copied ? 'Copied' : 'Copy Template'}
               </button>
             </div>
-            <pre className="p-4 rounded-xl bg-[#0B1F3A] text-slate-100 text-xs font-mono overflow-x-auto leading-relaxed">
+            <pre className="p-4 rounded-xl bg-[#060C11] text-slate-100 text-xs font-mono overflow-x-auto leading-relaxed">
               {ENV_TEMPLATE}
             </pre>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-2 border-t border-slate-200 dark:border-slate-800 text-sm">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-2 border-t border-stone-200/80 dark:border-white/[0.08] text-sm">
             <div className="space-y-2">
-              <h3 className="font-semibold text-[#0B1F3A] dark:text-white">
+              <h3 className="font-semibold text-slate-900 dark:text-white">
                 Where to find these values
               </h3>
               <ol className="list-decimal list-inside space-y-1.5 text-slate-600 dark:text-slate-300 text-xs leading-relaxed">
@@ -102,28 +102,28 @@ export function FirebaseConfigScreen() {
             </div>
 
             <div className="space-y-2">
-              <h3 className="font-semibold text-[#0B1F3A] dark:text-white">
+              <h3 className="font-semibold text-slate-900 dark:text-white">
                 Included Project Files Ready to Deploy
               </h3>
               <ul className="space-y-1.5 text-slate-600 dark:text-slate-300 text-xs leading-relaxed">
-                <li><code className="font-mono text-[#1D4ED8] dark:text-[#E5B84B]">database.rules.json</code> — Role-based Realtime Database rules</li>
-                <li><code className="font-mono text-[#1D4ED8] dark:text-[#E5B84B]">storage.rules</code> — Image validation &amp; admin upload rules</li>
-                <li><code className="font-mono text-[#1D4ED8] dark:text-[#E5B84B]">functions/src/index.ts</code> — Atomic bidding, bootstrap &amp; WhatsApp OTP API</li>
-                <li><code className="font-mono text-[#1D4ED8] dark:text-[#E5B84B]">docs/FIREBASE_SETUP_GUIDE.md</code> — Complete step-by-step setup</li>
-                <li><code className="font-mono text-[#1D4ED8] dark:text-[#E5B84B]">docs/DATABASE_SCHEMA.md</code> — Multi-tournament RTDB schema</li>
+                <li><code className="font-mono text-[#059669] dark:text-[#10B981]">database.rules.json</code> — Role-based Realtime Database rules</li>
+                <li><code className="font-mono text-[#059669] dark:text-[#10B981]">storage.rules</code> — Image validation &amp; admin upload rules</li>
+                <li><code className="font-mono text-[#059669] dark:text-[#10B981]">functions/src/index.ts</code> — Atomic bidding, bootstrap &amp; WhatsApp OTP API</li>
+                <li><code className="font-mono text-[#059669] dark:text-[#10B981]">docs/FIREBASE_SETUP_GUIDE.md</code> — Complete step-by-step setup</li>
+                <li><code className="font-mono text-[#059669] dark:text-[#10B981]">docs/DATABASE_SCHEMA.md</code> — Multi-tournament RTDB schema</li>
               </ul>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-stone-200/80 dark:border-white/[0.08] text-xs text-slate-500 dark:text-slate-400">
             <span>
-              Database region: <strong className="text-[#0B1F3A] dark:text-slate-200">asia-southeast1 (Singapore)</strong> · No existing data was modified.
+              Database region: <strong className="text-slate-900 dark:text-slate-200">asia-southeast1 (Singapore)</strong> · No existing data was modified.
             </span>
             <a
               href={`https://console.firebase.google.com/project/${EXPECTED_PROJECT_ID}/settings/general`}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 font-semibold text-[#1D4ED8] dark:text-[#E5B84B] hover:underline"
+              className="inline-flex items-center gap-1.5 font-semibold text-[#059669] dark:text-[#10B981] hover:underline"
             >
               Open Firebase Console
               <ExternalLink className="w-3.5 h-3.5" />

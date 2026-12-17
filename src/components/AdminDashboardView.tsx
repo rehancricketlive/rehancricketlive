@@ -171,7 +171,7 @@ export function AdminDashboardView() {
     ownerName: '',
     managerName: '',
     managerUid: '',
-    color: '#1D4ED8',
+    color: '#059669',
     initialPurse: 500,
     maxSquadSize: 16,
   });
@@ -182,7 +182,7 @@ export function AdminDashboardView() {
     minBidIncrement: 5,
     maxPerTeam: 4,
     sortOrder: 1,
-    color: '#1D4ED8',
+    color: '#059669',
   });
 
   const [sponsorForm, setSponsorForm] = useState({
@@ -437,22 +437,27 @@ export function AdminDashboardView() {
       ? data.teams.filter((tm) => tm.id === profile.assignedTeamId)
       : data.teams;
 
+  const panelCls = `bg-white dark:bg-[#111822] border border-stone-200 dark:border-white/[0.08] rounded-2xl ${isApk ? 'field-card' : 'desk-panel'}`;
+  const inputCls = 'w-full px-3 py-2 bg-stone-50 dark:bg-[#0B1017] border border-stone-200 dark:border-white/[0.1] rounded-xl';
+  const primaryBtnCls = 'min-h-[40px] inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#059669] hover:bg-[#047857] rounded-xl cursor-pointer transition-colors';
+  const secondaryBtnCls = 'min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium bg-white dark:bg-[#111822] border border-stone-200 dark:border-white/[0.1] rounded-xl hover:border-[#059669] dark:hover:border-[#10B981] cursor-pointer';
+
   return (
     <div className={isApk ? 'grid grid-cols-1 gap-4 items-start' : 'grid grid-cols-1 lg:grid-cols-12 gap-6 items-start'}>
-      {/* Apple APK Horizontal Strip vs macOS Finder Sidebar Rail */}
+      {/* APK Module Ribbon vs Web Stadium Control Rail */}
       <aside
         className={`${
           isApk
-            ? 'rounded-[22px] bg-white dark:bg-[#1C1C1E] p-3.5'
-            : 'lg:col-span-3 xl:col-span-2 rounded-2xl bg-[#ECEEF2]/80 dark:bg-[#14171F]/90 backdrop-blur-md p-3.5 apple-web-window'
-        } border border-black/[0.06] dark:border-white/[0.08] space-y-3 no-print`}
+            ? 'rounded-2xl bg-white dark:bg-[#111822] p-3.5 field-card'
+            : 'lg:col-span-3 xl:col-span-2 rounded-2xl bg-white dark:bg-[#111822] p-3.5 desk-panel'
+        } border border-stone-200 dark:border-white/[0.08] space-y-3 no-print`}
       >
-        <div className={`px-2 py-2 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between ${isApk ? '' : 'lg:block'}`}>
+        <div className={`px-2 py-2 border-b border-stone-200 dark:border-white/[0.08] flex items-center justify-between ${isApk ? '' : 'lg:block'}`}>
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-[#0B1F3A] dark:text-white truncate">
+            <p className="text-sm font-semibold text-stone-900 dark:text-white truncate">
               {profile.displayName}
             </p>
-            <p className="text-[11px] font-mono text-[#007AFF] dark:text-[#0A84FF] uppercase">
+            <p className="text-[11px] font-mono text-[#059669] dark:text-[#10B981] uppercase">
               {profile.role.replace('_', ' ')}
             </p>
           </div>
@@ -467,13 +472,13 @@ export function AdminDashboardView() {
 
         {data.tournaments.length > 0 && (
           <div className="px-1">
-            <label className="block text-[11px] font-medium text-[#8E8E93] mb-1">
+            <label className="block text-[11px] font-medium text-stone-500 dark:text-slate-400 mb-1">
               Active Tournament
             </label>
             <select
               value={data.activeTournamentId}
               onChange={(e) => data.setSelectedTournamentId(e.target.value)}
-              className="w-full min-h-[44px] px-3 py-2 text-xs font-medium bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.1] rounded-xl"
+              className="w-full min-h-[44px] px-3 py-2 text-xs font-medium bg-stone-50 dark:bg-[#0B1017] border border-stone-200 dark:border-white/[0.1] rounded-xl"
             >
               {data.tournaments.map((item) => (
                 <option key={item.id} value={item.id}>
@@ -497,8 +502,8 @@ export function AdminDashboardView() {
                   onClick={() => setModule(item.id)}
                   className={`min-h-[42px] flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs font-medium whitespace-nowrap shrink-0 transition-all active:scale-95 cursor-pointer ${
                     active
-                      ? 'bg-[#007AFF] dark:bg-[#0A84FF] text-white font-semibold'
-                      : `${isApk ? 'bg-[#F2F2F7] dark:bg-[#2C2C2E]' : 'bg-white/70 lg:bg-transparent dark:bg-[#2C2C2E] lg:dark:bg-transparent'} text-slate-700 dark:text-slate-300 hover:bg-black/[0.04] dark:hover:bg-white/[0.06]`
+                      ? 'bg-[#059669] dark:bg-[#10B981] text-white dark:text-[#06120E] font-semibold'
+                      : `${isApk ? 'bg-stone-100 dark:bg-[#0B1017]' : 'bg-stone-100/80 lg:bg-transparent dark:bg-[#0B1017] lg:dark:bg-transparent'} text-stone-700 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-white/[0.06]`
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5 shrink-0" />
@@ -510,7 +515,7 @@ export function AdminDashboardView() {
           {isAuctionAdmin && (
             <Link
               to="/broadcast"
-              className="min-h-[42px] flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs font-medium whitespace-nowrap shrink-0 bg-[#F2F2F7] lg:bg-transparent dark:bg-[#2C2C2E] lg:dark:bg-transparent text-slate-700 dark:text-slate-300 hover:bg-black/[0.04] dark:hover:bg-white/[0.06]"
+              className="min-h-[42px] flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs font-medium whitespace-nowrap shrink-0 bg-stone-100 lg:bg-transparent dark:bg-[#0B1017] lg:dark:bg-transparent text-stone-700 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-white/[0.06]"
             >
               <Radio className="w-3.5 h-3.5 shrink-0" />
               <span>Broadcast Studio</span>
@@ -519,7 +524,7 @@ export function AdminDashboardView() {
         </nav>
 
         {!isApk && (
-          <div className="hidden lg:block pt-2 border-t border-black/[0.06] dark:border-white/[0.08]">
+          <div className="hidden lg:block pt-2 border-t border-stone-200 dark:border-white/[0.08]">
             <button
               type="button"
               onClick={signOut}
@@ -550,42 +555,42 @@ export function AdminDashboardView() {
         {module === 'overview' && (
           <div className="space-y-5 sm:space-y-6">
             <div>
-              <h1 className="text-[28px] sm:text-[32px] leading-tight font-display font-bold tracking-tight text-[#0B1F3A] dark:text-white">
+              <h1 className="text-3xl sm:text-4xl leading-none font-display font-extrabold uppercase tracking-wide text-stone-900 dark:text-white">
                 Dashboard Overview
               </h1>
-              <p className="text-xs text-[#8E8E93] mt-0.5">
+              <p className="text-xs text-stone-500 dark:text-slate-400 mt-1">
                 {t ? `${t.name} · ${t.season} · Status: ${t.status.toUpperCase()}` : 'No active tournament selected'}
               </p>
             </div>
 
-            <div className="grid grid-cols-2 lg:grid-cols-4 bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] rounded-[22px] divide-y lg:divide-y-0 lg:divide-x divide-black/[0.06] dark:divide-white/[0.08] overflow-hidden">
-              <div className="p-4 sm:p-5 border-r lg:border-r-0 border-black/[0.06] dark:border-white/[0.08]">
-                <p className="text-xs text-[#8E8E93]">Total Tournaments</p>
+            <div className={`grid grid-cols-2 lg:grid-cols-4 ${panelCls} divide-y lg:divide-y-0 lg:divide-x divide-stone-200 dark:divide-white/[0.08] overflow-hidden`}>
+              <div className="p-4 sm:p-5 border-r lg:border-r-0 border-stone-200 dark:border-white/[0.08]">
+                <p className="text-xs text-stone-500 dark:text-slate-400">Total Tournaments</p>
                 <p className="mt-1 text-2xl font-mono font-bold tabular-nums">{data.tournaments.length}</p>
-                <p className="text-[11px] text-[#8E8E93]">
+                <p className="text-[11px] text-stone-500 dark:text-slate-400">
                   {data.tournaments.filter((x) => x.status === 'live').length} active live
                 </p>
               </div>
               <div className="p-4 sm:p-5">
-                <p className="text-xs text-[#8E8E93]">Registered Players</p>
+                <p className="text-xs text-stone-500 dark:text-slate-400">Registered Players</p>
                 <p className="mt-1 text-2xl font-mono font-bold tabular-nums">{data.players.length}</p>
-                <p className="text-[11px] text-[#8E8E93]">
+                <p className="text-[11px] text-stone-500 dark:text-slate-400">
                   {soldPlayers.length} sold · {unsoldPlayers.length} unsold
                 </p>
               </div>
-              <div className="p-4 sm:p-5 border-r lg:border-r-0 border-black/[0.06] dark:border-white/[0.08]">
-                <p className="text-xs text-[#8E8E93]">Registered Teams</p>
+              <div className="p-4 sm:p-5 border-r lg:border-r-0 border-stone-200 dark:border-white/[0.08]">
+                <p className="text-xs text-stone-500 dark:text-slate-400">Registered Teams</p>
                 <p className="mt-1 text-2xl font-mono font-bold tabular-nums">{data.teams.length}</p>
-                <p className="text-[11px] text-[#8E8E93]">
+                <p className="text-[11px] text-stone-500 dark:text-slate-400">
                   {formatCurrency(totalRemainingPurse, currency, unit)} purse left
                 </p>
               </div>
               <div className="p-4 sm:p-5">
-                <p className="text-xs text-[#8E8E93]">Total Auction Spending</p>
-                <p className="mt-1 text-2xl font-mono font-bold tabular-nums text-[#007AFF] dark:text-[#0A84FF]">
+                <p className="text-xs text-stone-500 dark:text-slate-400">Total Auction Spending</p>
+                <p className="mt-1 text-2xl font-mono font-bold tabular-nums text-[#059669] dark:text-[#10B981]">
                   {formatCurrency(totalSpent, currency, unit)}
                 </p>
-                <p className="text-[11px] text-[#8E8E93] truncate">
+                <p className="text-[11px] text-stone-500 dark:text-slate-400 truncate">
                   {highestBuy
                     ? `Top: ${highestBuy.fullName} (${formatCurrency(highestBuy.soldPrice ?? 0, currency, unit)})`
                     : 'No purchases yet'}
@@ -594,20 +599,20 @@ export function AdminDashboardView() {
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6">
-              <section className="bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] rounded-[22px] overflow-hidden">
-                <div className="px-5 py-3.5 border-b border-black/[0.06] dark:border-white/[0.08]">
-                  <h2 className="text-sm font-semibold">Remaining Team Budgets</h2>
+              <section className={`${panelCls} overflow-hidden`}>
+                <div className="px-5 py-3.5 border-b border-stone-200 dark:border-white/[0.08]">
+                  <h2 className="text-base font-display font-bold uppercase tracking-wide">Remaining Team Budgets</h2>
                 </div>
                 {data.teams.length === 0 ? (
-                  <p className="p-6 text-xs text-[#8E8E93] text-center">No teams yet.</p>
+                  <p className="p-6 text-xs text-stone-500 dark:text-slate-400 text-center">No teams yet.</p>
                 ) : (
-                  <ul className="divide-y divide-black/[0.06] dark:divide-white/[0.08] text-xs">
+                  <ul className="divide-y divide-stone-100 dark:divide-white/[0.06] text-xs">
                     {data.teams.map((tm) => (
                       <li key={tm.id} className="px-5 py-3.5 flex items-center justify-between">
                         <span className="font-medium">
                           {tm.name} ({tm.totalPlayers}/{tm.maxSquadSize})
                         </span>
-                        <span className="font-mono font-semibold tabular-nums text-[#007AFF] dark:text-[#0A84FF]">
+                        <span className="font-mono font-semibold tabular-nums text-[#059669] dark:text-[#10B981]">
                           {formatCurrency(tm.remainingPurse, currency, unit)}
                         </span>
                       </li>
@@ -616,21 +621,21 @@ export function AdminDashboardView() {
                 )}
               </section>
 
-              <section className="bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] rounded-[22px] overflow-hidden">
-                <div className="px-5 py-3.5 border-b border-black/[0.06] dark:border-white/[0.08]">
-                  <h2 className="text-sm font-semibold">Recent Auction History</h2>
+              <section className={`${panelCls} overflow-hidden`}>
+                <div className="px-5 py-3.5 border-b border-stone-200 dark:border-white/[0.08]">
+                  <h2 className="text-base font-display font-bold uppercase tracking-wide">Recent Auction History</h2>
                 </div>
                 {data.history.length === 0 ? (
-                  <p className="p-6 text-xs text-slate-500 text-center">No finalized lots yet.</p>
+                  <p className="p-6 text-xs text-stone-500 dark:text-slate-400 text-center">No finalized lots yet.</p>
                 ) : (
-                  <ul className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+                  <ul className="divide-y divide-stone-100 dark:divide-white/[0.06] text-xs">
                     {data.history.slice(0, 8).map((h) => (
                       <li key={h.id} className="px-5 py-3 flex items-center justify-between gap-2">
                         <span className="truncate">
                           <strong>{h.playerName}</strong> · {h.outcome.toUpperCase()}
                           {h.teamName ? ` → ${h.teamName}` : ''}
                         </span>
-                        <span className="font-mono tabular-nums shrink-0">
+                        <span className="font-mono tabular-nums shrink-0 text-amber-600 dark:text-amber-400 font-semibold">
                           {h.finalPrice !== null
                             ? formatCurrency(h.finalPrice, currency, unit)
                             : '—'}
@@ -647,12 +652,12 @@ export function AdminDashboardView() {
         {/* TOURNAMENTS */}
         {module === 'tournaments' && isSuperAdmin && (
           <div className="space-y-6">
-            <h1 className="text-2xl font-display font-bold">Tournament Management</h1>
+            <h1 className="text-3xl font-display font-extrabold uppercase tracking-wide">Tournament Management</h1>
             <form
               onSubmit={handleCreateTournament}
-              className="bg-white dark:bg-[#0F1D33] border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-4"
+              className={`${panelCls} p-6 space-y-4`}
             >
-              <h2 className="text-sm font-semibold">Create New Tournament</h2>
+              <h2 className="text-base font-display font-bold uppercase tracking-wide">Create New Tournament</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
                 <label className="space-y-1">
                   <span>Tournament Name</span>
@@ -661,7 +666,7 @@ export function AdminDashboardView() {
                     value={tForm.name}
                     onChange={(e) => setTForm({ ...tForm, name: e.target.value })}
                     placeholder="Rehan Premier League"
-                    className="w-full px-3 py-2 bg-white dark:bg-[#081222] border border-slate-200 dark:border-slate-700 rounded-lg"
+                    className={inputCls}
                   />
                 </label>
                 <label className="space-y-1">
@@ -670,7 +675,7 @@ export function AdminDashboardView() {
                     required
                     value={tForm.season}
                     onChange={(e) => setTForm({ ...tForm, season: e.target.value })}
-                    className="w-full px-3 py-2 bg-white dark:bg-[#081222] border border-slate-200 dark:border-slate-700 rounded-lg"
+                    className={inputCls}
                   />
                 </label>
                 <label className="space-y-1">
@@ -679,7 +684,7 @@ export function AdminDashboardView() {
                     value={tForm.venue}
                     onChange={(e) => setTForm({ ...tForm, venue: e.target.value })}
                     placeholder="Lahore"
-                    className="w-full px-3 py-2 bg-white dark:bg-[#081222] border border-slate-200 dark:border-slate-700 rounded-lg"
+                    className={inputCls}
                   />
                 </label>
                 <label className="space-y-1">
@@ -687,7 +692,7 @@ export function AdminDashboardView() {
                   <select
                     value={tForm.currency}
                     onChange={(e) => setTForm({ ...tForm, currency: e.target.value as CurrencyCode })}
-                    className="w-full px-3 py-2 bg-white dark:bg-[#081222] border border-slate-200 dark:border-slate-700 rounded-lg"
+                    className={inputCls}
                   >
                     <option value="PKR">PKR (Rs)</option>
                     <option value="INR">INR (₹)</option>
@@ -701,7 +706,7 @@ export function AdminDashboardView() {
                     type="date"
                     value={tForm.startDate}
                     onChange={(e) => setTForm({ ...tForm, startDate: e.target.value })}
-                    className="w-full px-3 py-2 bg-white dark:bg-[#081222] border border-slate-200 dark:border-slate-700 rounded-lg"
+                    className={inputCls}
                   />
                 </label>
                 <label className="space-y-1">
@@ -710,7 +715,7 @@ export function AdminDashboardView() {
                     type="date"
                     value={tForm.endDate}
                     onChange={(e) => setTForm({ ...tForm, endDate: e.target.value })}
-                    className="w-full px-3 py-2 bg-white dark:bg-[#081222] border border-slate-200 dark:border-slate-700 rounded-lg"
+                    className={inputCls}
                   />
                 </label>
                 <label className="space-y-1">
@@ -720,7 +725,7 @@ export function AdminDashboardView() {
                     min={10}
                     value={tForm.defaultTeamPurse}
                     onChange={(e) => setTForm({ ...tForm, defaultTeamPurse: Number(e.target.value) })}
-                    className="w-full px-3 py-2 font-mono bg-white dark:bg-[#081222] border border-slate-200 dark:border-slate-700 rounded-lg"
+                    className={`${inputCls} font-mono`}
                   />
                 </label>
                 <label className="space-y-1">
@@ -730,26 +735,26 @@ export function AdminDashboardView() {
                     min={10}
                     value={tForm.countdownSeconds}
                     onChange={(e) => setTForm({ ...tForm, countdownSeconds: Number(e.target.value) })}
-                    className="w-full px-3 py-2 font-mono bg-white dark:bg-[#081222] border border-slate-200 dark:border-slate-700 rounded-lg"
+                    className={`${inputCls} font-mono`}
                   />
                 </label>
               </div>
               <button
                 type="submit"
                 disabled={busy}
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#1D4ED8] hover:bg-[#1E40AF] rounded-lg cursor-pointer"
+                className={primaryBtnCls}
               >
                 <Plus className="w-3.5 h-3.5" />
                 Create Tournament
               </button>
             </form>
 
-            <div className="bg-white dark:bg-[#0F1D33] border border-slate-200 dark:border-slate-800 rounded-xl divide-y divide-slate-100 dark:divide-slate-800">
+            <div className={`${panelCls} divide-y divide-stone-100 dark:divide-white/[0.06]`}>
               {data.tournaments.map((item) => (
                 <div key={item.id} className="p-4 flex flex-wrap items-center justify-between gap-4 text-sm">
                   <div>
                     <p className="font-semibold">{item.name}</p>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-stone-500 dark:text-slate-400">
                       {item.season} · {item.venue || 'No venue'} · {item.rules.currency}
                     </p>
                   </div>
@@ -761,7 +766,7 @@ export function AdminDashboardView() {
                           status: e.target.value as TournamentStatus,
                         }).then(() => notify('ok', 'Tournament status updated.'))
                       }
-                      className="px-2.5 py-1 text-xs bg-white dark:bg-[#081222] border border-slate-200 dark:border-slate-700 rounded-md"
+                      className="px-2.5 py-1.5 text-xs bg-stone-50 dark:bg-[#0B1017] border border-stone-200 dark:border-white/[0.1] rounded-lg"
                     >
                       <option value="draft">Draft</option>
                       <option value="scheduled">Scheduled</option>
@@ -778,7 +783,7 @@ export function AdminDashboardView() {
                             notify('ok', `Deleted ${item.name}.`);
                           })
                         }
-                        className="px-2.5 py-1 text-xs font-semibold text-white bg-red-600 rounded-md cursor-pointer"
+                        className="px-2.5 py-1 text-xs font-semibold text-white bg-red-600 rounded-lg cursor-pointer"
                       >
                         Confirm Delete
                       </button>
@@ -786,7 +791,7 @@ export function AdminDashboardView() {
                       <button
                         type="button"
                         onClick={() => setConfirmDeleteId(item.id)}
-                        className="p-1.5 text-slate-400 hover:text-red-600 cursor-pointer"
+                        className="p-1.5 text-stone-400 hover:text-red-600 cursor-pointer"
                         aria-label={`Delete ${item.name}`}
                       >
                         <Trash2 className="w-4 h-4" />
@@ -814,7 +819,7 @@ export function AdminDashboardView() {
               serverOffsetMs={data.serverOffsetMs}
             />
           ) : (
-            <p className="text-sm text-slate-500">Create a tournament first.</p>
+            <p className="text-sm text-stone-500">Create a tournament first.</p>
           )
         )}
 
@@ -822,9 +827,9 @@ export function AdminDashboardView() {
         {module === 'players' && isAuctionAdmin && t && (
           <div className="space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h1 className="text-2xl font-display font-bold">Player Management</h1>
+              <h1 className="text-3xl font-display font-extrabold uppercase tracking-wide">Player Management</h1>
               <div className="flex items-center gap-2">
-                <label className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium bg-white dark:bg-[#0F1D33] border border-slate-200 dark:border-slate-700 rounded-lg cursor-pointer">
+                <label className={secondaryBtnCls}>
                   <Upload className="w-3.5 h-3.5" />
                   <span>Bulk Import CSV</span>
                   <input
@@ -841,7 +846,7 @@ export function AdminDashboardView() {
                 <button
                   type="button"
                   onClick={() => exportPlayersCsv(t, data.players, data.teams)}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium bg-white dark:bg-[#0F1D33] border border-slate-200 dark:border-slate-700 rounded-lg cursor-pointer"
+                  className={secondaryBtnCls}
                 >
                   <Download className="w-3.5 h-3.5" />
                   Export CSV
@@ -851,17 +856,17 @@ export function AdminDashboardView() {
 
             <form
               onSubmit={handleSavePlayer}
-              className="bg-white dark:bg-[#0F1D33] border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-3 text-xs"
+              className={`${panelCls} p-5 space-y-3 text-xs`}
             >
               <div className="flex items-center justify-between">
-                <h2 className="text-sm font-semibold">
+                <h2 className="text-base font-display font-bold uppercase tracking-wide">
                   {editingPlayer ? `Edit Player: ${editingPlayer.fullName}` : 'Register Player'}
                 </h2>
                 {editingPlayer && (
                   <button
                     type="button"
                     onClick={() => setEditingPlayer(null)}
-                    className="text-slate-500 hover:underline cursor-pointer"
+                    className="text-stone-500 hover:underline cursor-pointer"
                   >
                     Cancel Edit
                   </button>
@@ -873,18 +878,18 @@ export function AdminDashboardView() {
                   placeholder="Full Name *"
                   value={pForm.fullName}
                   onChange={(e) => setPForm({ ...pForm, fullName: e.target.value })}
-                  className="px-3 py-2 bg-white dark:bg-[#081222] border border-slate-200 dark:border-slate-700 rounded-lg"
+                  className={inputCls}
                 />
                 <input
                   placeholder="Player ID (auto)"
                   value={pForm.playerCode}
                   onChange={(e) => setPForm({ ...pForm, playerCode: e.target.value })}
-                  className="px-3 py-2 font-mono bg-white dark:bg-[#081222] border border-slate-200 dark:border-slate-700 rounded-lg"
+                  className={`${inputCls} font-mono`}
                 />
                 <select
                   value={pForm.role}
                   onChange={(e) => setPForm({ ...pForm, role: e.target.value as PlayingRole })}
-                  className="px-3 py-2 bg-white dark:bg-[#081222] border border-slate-200 dark:border-slate-700 rounded-lg"
+                  className={inputCls}
                 >
                   <option value="Batsman">Batsman</option>
                   <option value="Bowler">Bowler</option>
@@ -901,7 +906,7 @@ export function AdminDashboardView() {
                       basePrice: cat?.defaultBasePrice ?? pForm.basePrice,
                     });
                   }}
-                  className="px-3 py-2 bg-white dark:bg-[#081222] border border-slate-200 dark:border-slate-700 rounded-lg"
+                  className={inputCls}
                 >
                   {data.categories.map((c) => (
                     <option key={c.id} value={c.id}>
@@ -913,35 +918,35 @@ export function AdminDashboardView() {
                   placeholder="City"
                   value={pForm.city}
                   onChange={(e) => setPForm({ ...pForm, city: e.target.value })}
-                  className="px-3 py-2 bg-white dark:bg-[#081222] border border-slate-200 dark:border-slate-700 rounded-lg"
+                  className={inputCls}
                 />
                 <input
                   type="number"
                   placeholder="Base Price"
                   value={pForm.basePrice}
                   onChange={(e) => setPForm({ ...pForm, basePrice: Number(e.target.value) })}
-                  className="px-3 py-2 font-mono bg-white dark:bg-[#081222] border border-slate-200 dark:border-slate-700 rounded-lg"
+                  className={`${inputCls} font-mono`}
                 />
                 <input
                   type="number"
                   placeholder="Matches"
                   value={pForm.matches}
                   onChange={(e) => setPForm({ ...pForm, matches: Number(e.target.value) })}
-                  className="px-3 py-2 font-mono bg-white dark:bg-[#081222] border border-slate-200 dark:border-slate-700 rounded-lg"
+                  className={`${inputCls} font-mono`}
                 />
                 <input
                   type="number"
                   placeholder="Runs"
                   value={pForm.runs}
                   onChange={(e) => setPForm({ ...pForm, runs: Number(e.target.value) })}
-                  className="px-3 py-2 font-mono bg-white dark:bg-[#081222] border border-slate-200 dark:border-slate-700 rounded-lg"
+                  className={`${inputCls} font-mono`}
                 />
                 <input
                   type="number"
                   placeholder="Wickets"
                   value={pForm.wickets}
                   onChange={(e) => setPForm({ ...pForm, wickets: Number(e.target.value) })}
-                  className="px-3 py-2 font-mono bg-white dark:bg-[#081222] border border-slate-200 dark:border-slate-700 rounded-lg"
+                  className={`${inputCls} font-mono`}
                 />
                 <input
                   type="number"
@@ -949,7 +954,7 @@ export function AdminDashboardView() {
                   placeholder="Strike Rate"
                   value={pForm.strikeRate}
                   onChange={(e) => setPForm({ ...pForm, strikeRate: Number(e.target.value) })}
-                  className="px-3 py-2 font-mono bg-white dark:bg-[#081222] border border-slate-200 dark:border-slate-700 rounded-lg"
+                  className={`${inputCls} font-mono`}
                 />
                 <select
                   value={pForm.registrationStatus}
@@ -959,13 +964,13 @@ export function AdminDashboardView() {
                       registrationStatus: e.target.value as PlayerRegistrationStatus,
                     })
                   }
-                  className="px-3 py-2 bg-white dark:bg-[#081222] border border-slate-200 dark:border-slate-700 rounded-lg"
+                  className={inputCls}
                 >
                   <option value="eligible">Eligible</option>
                   <option value="pending">Pending</option>
                   <option value="ineligible">Ineligible</option>
                 </select>
-                <label className="inline-flex items-center justify-center gap-1.5 px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg cursor-pointer">
+                <label className="inline-flex items-center justify-center gap-1.5 px-3 py-2 border border-stone-200 dark:border-white/[0.1] rounded-xl cursor-pointer hover:border-[#059669]">
                   <Upload className="w-3.5 h-3.5" />
                   <span>{pForm.photoUrl ? 'Photo Ready' : 'Upload Photo'}</span>
                   <input
@@ -987,13 +992,13 @@ export function AdminDashboardView() {
                 </label>
               </div>
               <div className="flex items-center justify-between pt-1">
-                <p className="text-[11px] text-slate-400">
+                <p className="text-[11px] text-stone-400">
                   CSV format: Full Name, Role, City, Base Price, Category, Matches, Runs, Wickets
                 </p>
                 <button
                   type="submit"
                   disabled={busy}
-                  className="px-4 py-2 text-xs font-semibold text-white bg-[#1D4ED8] hover:bg-[#1E40AF] rounded-lg cursor-pointer"
+                  className={primaryBtnCls}
                 >
                   {editingPlayer ? 'Update Player' : 'Save Player'}
                 </button>
@@ -1002,7 +1007,7 @@ export function AdminDashboardView() {
 
             <div className="flex flex-wrap items-center gap-3">
               <div className="relative">
-                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   value={pSearch}
                   onChange={(e) => {
@@ -1010,7 +1015,7 @@ export function AdminDashboardView() {
                     setPPage(1);
                   }}
                   placeholder="Search players..."
-                  className="pl-9 pr-3 py-2 text-xs bg-white dark:bg-[#0F1D33] border border-slate-200 dark:border-slate-700 rounded-lg w-60"
+                  className="pl-9 pr-3 py-2 text-xs bg-white dark:bg-[#111822] border border-stone-200 dark:border-white/[0.1] rounded-xl w-60"
                 />
               </div>
               <select
@@ -1019,7 +1024,7 @@ export function AdminDashboardView() {
                   setPCatFilter(e.target.value);
                   setPPage(1);
                 }}
-                className="px-3 py-2 text-xs bg-white dark:bg-[#0F1D33] border border-slate-200 dark:border-slate-700 rounded-lg"
+                className="px-3 py-2 text-xs bg-white dark:bg-[#111822] border border-stone-200 dark:border-white/[0.1] rounded-xl"
               >
                 <option value="all">All Categories</option>
                 {data.categories.map((c) => (
@@ -1030,11 +1035,11 @@ export function AdminDashboardView() {
               </select>
             </div>
 
-            <div className="bg-white dark:bg-[#0F1D33] border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
+            <div className={`${panelCls} overflow-hidden`}>
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
-                    <tr className="border-b border-slate-200 dark:border-slate-800 bg-[#F4F7FB] dark:bg-[#081222] text-slate-500">
+                    <tr className="border-b border-stone-200 dark:border-white/[0.08] bg-stone-50 dark:bg-[#0B1017] text-stone-500 dark:text-slate-400">
                       <th className="py-2.5 px-4">Player</th>
                       <th className="py-2.5 px-3">Role · Category</th>
                       <th className="py-2.5 px-3">Eligibility</th>
@@ -1043,7 +1048,7 @@ export function AdminDashboardView() {
                       <th className="py-2.5 px-4 text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                  <tbody className="divide-y divide-stone-100 dark:divide-white/[0.06]">
                     {pagedPlayers.map((p) => (
                       <tr key={p.id}>
                         <td className="py-2.5 px-4">
@@ -1056,7 +1061,7 @@ export function AdminDashboardView() {
                             />
                             <div>
                               <p className="font-semibold">{p.fullName}</p>
-                              <p className="text-[11px] text-slate-500">{p.playerCode}</p>
+                              <p className="text-[11px] text-stone-500 dark:text-slate-400">{p.playerCode}</p>
                             </div>
                           </div>
                         </td>
@@ -1099,7 +1104,7 @@ export function AdminDashboardView() {
                                 economy: p.stats.economy,
                               });
                             }}
-                            className="text-[#1D4ED8] dark:text-[#E5B84B] hover:underline cursor-pointer"
+                            className="text-[#059669] dark:text-[#10B981] font-semibold hover:underline cursor-pointer"
                           >
                             Edit
                           </button>
@@ -1123,7 +1128,7 @@ export function AdminDashboardView() {
                 </table>
               </div>
               {totalPages > 1 && (
-                <div className="px-4 py-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs">
+                <div className="px-4 py-3 border-t border-stone-200 dark:border-white/[0.08] flex items-center justify-between text-xs">
                   <span>
                     Page {pPage} of {totalPages}
                   </span>
@@ -1132,7 +1137,7 @@ export function AdminDashboardView() {
                       type="button"
                       disabled={pPage <= 1}
                       onClick={() => setPPage((n) => n - 1)}
-                      className="px-2.5 py-1 border rounded disabled:opacity-40 cursor-pointer"
+                      className="px-2.5 py-1 border border-stone-200 dark:border-white/[0.12] rounded-lg disabled:opacity-40 cursor-pointer"
                     >
                       Prev
                     </button>
@@ -1140,7 +1145,7 @@ export function AdminDashboardView() {
                       type="button"
                       disabled={pPage >= totalPages}
                       onClick={() => setPPage((n) => n + 1)}
-                      className="px-2.5 py-1 border rounded disabled:opacity-40 cursor-pointer"
+                      className="px-2.5 py-1 border border-stone-200 dark:border-white/[0.12] rounded-lg disabled:opacity-40 cursor-pointer"
                     >
                       Next
                     </button>
@@ -1154,7 +1159,7 @@ export function AdminDashboardView() {
         {/* TEAMS */}
         {module === 'teams' && t && (
           <div className="space-y-5">
-            <h1 className="text-2xl font-display font-bold">Team Management</h1>
+            <h1 className="text-3xl font-display font-extrabold uppercase tracking-wide">Team Management</h1>
             {isAuctionAdmin && (
               <form
                 onSubmit={async (e) => {
@@ -1173,7 +1178,7 @@ export function AdminDashboardView() {
                       ownerName: '',
                       managerName: '',
                       managerUid: '',
-                      color: '#1D4ED8',
+                      color: '#059669',
                       initialPurse: t.rules.defaultTeamPurse,
                       maxSquadSize: t.rules.maxSquadSize,
                     });
@@ -1184,16 +1189,16 @@ export function AdminDashboardView() {
                     setBusy(false);
                   }
                 }}
-                className="bg-white dark:bg-[#0F1D33] border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-3 text-xs"
+                className={`${panelCls} p-5 space-y-3 text-xs`}
               >
-                <h2 className="text-sm font-semibold">Add Franchise</h2>
+                <h2 className="text-base font-display font-bold uppercase tracking-wide">Add Franchise</h2>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   <input
                     required
                     placeholder="Team Name *"
                     value={teamForm.name}
                     onChange={(e) => setTeamForm({ ...teamForm, name: e.target.value })}
-                    className="px-3 py-2 bg-white dark:bg-[#081222] border border-slate-200 dark:border-slate-700 rounded-lg"
+                    className={inputCls}
                   />
                   <input
                     required
@@ -1203,19 +1208,19 @@ export function AdminDashboardView() {
                     onChange={(e) =>
                       setTeamForm({ ...teamForm, shortCode: e.target.value.toUpperCase() })
                     }
-                    className="px-3 py-2 font-mono uppercase bg-white dark:bg-[#081222] border border-slate-200 dark:border-slate-700 rounded-lg"
+                    className={`${inputCls} font-mono uppercase`}
                   />
                   <input
                     placeholder="Owner Name"
                     value={teamForm.ownerName}
                     onChange={(e) => setTeamForm({ ...teamForm, ownerName: e.target.value })}
-                    className="px-3 py-2 bg-white dark:bg-[#081222] border border-slate-200 dark:border-slate-700 rounded-lg"
+                    className={inputCls}
                   />
                   <input
                     placeholder="Manager Name"
                     value={teamForm.managerName}
                     onChange={(e) => setTeamForm({ ...teamForm, managerName: e.target.value })}
-                    className="px-3 py-2 bg-white dark:bg-[#081222] border border-slate-200 dark:border-slate-700 rounded-lg"
+                    className={inputCls}
                   />
                   <input
                     type="number"
@@ -1225,7 +1230,7 @@ export function AdminDashboardView() {
                     onChange={(e) =>
                       setTeamForm({ ...teamForm, initialPurse: Number(e.target.value) })
                     }
-                    className="px-3 py-2 font-mono bg-white dark:bg-[#081222] border border-slate-200 dark:border-slate-700 rounded-lg"
+                    className={`${inputCls} font-mono`}
                   />
                   <input
                     type="number"
@@ -1235,15 +1240,15 @@ export function AdminDashboardView() {
                     onChange={(e) =>
                       setTeamForm({ ...teamForm, maxSquadSize: Number(e.target.value) })
                     }
-                    className="px-3 py-2 font-mono bg-white dark:bg-[#081222] border border-slate-200 dark:border-slate-700 rounded-lg"
+                    className={`${inputCls} font-mono`}
                   />
                   <input
                     type="color"
                     value={teamForm.color}
                     onChange={(e) => setTeamForm({ ...teamForm, color: e.target.value })}
-                    className="h-[34px] w-full p-1 bg-white dark:bg-[#081222] border border-slate-200 dark:border-slate-700 rounded-lg"
+                    className="h-[38px] w-full p-1 bg-stone-50 dark:bg-[#0B1017] border border-stone-200 dark:border-white/[0.1] rounded-xl"
                   />
-                  <label className="inline-flex items-center justify-center gap-1.5 px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg cursor-pointer">
+                  <label className="inline-flex items-center justify-center gap-1.5 px-3 py-2 border border-stone-200 dark:border-white/[0.1] rounded-xl cursor-pointer hover:border-[#059669]">
                     <Upload className="w-3.5 h-3.5" />
                     <span>{teamForm.logoUrl ? 'Logo Ready' : 'Upload Logo'}</span>
                     <input
@@ -1267,14 +1272,14 @@ export function AdminDashboardView() {
                 <button
                   type="submit"
                   disabled={busy}
-                  className="px-4 py-2 text-xs font-semibold text-white bg-[#1D4ED8] hover:bg-[#1E40AF] rounded-lg cursor-pointer"
+                  className={primaryBtnCls}
                 >
                   Save Franchise
                 </button>
               </form>
             )}
 
-            <div className="bg-white dark:bg-[#0F1D33] border border-slate-200 dark:border-slate-800 rounded-xl divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+            <div className={`${panelCls} divide-y divide-stone-100 dark:divide-white/[0.06] text-xs`}>
               {visibleTeams.map((tm) => (
                 <div key={tm.id} className="p-4 flex flex-wrap items-center justify-between gap-4">
                   <div className="flex items-center gap-3">
@@ -1289,7 +1294,7 @@ export function AdminDashboardView() {
                       <p className="text-sm font-semibold">
                         {tm.name} ({tm.shortCode})
                       </p>
-                      <p className="text-slate-500">
+                      <p className="text-stone-500 dark:text-slate-400">
                         Owner: {tm.ownerName || '—'} · Manager: {tm.managerName || '—'}
                       </p>
                     </div>
@@ -1298,7 +1303,7 @@ export function AdminDashboardView() {
                     <span>
                       Squad {tm.totalPlayers}/{tm.maxSquadSize}
                     </span>
-                    <span className="font-semibold text-[#1D4ED8] dark:text-[#E5B84B]">
+                    <span className="font-semibold text-[#059669] dark:text-[#10B981]">
                       Left {formatCurrency(tm.remainingPurse, currency, unit)}
                     </span>
                     {isAuctionAdmin && (
@@ -1326,7 +1331,7 @@ export function AdminDashboardView() {
         {/* CATEGORIES */}
         {module === 'categories' && isSuperAdmin && t && (
           <div className="space-y-5">
-            <h1 className="text-2xl font-display font-bold">Player Categories</h1>
+            <h1 className="text-3xl font-display font-extrabold uppercase tracking-wide">Player Categories</h1>
             <form
               onSubmit={async (e) => {
                 e.preventDefault();
@@ -1335,49 +1340,49 @@ export function AdminDashboardView() {
                 setCatForm((prev) => ({ ...prev, name: '', sortOrder: data.categories.length + 2 }));
                 notify('ok', 'Category saved.');
               }}
-              className="bg-white dark:bg-[#0F1D33] border border-slate-200 dark:border-slate-800 rounded-xl p-5 grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs items-end"
+              className={`${panelCls} p-5 grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs items-end`}
             >
               <input
                 required
                 placeholder="Category Name *"
                 value={catForm.name}
                 onChange={(e) => setCatForm({ ...catForm, name: e.target.value })}
-                className="px-3 py-2 bg-white dark:bg-[#081222] border border-slate-200 dark:border-slate-700 rounded-lg"
+                className={inputCls}
               />
               <input
                 type="number"
                 placeholder="Default Base"
                 value={catForm.defaultBasePrice}
                 onChange={(e) => setCatForm({ ...catForm, defaultBasePrice: Number(e.target.value) })}
-                className="px-3 py-2 font-mono bg-white dark:bg-[#081222] border border-slate-200 dark:border-slate-700 rounded-lg"
+                className={`${inputCls} font-mono`}
               />
               <input
                 type="number"
                 placeholder="Min Increment"
                 value={catForm.minBidIncrement}
                 onChange={(e) => setCatForm({ ...catForm, minBidIncrement: Number(e.target.value) })}
-                className="px-3 py-2 font-mono bg-white dark:bg-[#081222] border border-slate-200 dark:border-slate-700 rounded-lg"
+                className={`${inputCls} font-mono`}
               />
               <input
                 type="number"
                 placeholder="Max Per Team"
                 value={catForm.maxPerTeam}
                 onChange={(e) => setCatForm({ ...catForm, maxPerTeam: Number(e.target.value) })}
-                className="px-3 py-2 font-mono bg-white dark:bg-[#081222] border border-slate-200 dark:border-slate-700 rounded-lg"
+                className={`${inputCls} font-mono`}
               />
               <button
                 type="submit"
-                className="px-4 py-2 font-semibold text-white bg-[#1D4ED8] rounded-lg cursor-pointer"
+                className={primaryBtnCls}
               >
                 Add Category
               </button>
             </form>
-            <div className="bg-white dark:bg-[#0F1D33] border border-slate-200 dark:border-slate-800 rounded-xl divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+            <div className={`${panelCls} divide-y divide-stone-100 dark:divide-white/[0.06] text-xs`}>
               {data.categories.map((c) => (
                 <div key={c.id} className="px-5 py-3 flex items-center justify-between">
                   <div>
                     <strong className="text-sm">{c.name}</strong>
-                    <span className="text-slate-500 ml-2 font-mono">
+                    <span className="text-stone-500 dark:text-slate-400 ml-2 font-mono">
                       Base {formatCurrency(c.defaultBasePrice, currency, unit)} · Inc +{c.minBidIncrement} · Max {c.maxPerTeam}/team
                     </span>
                   </div>
@@ -1398,11 +1403,11 @@ export function AdminDashboardView() {
         {module === 'bids' && t && (
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h1 className="text-2xl font-display font-bold">Bid History</h1>
+              <h1 className="text-3xl font-display font-extrabold uppercase tracking-wide">Bid History</h1>
               <button
                 type="button"
                 onClick={() => exportBidsCsv(t, data.bids)}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium bg-white dark:bg-[#0F1D33] border border-slate-200 dark:border-slate-700 rounded-lg cursor-pointer"
+                className={secondaryBtnCls}
               >
                 <Download className="w-3.5 h-3.5" />
                 Export Bids CSV
@@ -1412,29 +1417,29 @@ export function AdminDashboardView() {
               value={bidSearch}
               onChange={(e) => setBidSearch(e.target.value)}
               placeholder="Filter by player or team..."
-              className="px-3 py-2 text-xs bg-white dark:bg-[#0F1D33] border border-slate-200 dark:border-slate-700 rounded-lg w-64"
+              className="px-3 py-2 text-xs bg-white dark:bg-[#111822] border border-stone-200 dark:border-white/[0.1] rounded-xl w-64"
             />
-            <div className="bg-white dark:bg-[#0F1D33] border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
+            <div className={`${panelCls} overflow-hidden`}>
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="border-b border-slate-200 dark:border-slate-800 bg-[#F4F7FB] dark:bg-[#081222] text-slate-500">
+                  <tr className="border-b border-stone-200 dark:border-white/[0.08] bg-stone-50 dark:bg-[#0B1017] text-stone-500 dark:text-slate-400">
                     <th className="py-2.5 px-4">Time</th>
                     <th className="py-2.5 px-3">Player</th>
                     <th className="py-2.5 px-3">Team</th>
                     <th className="py-2.5 px-4 text-right">Amount</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                <tbody className="divide-y divide-stone-100 dark:divide-white/[0.06]">
                   {filteredBids.slice(0, 100).map((b) => (
                     <tr key={b.id}>
-                      <td className="py-2.5 px-4 font-mono text-slate-500">
+                      <td className="py-2.5 px-4 font-mono text-stone-500 dark:text-slate-400">
                         {new Date(b.placedAt).toLocaleString()}
                       </td>
                       <td className="py-2.5 px-3 font-medium">{b.playerName}</td>
                       <td className="py-2.5 px-3">
                         {b.teamName} ({b.teamShortCode})
                       </td>
-                      <td className="py-2.5 px-4 text-right font-mono font-semibold tabular-nums">
+                      <td className="py-2.5 px-4 text-right font-mono font-semibold tabular-nums text-[#059669] dark:text-[#10B981]">
                         {formatCurrency(b.amount, currency, unit)}
                       </td>
                     </tr>
@@ -1448,7 +1453,7 @@ export function AdminDashboardView() {
         {/* PURSE & SQUADS */}
         {module === 'purses' && t && (
           <div className="space-y-4">
-            <h1 className="text-2xl font-display font-bold">Team Purse &amp; Squad Ledger</h1>
+            <h1 className="text-3xl font-display font-extrabold uppercase tracking-wide">Team Purse &amp; Squad Ledger</h1>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {visibleTeams.map((tm) => {
                 const roster = data.players.filter(
@@ -1457,29 +1462,29 @@ export function AdminDashboardView() {
                 return (
                   <div
                     key={tm.id}
-                    className="bg-white dark:bg-[#0F1D33] border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-3"
+                    className={`${panelCls} p-5 space-y-3`}
                   >
                     <div className="flex items-center justify-between">
-                      <span className="font-display font-bold text-base">{tm.name}</span>
-                      <span className="font-mono text-xs text-[#1D4ED8] dark:text-[#E5B84B] font-semibold">
+                      <span className="font-display font-bold text-lg uppercase tracking-wide">{tm.name}</span>
+                      <span className="font-mono text-xs text-[#059669] dark:text-[#10B981] font-semibold">
                         {formatCurrency(tm.remainingPurse, currency, unit)} left
                       </span>
                     </div>
-                    <p className="text-xs text-slate-500 font-mono">
+                    <p className="text-xs text-stone-500 dark:text-slate-400 font-mono">
                       Spent {formatCurrency(tm.totalSpent, currency, unit)} /{' '}
                       {formatCurrency(tm.initialPurse, currency, unit)} · {tm.totalPlayers}/
                       {tm.maxSquadSize} players
                     </p>
-                    <ul className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+                    <ul className="divide-y divide-stone-100 dark:divide-white/[0.06] text-xs">
                       {roster.length === 0 ? (
-                        <li className="py-2 text-slate-400">No players purchased yet.</li>
+                        <li className="py-2 text-stone-400">No players purchased yet.</li>
                       ) : (
                         roster.map((p) => (
                           <li key={p.id} className="py-1.5 flex justify-between">
                             <span>
                               {p.fullName} · {p.role}
                             </span>
-                            <span className="font-mono">
+                            <span className="font-mono font-semibold text-amber-600 dark:text-amber-400">
                               {formatCurrency(p.soldPrice ?? 0, currency, unit)}
                             </span>
                           </li>
@@ -1496,7 +1501,7 @@ export function AdminDashboardView() {
         {/* SPONSORS */}
         {module === 'sponsors' && isAuctionAdmin && t && (
           <div className="space-y-5">
-            <h1 className="text-2xl font-display font-bold">Sponsor Management</h1>
+            <h1 className="text-3xl font-display font-extrabold uppercase tracking-wide">Sponsor Management</h1>
             <form
               onSubmit={async (e) => {
                 e.preventDefault();
@@ -1512,22 +1517,22 @@ export function AdminDashboardView() {
                 });
                 notify('ok', 'Sponsor added.');
               }}
-              className="bg-white dark:bg-[#0F1D33] border border-slate-200 dark:border-slate-800 rounded-xl p-5 grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs"
+              className={`${panelCls} p-5 grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs`}
             >
               <input
                 required
                 placeholder="Sponsor Name *"
                 value={sponsorForm.name}
                 onChange={(e) => setSponsorForm({ ...sponsorForm, name: e.target.value })}
-                className="px-3 py-2 bg-white dark:bg-[#081222] border border-slate-200 dark:border-slate-700 rounded-lg"
+                className={inputCls}
               />
               <input
                 placeholder="Tier Label"
                 value={sponsorForm.tierLabel}
                 onChange={(e) => setSponsorForm({ ...sponsorForm, tierLabel: e.target.value })}
-                className="px-3 py-2 bg-white dark:bg-[#081222] border border-slate-200 dark:border-slate-700 rounded-lg"
+                className={inputCls}
               />
-              <label className="inline-flex items-center justify-center gap-1.5 px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg cursor-pointer">
+              <label className="inline-flex items-center justify-center gap-1.5 px-3 py-2 border border-stone-200 dark:border-white/[0.1] rounded-xl cursor-pointer hover:border-[#059669]">
                 <Upload className="w-3.5 h-3.5" />
                 <span>{sponsorForm.bannerUrl ? 'Banner Ready' : 'Upload Banner'}</span>
                 <input
@@ -1544,12 +1549,12 @@ export function AdminDashboardView() {
               </label>
               <button
                 type="submit"
-                className="px-4 py-2 font-semibold text-white bg-[#1D4ED8] rounded-lg cursor-pointer"
+                className={primaryBtnCls}
               >
                 Add Sponsor
               </button>
             </form>
-            <div className="bg-white dark:bg-[#0F1D33] border border-slate-200 dark:border-slate-800 rounded-xl divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+            <div className={`${panelCls} divide-y divide-stone-100 dark:divide-white/[0.06] text-xs`}>
               {data.sponsors.map((s) => (
                 <div key={s.id} className="px-5 py-3 flex items-center justify-between">
                   <span>
@@ -1571,7 +1576,7 @@ export function AdminDashboardView() {
         {/* NOTIFICATIONS */}
         {module === 'notifications' && isAuctionAdmin && (
           <div className="space-y-5">
-            <h1 className="text-2xl font-display font-bold">Notifications &amp; Announcements</h1>
+            <h1 className="text-3xl font-display font-extrabold uppercase tracking-wide">Notifications &amp; Announcements</h1>
             <form
               onSubmit={async (e) => {
                 e.preventDefault();
@@ -1585,14 +1590,14 @@ export function AdminDashboardView() {
                 setNotifForm({ title: '', message: '' });
                 notify('ok', 'Announcement broadcast to in-app notification center.');
               }}
-              className="bg-white dark:bg-[#0F1D33] border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-3 text-xs"
+              className={`${panelCls} p-5 space-y-3 text-xs`}
             >
               <input
                 required
                 placeholder="Announcement Title"
                 value={notifForm.title}
                 onChange={(e) => setNotifForm({ ...notifForm, title: e.target.value })}
-                className="w-full px-3 py-2 bg-white dark:bg-[#081222] border border-slate-200 dark:border-slate-700 rounded-lg"
+                className={inputCls}
               />
               <textarea
                 required
@@ -1600,26 +1605,26 @@ export function AdminDashboardView() {
                 placeholder="Message to publish to live viewers and teams..."
                 value={notifForm.message}
                 onChange={(e) => setNotifForm({ ...notifForm, message: e.target.value })}
-                className="w-full px-3 py-2 bg-white dark:bg-[#081222] border border-slate-200 dark:border-slate-700 rounded-lg"
+                className={inputCls}
               />
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-[11px] text-slate-500">
+                <span className="text-[11px] text-stone-500 dark:text-slate-400">
                   Browser push notifications require configuring FCM &amp; <code className="font-mono">VITE_FIREBASE_VAPID_KEY</code>.
                 </span>
                 <button
                   type="submit"
-                  className="px-4 py-2 font-semibold text-white bg-[#1D4ED8] rounded-lg cursor-pointer"
+                  className={primaryBtnCls}
                 >
                   Publish Notification
                 </button>
               </div>
             </form>
-            <div className="bg-white dark:bg-[#0F1D33] border border-slate-200 dark:border-slate-800 rounded-xl divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+            <div className={`${panelCls} divide-y divide-stone-100 dark:divide-white/[0.06] text-xs`}>
               {data.notifications.map((n) => (
                 <div key={n.id} className="px-5 py-3">
                   <p className="font-semibold">{n.title}</p>
-                  <p className="text-slate-600 dark:text-slate-300 mt-0.5">{n.message}</p>
-                  <p className="text-[10px] font-mono text-slate-400 mt-1">
+                  <p className="text-stone-600 dark:text-slate-300 mt-0.5">{n.message}</p>
+                  <p className="text-[10px] font-mono text-stone-400 mt-1">
                     {n.type} · {new Date(n.createdAt).toLocaleString()}
                   </p>
                 </div>
@@ -1632,12 +1637,12 @@ export function AdminDashboardView() {
         {module === 'reports' && t && (
           <div className="space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3 no-print">
-              <h1 className="text-2xl font-display font-bold">Analytics &amp; Reports</h1>
+              <h1 className="text-3xl font-display font-extrabold uppercase tracking-wide">Analytics &amp; Reports</h1>
               <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
                   onClick={() => exportPlayersCsv(t, data.players, data.teams)}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium bg-white dark:bg-[#0F1D33] border border-slate-200 dark:border-slate-700 rounded-lg cursor-pointer"
+                  className={secondaryBtnCls}
                 >
                   <Download className="w-3.5 h-3.5" />
                   CSV
@@ -1645,7 +1650,7 @@ export function AdminDashboardView() {
                 <button
                   type="button"
                   onClick={() => exportExcelWorkbook(t, data.players, data.teams)}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium bg-white dark:bg-[#0F1D33] border border-slate-200 dark:border-slate-700 rounded-lg cursor-pointer"
+                  className={secondaryBtnCls}
                 >
                   <FileSpreadsheet className="w-3.5 h-3.5" />
                   Excel (.xls)
@@ -1653,7 +1658,7 @@ export function AdminDashboardView() {
                 <button
                   type="button"
                   onClick={triggerPrintPdfReport}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-white bg-[#1D4ED8] rounded-lg cursor-pointer"
+                  className={primaryBtnCls}
                 >
                   <Printer className="w-3.5 h-3.5" />
                   Export PDF
@@ -1661,45 +1666,45 @@ export function AdminDashboardView() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 bg-white dark:bg-[#0F1D33] border border-slate-200 dark:border-slate-800 rounded-xl divide-x divide-slate-200 dark:divide-slate-800">
+            <div className={`grid grid-cols-2 sm:grid-cols-4 ${panelCls} divide-x divide-stone-200 dark:divide-white/[0.08]`}>
               <div className="p-4">
-                <p className="text-xs text-slate-500">Sold / Unsold</p>
+                <p className="text-xs text-stone-500 dark:text-slate-400">Sold / Unsold</p>
                 <p className="text-lg font-mono font-bold tabular-nums">
                   {soldPlayers.length} / {unsoldPlayers.length}
                 </p>
               </div>
               <div className="p-4">
-                <p className="text-xs text-slate-500">Total Spend</p>
-                <p className="text-lg font-mono font-bold tabular-nums">
+                <p className="text-xs text-stone-500 dark:text-slate-400">Total Spend</p>
+                <p className="text-lg font-mono font-bold tabular-nums text-[#059669] dark:text-[#10B981]">
                   {formatCurrency(totalSpent, currency, unit)}
                 </p>
               </div>
               <div className="p-4">
-                <p className="text-xs text-slate-500">Average Price</p>
+                <p className="text-xs text-stone-500 dark:text-slate-400">Average Price</p>
                 <p className="text-lg font-mono font-bold tabular-nums">
                   {formatCurrency(avgPrice, currency, unit)}
                 </p>
               </div>
               <div className="p-4">
-                <p className="text-xs text-slate-500">Total Bids Logged</p>
+                <p className="text-xs text-stone-500 dark:text-slate-400">Total Bids Logged</p>
                 <p className="text-lg font-mono font-bold tabular-nums">{data.bids.length}</p>
               </div>
             </div>
 
-            <div className="bg-white dark:bg-[#0F1D33] border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
-              <div className="px-5 py-3 border-b border-slate-200 dark:border-slate-800 text-sm font-semibold">
+            <div className={`${panelCls} overflow-hidden`}>
+              <div className="px-5 py-3 border-b border-stone-200 dark:border-white/[0.08] text-base font-display font-bold uppercase tracking-wide">
                 Highest Purchases
               </div>
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="border-b border-slate-200 dark:border-slate-800 bg-[#F4F7FB] dark:bg-[#081222] text-slate-500">
+                  <tr className="border-b border-stone-200 dark:border-white/[0.08] bg-stone-50 dark:bg-[#0B1017] text-stone-500 dark:text-slate-400">
                     <th className="py-2.5 px-4">Player</th>
                     <th className="py-2.5 px-3">Category</th>
                     <th className="py-2.5 px-3">Team</th>
                     <th className="py-2.5 px-4 text-right">Final Price</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                <tbody className="divide-y divide-stone-100 dark:divide-white/[0.06]">
                   {[...soldPlayers]
                     .sort((a, b) => (b.soldPrice ?? 0) - (a.soldPrice ?? 0))
                     .slice(0, 15)
@@ -1710,7 +1715,7 @@ export function AdminDashboardView() {
                         <td className="py-2.5 px-3">
                           {p.soldToTeamId ? teamMap.get(p.soldToTeamId)?.name ?? '—' : '—'}
                         </td>
-                        <td className="py-2.5 px-4 text-right font-mono font-semibold tabular-nums">
+                        <td className="py-2.5 px-4 text-right font-mono font-semibold tabular-nums text-[#059669] dark:text-[#10B981]">
                           {formatCurrency(p.soldPrice ?? 0, currency, unit)}
                         </td>
                       </tr>
@@ -1724,7 +1729,7 @@ export function AdminDashboardView() {
         {/* ADMINISTRATORS */}
         {module === 'admins' && isSuperAdmin && (
           <div className="space-y-5">
-            <h1 className="text-2xl font-display font-bold">Administrator &amp; Role Management</h1>
+            <h1 className="text-3xl font-display font-extrabold uppercase tracking-wide">Administrator &amp; Role Management</h1>
             <form
               onSubmit={async (e) => {
                 e.preventDefault();
@@ -1748,31 +1753,31 @@ export function AdminDashboardView() {
                 });
                 notify('ok', 'Role saved to /roles.');
               }}
-              className="bg-white dark:bg-[#0F1D33] border border-slate-200 dark:border-slate-800 rounded-xl p-5 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs"
+              className={`${panelCls} p-5 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs`}
             >
               <input
                 required
                 placeholder="Firebase User UID *"
                 value={roleForm.targetUid}
                 onChange={(e) => setRoleForm({ ...roleForm, targetUid: e.target.value })}
-                className="px-3 py-2 font-mono bg-white dark:bg-[#081222] border border-slate-200 dark:border-slate-700 rounded-lg"
+                className={`${inputCls} font-mono`}
               />
               <input
                 placeholder="Email"
                 value={roleForm.email}
                 onChange={(e) => setRoleForm({ ...roleForm, email: e.target.value })}
-                className="px-3 py-2 bg-white dark:bg-[#081222] border border-slate-200 dark:border-slate-700 rounded-lg"
+                className={inputCls}
               />
               <input
                 placeholder="Display Name"
                 value={roleForm.displayName}
                 onChange={(e) => setRoleForm({ ...roleForm, displayName: e.target.value })}
-                className="px-3 py-2 bg-white dark:bg-[#081222] border border-slate-200 dark:border-slate-700 rounded-lg"
+                className={inputCls}
               />
               <select
                 value={roleForm.role}
                 onChange={(e) => setRoleForm({ ...roleForm, role: e.target.value as UserRole })}
-                className="px-3 py-2 bg-white dark:bg-[#081222] border border-slate-200 dark:border-slate-700 rounded-lg"
+                className={inputCls}
               >
                 <option value="super_admin">SUPER ADMIN</option>
                 <option value="auction_admin">AUCTION ADMIN</option>
@@ -1784,27 +1789,27 @@ export function AdminDashboardView() {
                 onChange={(e) =>
                   setRoleForm({ ...roleForm, status: e.target.value as 'active' | 'suspended' })
                 }
-                className="px-3 py-2 bg-white dark:bg-[#081222] border border-slate-200 dark:border-slate-700 rounded-lg"
+                className={inputCls}
               >
                 <option value="active">Active</option>
                 <option value="suspended">Suspended</option>
               </select>
               <button
                 type="submit"
-                className="px-4 py-2 font-semibold text-white bg-[#1D4ED8] rounded-lg cursor-pointer"
+                className={primaryBtnCls}
               >
                 Assign Role
               </button>
             </form>
 
-            <div className="bg-white dark:bg-[#0F1D33] border border-slate-200 dark:border-slate-800 rounded-xl divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+            <div className={`${panelCls} divide-y divide-stone-100 dark:divide-white/[0.06] text-xs`}>
               {rolesList.map((r) => (
                 <div key={r.uid} className="px-5 py-3 flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <p className="font-semibold">{r.displayName || r.email || r.uid}</p>
-                    <p className="font-mono text-[11px] text-slate-500">{r.uid}</p>
+                    <p className="font-mono text-[11px] text-stone-500 dark:text-slate-400">{r.uid}</p>
                   </div>
-                  <span className="font-mono uppercase font-semibold text-[#1D4ED8] dark:text-[#E5B84B]">
+                  <span className="font-mono uppercase font-semibold text-[#059669] dark:text-[#10B981]">
                     {r.role} · {r.status}
                   </span>
                 </div>
@@ -1816,21 +1821,21 @@ export function AdminDashboardView() {
         {/* AUDIT LOGS */}
         {module === 'audit' && isSuperAdmin && (
           <div className="space-y-4">
-            <h1 className="text-2xl font-display font-bold">Audit Logs</h1>
-            <div className="bg-white dark:bg-[#0F1D33] border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
+            <h1 className="text-3xl font-display font-extrabold uppercase tracking-wide">Audit Logs</h1>
+            <div className={`${panelCls} overflow-hidden`}>
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="border-b border-slate-200 dark:border-slate-800 bg-[#F4F7FB] dark:bg-[#081222] text-slate-500">
+                  <tr className="border-b border-stone-200 dark:border-white/[0.08] bg-stone-50 dark:bg-[#0B1017] text-stone-500 dark:text-slate-400">
                     <th className="py-2.5 px-4">Timestamp</th>
                     <th className="py-2.5 px-3">Actor</th>
                     <th className="py-2.5 px-3">Action</th>
                     <th className="py-2.5 px-4">Summary</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                <tbody className="divide-y divide-stone-100 dark:divide-white/[0.06]">
                   {auditLogs.map((log) => (
                     <tr key={log.id}>
-                      <td className="py-2.5 px-4 font-mono text-slate-500 whitespace-nowrap">
+                      <td className="py-2.5 px-4 font-mono text-stone-500 dark:text-slate-400 whitespace-nowrap">
                         {new Date(log.timestamp).toLocaleString()}
                       </td>
                       <td className="py-2.5 px-3">{log.actorEmail}</td>
@@ -1847,8 +1852,8 @@ export function AdminDashboardView() {
         {/* SETTINGS */}
         {module === 'settings' && isSuperAdmin && (
           <div className="space-y-4">
-            <h1 className="text-2xl font-display font-bold">Application Settings</h1>
-            <div className="bg-white dark:bg-[#0F1D33] border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-4 text-xs max-w-xl">
+            <h1 className="text-3xl font-display font-extrabold uppercase tracking-wide">Application Settings</h1>
+            <div className={`${panelCls} p-6 space-y-4 text-xs max-w-xl`}>
               <label className="block space-y-1">
                 <span>Default Public Active Tournament</span>
                 <select
@@ -1858,7 +1863,7 @@ export function AdminDashboardView() {
                       activeTournamentId: e.target.value || null,
                     }).then(() => notify('ok', 'Default active tournament updated.'))
                   }
-                  className="w-full px-3 py-2 bg-white dark:bg-[#081222] border border-slate-200 dark:border-slate-700 rounded-lg"
+                  className={inputCls}
                 >
                   <option value="">Auto-detect live tournament</option>
                   {data.tournaments.map((item) => (
@@ -1868,7 +1873,7 @@ export function AdminDashboardView() {
                   ))}
                 </select>
               </label>
-              <p className="text-slate-500 leading-relaxed">
+              <p className="text-stone-500 dark:text-slate-400 leading-relaxed">
                 Active Firebase Project: <code className="font-mono">gen-lang-client-0037135202</code> ·
                 Cloud Firestore (<code className="font-mono">asia-southeast1</code>). Security rules
                 are deployed via <code className="font-mono">firestore.rules</code>.
@@ -1880,9 +1885,9 @@ export function AdminDashboardView() {
         {/* BACKUP */}
         {module === 'backup' && isSuperAdmin && t && (
           <div className="space-y-4">
-            <h1 className="text-2xl font-display font-bold">Backup &amp; Recovery</h1>
-            <div className="bg-white dark:bg-[#0F1D33] border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-4 text-sm max-w-2xl">
-              <p className="text-slate-600 dark:text-slate-300 text-xs leading-relaxed">
+            <h1 className="text-3xl font-display font-extrabold uppercase tracking-wide">Backup &amp; Recovery</h1>
+            <div className={`${panelCls} p-6 space-y-4 text-sm max-w-2xl`}>
+              <p className="text-stone-600 dark:text-slate-300 text-xs leading-relaxed">
                 Download a complete, timestamped JSON snapshot of <strong>{t.name}</strong>{' '}
                 (tournament rules, categories, teams, players, bids, history, sponsors, and
                 broadcast config). Existing production records are never deleted automatically.
@@ -1894,7 +1899,7 @@ export function AdminDashboardView() {
                   exportJsonBackup(`rcl-backup-${t.id}-${Date.now()}.json`, snapshot);
                   notify('ok', 'JSON backup downloaded.');
                 }}
-                className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-[#1D4ED8] hover:bg-[#1E40AF] rounded-lg cursor-pointer"
+                className={primaryBtnCls}
               >
                 <Download className="w-4 h-4" />
                 Download Tournament JSON Backup

@@ -2,20 +2,16 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-display: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Barlow Condensed", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-navy: #0B1F3A;
-  --color-navy-soft: #132C4E;
-  --color-royal: #007AFF;
-  --color-royal-hover: #0062CC;
-  --color-sky-tint: #EBF3FC;
-  --color-gold: #C69320;
-  --color-gold-light: #E5B84B;
-  --color-canvas: #F2F2F7;
-  --color-canvas-dark: #000000;
-  --color-surface-dark: #1C1C1E;
+  --color-pitch: #059669;
+  --color-pitch-bright: #10B981;
+  --color-obsidian: #090D14;
+  --color-slate-desk: #111822;
+  --color-gold: #D97706;
+  --color-gold-bright: #F59E0B;
 }
 
 @layer base {
@@ -29,6 +25,7 @@
 
   h1, h2, h3, .font-display {
     font-family: var(--font-display);
+    letter-spacing: 0.015em;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -60,10 +57,10 @@
   scrollbar-width: none;
 }
 
-@keyframes ios-sheet-up {
+@keyframes sheet-slide-up {
   from {
     opacity: 0;
-    transform: translateY(20px);
+    transform: translateY(18px);
   }
   to {
     opacity: 1;
@@ -72,42 +69,36 @@
 }
 
 .ios-sheet-enter {
-  animation: ios-sheet-up 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: sheet-slide-up 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-/* Apple Dual-Platform Style Tokens: Native APK (iOS) vs Desktop Web (macOS) */
+/* Dual-Platform Stadium Broadcast Surfaces: Mobile App (apk) vs Desktop Desk (web) */
 html[data-ui='apk'] body {
-  background-color: #F2F2F7;
+  background-color: #F4F6F4;
 }
 html.dark[data-ui='apk'] body {
-  background-color: #000000;
+  background-color: #060A0F;
 }
 
 html[data-ui='web'] body {
-  background-color: #F6F7FB;
+  background-color: #F7F8F6;
 }
 html.dark[data-ui='web'] body {
-  background-color: #080B11;
+  background-color: #090D14;
 }
 
-.apple-web-window {
-  box-shadow:
-    0 1px 2px rgba(11, 31, 58, 0.05),
-    0 14px 34px -14px rgba(11, 31, 58, 0.1);
+.desk-panel {
+  box-shadow: 0 1px 2px rgba(9, 13, 20, 0.04);
+}
+.dark .desk-panel {
+  box-shadow: 0 8px 28px -14px rgba(0, 0, 0, 0.7);
 }
 
-.dark .apple-web-window {
-  box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.5),
-    0 16px 38px -14px rgba(0, 0, 0, 0.72);
+.field-card {
+  box-shadow: 0 2px 10px -4px rgba(5, 30, 20, 0.09);
 }
-
-.apple-apk-card {
-  box-shadow: 0 2px 10px -4px rgba(11, 31, 58, 0.08);
-}
-
-.dark .apple-apk-card {
-  box-shadow: 0 2px 12px -4px rgba(0, 0, 0, 0.55);
+.dark .field-card {
+  box-shadow: 0 6px 20px -8px rgba(0, 0, 0, 0.65);
 }
 
 @media print {
@@ -116,6 +107,6 @@ html.dark[data-ui='web'] body {
   }
   body {
     background: #ffffff !important;
-    color: #0b1f3a !important;
+    color: #0f172a !important;
   }
 }

@@ -10,12 +10,15 @@ import {
 } from 'react-router-dom';
 import {
   Bell,
+  ExternalLink,
+  Gavel,
   Laptop,
   Moon,
   Radio,
   Shield,
   Smartphone,
   Sun,
+  Trophy,
   Tv,
   Users,
   WifiOff,
@@ -44,16 +47,17 @@ import trophyEmblemUrl from './assets/images/broadcast_trophy_emblem_17974790467
 const NAV_LINKS = [
   { to: '/live', label: 'Live Center', mobileLabel: 'Live', icon: Tv },
   { to: '/teams', label: 'Teams', mobileLabel: 'Teams', icon: Users },
-  { to: '/broadcast', label: 'Broadcast', mobileLabel: 'Broadcast', icon: Radio },
+  { to: '/broadcast', label: 'Broadcast', mobileLabel: 'Studio', icon: Radio },
   { to: '/admin', label: 'Admin', mobileLabel: 'Admin', icon: Shield },
 ];
 
-function getApkLargeTitle(pathname: string): string {
+function getApkSectionTitle(pathname: string, search: string): string {
   if (pathname.startsWith('/teams')) return 'Franchises & Squads';
   if (pathname.startsWith('/broadcast')) return 'Broadcast Studio';
   if (pathname.startsWith('/admin')) return 'Tournament Admin';
-  if (pathname.startsWith('/match')) return 'Live Match';
-  return 'Live Center';
+  if (pathname.startsWith('/match')) return 'Live Match Center';
+  if (search.includes('view=auction')) return 'Auction Floor';
+  return 'Match & Auction Hub';
 }
 
 function ShellLayout() {
@@ -145,29 +149,30 @@ function ShellLayout() {
   );
 
   // =========================================================================
-  // STYLE A: APK — Apple iOS / iPhone Native App Shell
+  // STYLE A: APK — CricScorer Field Mobile App Shell (Emerald & Obsidian)
   // =========================================================================
   if (isApk) {
     return (
       <div
-        className={`min-h-screen flex flex-col bg-[#F2F2F7] dark:bg-black text-[#0B1F3A] dark:text-white ${
+        className={`min-h-screen flex flex-col bg-[#F4F6F4] dark:bg-[#060A0F] text-slate-900 dark:text-slate-100 ${
           !isNativeApk
-            ? 'md:max-w-[430px] md:mx-auto md:shadow-2xl md:border-x md:border-black/[0.08] md:dark:border-white/[0.1]'
+            ? 'md:max-w-[430px] md:mx-auto md:shadow-2xl md:border-x md:border-stone-200 md:dark:border-emerald-500/15'
             : ''
         }`}
       >
-        {/* iOS Translucent Compact Navigation Bar */}
-        <header className="sticky top-0 z-30 pt-safe bg-[#F2F2F7]/85 dark:bg-black/85 backdrop-blur-xl border-b border-black/[0.07] dark:border-white/[0.09] no-print">
-          <div className="px-4 h-[50px] flex items-center justify-between gap-3">
+        {/* Stadium Pitch Mobile Top Bar */}
+        <header className="sticky top-0 z-30 pt-safe bg-[#091512]/95 text-white backdrop-blur-xl border-b border-emerald-500/20 no-print">
+          <div className="px-4 h-[52px] flex items-center justify-between gap-2">
             <Link
               to="/live"
-              className="inline-flex items-center gap-2 font-display text-[15px] font-bold tracking-tight text-[#0B1F3A] dark:text-white whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-2 font-display text-[19px] font-bold tracking-wide text-white whitespace-nowrap shrink-0"
             >
               <img
                 src={trophyEmblemUrl}
                 alt=""
                 aria-hidden="true"
-                className="w-6 h-6 rounded-lg object-cover ring-1 ring-black/10 dark:ring-white/15 shrink-0"
+                referrerPolicy="no-referrer"
+                className="w-7 h-7 rounded-lg object-cover ring-1 ring-emerald-400/35 shrink-0"
               />
               <span>REHAN CRICKET LIVE</span>
             </Link>
@@ -176,29 +181,29 @@ function ShellLayout() {
                 <button
                   type="button"
                   onClick={() => setOverride('web')}
-                  className="min-h-[40px] px-2.5 text-[11px] font-semibold text-[#007AFF] dark:text-[#0A84FF] rounded-lg hover:bg-black/[0.05] dark:hover:bg-white/[0.08] cursor-pointer whitespace-nowrap"
+                  className="min-h-[40px] px-2.5 text-[11px] font-semibold text-emerald-300 rounded-lg hover:bg-white/10 cursor-pointer whitespace-nowrap"
                 >
-                  Web View
+                  Web Desk
                 </button>
               )}
               <button
                 type="button"
                 aria-label="Open notifications"
                 onClick={() => setNotifOpen(true)}
-                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-[#007AFF] dark:text-[#0A84FF] active:scale-95 transition-transform cursor-pointer"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-emerald-300 active:scale-95 transition-transform cursor-pointer"
               >
-                <Bell className="w-[19px] h-[19px]" />
+                <Bell className="w-[18px] h-[18px]" />
               </button>
               <button
                 type="button"
-                aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+                aria-label={theme === 'dark' ? 'Switch to daylight theme' : 'Switch to night theme'}
                 onClick={toggleTheme}
-                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-[#007AFF] dark:text-[#0A84FF] active:scale-95 transition-transform cursor-pointer"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-amber-300 active:scale-95 transition-transform cursor-pointer"
               >
                 {theme === 'dark' ? (
-                  <Sun className="w-[19px] h-[19px]" />
+                  <Sun className="w-[18px] h-[18px]" />
                 ) : (
-                  <Moon className="w-[19px] h-[19px]" />
+                  <Moon className="w-[18px] h-[18px]" />
                 )}
               </button>
             </div>
@@ -212,24 +217,26 @@ function ShellLayout() {
           </div>
         )}
 
-        {/* iOS Large Title + Mobile Scrollable Canvas */}
-        <main className="flex-1 w-full px-4 pt-3 pb-24 space-y-4">
-          <div className="px-0.5 pt-1">
-            <h1 className="text-[28px] leading-[1.15] font-display font-bold tracking-tight text-[#0B1F3A] dark:text-white">
-              {getApkLargeTitle(location.pathname)}
+        {/* Sporty Screen Title + Scrollable Feed */}
+        <main className="flex-1 w-full px-4 pt-3.5 pb-24 space-y-4">
+          <div className="flex items-center justify-between gap-2 px-0.5">
+            <h1 className="text-[28px] leading-none font-display font-bold tracking-wide text-slate-900 dark:text-white">
+              {getApkSectionTitle(location.pathname, location.search)}
             </h1>
           </div>
           {routeContent}
         </main>
 
-        {/* iOS Frosted Bottom Tab Bar */}
+        {/* Bottom Field Dock */}
         <nav
-          aria-label="APK navigation"
-          className={`fixed bottom-0 z-30 bg-white/90 dark:bg-[#161618]/90 backdrop-blur-xl border-t border-black/[0.08] dark:border-white/[0.1] pb-safe no-print ${
-            isNativeApk ? 'inset-x-0' : 'inset-x-0 md:left-1/2 md:-translate-x-1/2 md:w-full md:max-w-[430px]'
+          aria-label="Mobile navigation"
+          className={`fixed bottom-0 z-30 bg-white/95 dark:bg-[#0B1219]/95 backdrop-blur-xl border-t border-stone-200/90 dark:border-emerald-500/20 pb-safe no-print ${
+            isNativeApk
+              ? 'inset-x-0'
+              : 'inset-x-0 md:left-1/2 md:-translate-x-1/2 md:w-full md:max-w-[430px]'
           }`}
         >
-          <div className="grid grid-cols-4 h-[54px] max-w-md mx-auto">
+          <div className="grid grid-cols-4 h-[56px] max-w-md mx-auto">
             {NAV_LINKS.map((item) => {
               const Icon = item.icon;
               const active = location.pathname.startsWith(item.to);
@@ -237,12 +244,22 @@ function ShellLayout() {
                 <Link
                   key={item.to}
                   to={item.to}
-                  className={`flex flex-col items-center justify-center gap-0.5 min-h-[44px] active:scale-95 transition-transform ${
-                    active ? 'text-[#007AFF] dark:text-[#0A84FF]' : 'text-[#8E8E93]'
+                  className={`relative flex flex-col items-center justify-center gap-0.5 min-h-[44px] active:scale-95 transition-transform ${
+                    active
+                      ? 'text-[#059669] dark:text-[#10B981]'
+                      : 'text-slate-500 dark:text-slate-400'
                   }`}
                 >
-                  <Icon className="w-[22px] h-[22px]" strokeWidth={active ? 2.3 : 1.75} />
-                  <span className={`text-[10px] tracking-tight ${active ? 'font-semibold' : 'font-medium'}`}>
+                  {active && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute top-0 w-9 h-[3px] rounded-b-full bg-[#059669] dark:bg-[#10B981]"
+                    />
+                  )}
+                  <Icon className="w-[21px] h-[21px]" strokeWidth={active ? 2.3 : 1.8} />
+                  <span
+                    className={`text-[10px] tracking-tight ${active ? 'font-bold' : 'font-medium'}`}
+                  >
                     {item.mobileLabel}
                   </span>
                 </Link>
@@ -251,21 +268,21 @@ function ShellLayout() {
           </div>
         </nav>
 
-        {/* iOS Slide-up Notification Sheet */}
+        {/* Slide-up Notification Sheet */}
         {notifOpen && (
           <div
-            className="fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-end justify-center"
+            className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-end justify-center"
             onClick={() => setNotifOpen(false)}
           >
             <div
-              className="ios-sheet-enter w-full max-w-[430px] bg-white dark:bg-[#1C1C1E] rounded-t-[28px] h-[76vh] border-t border-black/[0.08] dark:border-white/[0.1] flex flex-col pb-safe"
+              className="ios-sheet-enter w-full max-w-[430px] bg-white dark:bg-[#111822] rounded-t-3xl h-[76vh] border-t border-stone-200 dark:border-white/[0.1] flex flex-col pb-safe"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="pt-3 pb-1 flex justify-center">
                 <div className="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-600" />
               </div>
-              <div className="px-5 py-3 border-b border-black/[0.07] dark:border-white/[0.08] flex items-center justify-between">
-                <h2 className="text-base font-display font-bold">Notifications</h2>
+              <div className="px-5 py-3 border-b border-stone-200 dark:border-white/[0.08] flex items-center justify-between">
+                <h2 className="text-lg font-display font-bold tracking-wide">Match &amp; Auction Alerts</h2>
                 <button
                   type="button"
                   aria-label="Close notifications"
@@ -275,15 +292,15 @@ function ShellLayout() {
                   <X className="w-5 h-5" />
                 </button>
               </div>
-              <div className="flex-1 overflow-y-auto divide-y divide-black/[0.06] dark:divide-white/[0.08]">
+              <div className="flex-1 overflow-y-auto divide-y divide-stone-200/80 dark:divide-white/[0.08]">
                 {notifications.length === 0 ? (
                   <p className="p-8 text-xs text-slate-500 text-center">No notifications yet.</p>
                 ) : (
                   notifications.map((n) => (
                     <div key={n.id} className="px-5 py-4 text-xs space-y-1">
-                      <p className="font-semibold text-[#0B1F3A] dark:text-white">{n.title}</p>
+                      <p className="font-semibold text-slate-900 dark:text-white">{n.title}</p>
                       <p className="text-slate-600 dark:text-slate-300 leading-relaxed">{n.message}</p>
-                      <p className="text-[11px] font-mono text-[#8E8E93]">
+                      <p className="text-[11px] font-mono text-slate-400">
                         {new Date(n.createdAt).toLocaleString()}
                       </p>
                     </div>
@@ -298,24 +315,18 @@ function ShellLayout() {
   }
 
   // =========================================================================
-  // STYLE B: WEB — Apple macOS / Safari Desktop Studio Shell
+  // STYLE B: WEB — Broadcast Command Desk (Top 3-Zone Bar + Left Studio Rail)
   // =========================================================================
   return (
-    <div className="min-h-screen flex flex-col bg-[#F6F7FB] dark:bg-[#080B11] text-[#0B1F3A] dark:text-white">
-      {/* Apple 3-Zone Frosted macOS Top Bar */}
-      <header className="sticky top-0 z-30 bg-white/85 dark:bg-[#10131A]/85 backdrop-blur-xl border-b border-black/[0.08] dark:border-white/[0.09] no-print">
-        <div className="max-w-[1380px] mx-auto px-6 h-[58px] flex items-center justify-between gap-8">
+    <div className="min-h-screen flex flex-col bg-[#F7F8F6] dark:bg-[#090D14] text-slate-900 dark:text-slate-100">
+      {/* Strict 3-Zone Top Bar */}
+      <header className="sticky top-0 z-30 bg-white/90 dark:bg-[#0D141C]/90 backdrop-blur-xl border-b border-stone-200/80 dark:border-white/[0.08] no-print">
+        <div className="max-w-[1440px] mx-auto px-6 h-[60px] flex items-center justify-between gap-8">
           <Link
             to="/live"
-            className="inline-flex items-center gap-2.5 font-display text-[17px] font-bold tracking-tight text-[#0B1F3A] dark:text-white whitespace-nowrap shrink-0"
+            className="font-display text-[22px] font-extrabold tracking-wide text-slate-900 dark:text-white whitespace-nowrap shrink-0"
           >
-            <img
-              src={trophyEmblemUrl}
-              alt=""
-              aria-hidden="true"
-              className="w-7 h-7 rounded-lg object-cover ring-1 ring-black/10 dark:ring-white/15 shrink-0"
-            />
-            <span>REHAN CRICKET LIVE</span>
+            REHAN CRICKET LIVE
           </Link>
 
           <nav
@@ -330,8 +341,8 @@ function ShellLayout() {
                   to={item.to}
                   className={`py-4 whitespace-nowrap shrink-0 border-b-2 transition-colors ${
                     active
-                      ? 'text-[#007AFF] dark:text-[#0A84FF] border-[#007AFF] dark:border-[#0A84FF] font-semibold'
-                      : 'text-slate-600 dark:text-slate-300 border-transparent hover:text-[#0B1F3A] dark:hover:text-white'
+                      ? 'text-[#059669] dark:text-[#10B981] border-[#059669] dark:border-[#10B981] font-semibold'
+                      : 'text-slate-600 dark:text-slate-300 border-transparent hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
                   {item.label}
@@ -340,27 +351,14 @@ function ShellLayout() {
             })}
           </nav>
 
-          <div className="flex items-center gap-1.5 shrink-0">
-            <button
-              type="button"
-              aria-label="Open notifications"
-              onClick={() => setNotifOpen(true)}
-              className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl text-slate-600 dark:text-slate-300 hover:bg-black/[0.05] dark:hover:bg-white/[0.08] transition-colors cursor-pointer"
+          <div className="shrink-0">
+            <Link
+              to="/broadcast"
+              className="min-h-[40px] inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold bg-[#059669] hover:bg-[#047857] dark:bg-[#10B981] dark:hover:bg-[#34D399] text-white dark:text-[#04140E] transition-colors whitespace-nowrap shrink-0"
             >
-              <Bell className="w-[18px] h-[18px]" />
-            </button>
-            <button
-              type="button"
-              aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-              onClick={toggleTheme}
-              className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl text-slate-600 dark:text-slate-300 hover:bg-black/[0.05] dark:hover:bg-white/[0.08] transition-colors cursor-pointer"
-            >
-              {theme === 'dark' ? (
-                <Sun className="w-[18px] h-[18px]" />
-              ) : (
-                <Moon className="w-[18px] h-[18px]" />
-              )}
-            </button>
+              <Radio className="w-3.5 h-3.5" />
+              <span>OBS Studio</span>
+            </Link>
           </div>
         </div>
       </header>
@@ -372,84 +370,251 @@ function ShellLayout() {
         </div>
       )}
 
-      <main className="flex-1 max-w-[1380px] w-full mx-auto px-6 py-7">{routeContent}</main>
+      {/* Tablet / Narrow Desktop Utility Row (< lg) */}
+      <div className="lg:hidden max-w-[1440px] w-full mx-auto px-6 pt-4 flex flex-wrap items-center justify-between gap-2 no-print">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-[#111822] border border-stone-200/80 dark:border-white/[0.09] cursor-pointer"
+          >
+            {theme === 'dark' ? <Sun className="w-3.5 h-3.5 text-amber-400" /> : <Moon className="w-3.5 h-3.5" />}
+            <span>{theme === 'dark' ? 'Daylight Pitch' : 'Night Floodlight'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setNotifOpen(true)}
+            className="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-[#111822] border border-stone-200/80 dark:border-white/[0.09] cursor-pointer"
+          >
+            <Bell className="w-3.5 h-3.5 text-[#059669] dark:text-[#10B981]" />
+            <span>Alerts ({notifications.length})</span>
+          </button>
+        </div>
 
-      {/* Apple macOS Studio Footer with Platform Preview Switcher */}
-      <footer className="border-t border-black/[0.07] dark:border-white/[0.08] bg-white/75 dark:bg-[#12151C]/80 backdrop-blur-md no-print">
-        <div className="max-w-[1380px] mx-auto px-6 py-3.5 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
-          <span>REHAN CRICKET LIVE · Cricket Match &amp; Auction Studio</span>
+        {!isNativeApk && (
+          <div className="inline-flex items-center p-0.5 rounded-lg bg-stone-200/70 dark:bg-white/[0.07] gap-0.5">
+            <button
+              type="button"
+              onClick={() => setOverride('web')}
+              className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-medium cursor-pointer ${
+                override === 'web' || (override === 'auto' && uiMode === 'web')
+                  ? 'bg-white dark:bg-[#1B2432] text-[#059669] dark:text-[#10B981]'
+                  : 'text-slate-500'
+              }`}
+            >
+              <Laptop className="w-3.5 h-3.5" />
+              <span>Web</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setOverride('apk')}
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-medium text-slate-500 hover:text-slate-900 dark:hover:text-white cursor-pointer"
+            >
+              <Smartphone className="w-3.5 h-3.5" />
+              <span>APK</span>
+            </button>
+          </div>
+        )}
+      </div>
 
-          <div className="flex flex-wrap items-center gap-5">
-            <div className="flex items-center gap-4">
-              <Link to="/cricket-overlay" className="hover:text-[#007AFF] dark:hover:text-[#0A84FF]">
-                Cricket Overlay
-              </Link>
-              <Link to="/overlay" className="hover:text-[#007AFF] dark:hover:text-[#0A84FF]">
-                Auction Overlay
-              </Link>
-            </div>
+      {/* Main Broadcast Desk: Left Command Rail + Full Arena */}
+      <div className="flex-1 max-w-[1440px] w-full mx-auto px-6 py-6 flex flex-col lg:flex-row gap-6 items-start">
+        <aside className="hidden lg:flex flex-col gap-4 w-60 shrink-0 sticky top-20 no-print">
+          {/* Quick Arena Switcher */}
+          <div className="bg-white dark:bg-[#111822] border border-stone-200/80 dark:border-white/[0.08] rounded-xl p-3 space-y-1 desk-panel">
+            <p className="px-2.5 py-1.5 text-[11px] font-semibold text-slate-400">
+              Broadcast Desk
+            </p>
+            <Link
+              to="/live?view=match"
+              className={`flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-semibold transition-colors ${
+                (location.pathname === '/live' && !location.search.includes('view=auction')) ||
+                location.pathname === '/match'
+                  ? 'bg-emerald-50 dark:bg-emerald-500/15 text-[#059669] dark:text-[#10B981]'
+                  : 'text-slate-600 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-white/[0.05]'
+              }`}
+            >
+              <Trophy className="w-4 h-4 shrink-0" />
+              <span>Live Match Center</span>
+            </Link>
+            <Link
+              to="/live?view=auction"
+              className={`flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-semibold transition-colors ${
+                location.pathname === '/live' && location.search.includes('view=auction')
+                  ? 'bg-amber-50 dark:bg-amber-500/15 text-[#D97706] dark:text-[#F59E0B]'
+                  : 'text-slate-600 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-white/[0.05]'
+              }`}
+            >
+              <Gavel className="w-4 h-4 shrink-0" />
+              <span>Player Auction Floor</span>
+            </Link>
+            <Link
+              to="/teams"
+              className={`flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-semibold transition-colors ${
+                location.pathname.startsWith('/teams')
+                  ? 'bg-emerald-50 dark:bg-emerald-500/15 text-[#059669] dark:text-[#10B981]'
+                  : 'text-slate-600 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-white/[0.05]'
+              }`}
+            >
+              <Users className="w-4 h-4 shrink-0" />
+              <span>Franchises &amp; Squads</span>
+            </Link>
+            <Link
+              to="/broadcast"
+              className={`flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-semibold transition-colors ${
+                location.pathname.startsWith('/broadcast')
+                  ? 'bg-emerald-50 dark:bg-emerald-500/15 text-[#059669] dark:text-[#10B981]'
+                  : 'text-slate-600 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-white/[0.05]'
+              }`}
+            >
+              <Radio className="w-4 h-4 shrink-0" />
+              <span>OBS &amp; Scorer Control</span>
+            </Link>
+            <Link
+              to="/admin"
+              className={`flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-semibold transition-colors ${
+                location.pathname.startsWith('/admin')
+                  ? 'bg-emerald-50 dark:bg-emerald-500/15 text-[#059669] dark:text-[#10B981]'
+                  : 'text-slate-600 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-white/[0.05]'
+              }`}
+            >
+              <Shield className="w-4 h-4 shrink-0" />
+              <span>Tournament Admin</span>
+            </Link>
+          </div>
+
+          {/* Display & Workspace Controls */}
+          <div className="bg-white dark:bg-[#111822] border border-stone-200/80 dark:border-white/[0.08] rounded-xl p-3 space-y-2.5 desk-panel">
+            <p className="px-2 pt-1 text-[11px] font-semibold text-slate-400">
+              Studio Controls
+            </p>
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="w-full min-h-[38px] flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium bg-stone-50 dark:bg-[#0B1017] border border-stone-200/70 dark:border-white/[0.07] hover:border-emerald-500/40 transition-colors cursor-pointer"
+            >
+              <span className="inline-flex items-center gap-2">
+                {theme === 'dark' ? (
+                  <Sun className="w-3.5 h-3.5 text-amber-400" />
+                ) : (
+                  <Moon className="w-3.5 h-3.5 text-slate-600" />
+                )}
+                <span>{theme === 'dark' ? 'Daylight Pitch' : 'Night Floodlight'}</span>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setNotifOpen(true)}
+              className="w-full min-h-[38px] flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium bg-stone-50 dark:bg-[#0B1017] border border-stone-200/70 dark:border-white/[0.07] hover:border-emerald-500/40 transition-colors cursor-pointer"
+            >
+              <span className="inline-flex items-center gap-2">
+                <Bell className="w-3.5 h-3.5 text-[#059669] dark:text-[#10B981]" />
+                <span>Live Alerts</span>
+              </span>
+              <span className="font-mono text-[11px] text-slate-400 tabular-nums">
+                {notifications.length}
+              </span>
+            </button>
 
             {!isNativeApk && (
               <div
-                aria-label="Preview style switcher"
-                className="inline-flex items-center p-0.5 rounded-lg bg-black/[0.06] dark:bg-white/[0.08] gap-0.5"
+                aria-label="Preview layout mode"
+                className="grid grid-cols-2 p-1 rounded-lg bg-stone-100 dark:bg-[#090D14] gap-1"
               >
                 <button
                   type="button"
                   onClick={() => setOverride('web')}
-                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors cursor-pointer ${
+                  className={`inline-flex items-center justify-center gap-1 py-1.5 rounded-md text-[11px] font-semibold transition-colors cursor-pointer ${
                     override === 'web' || (override === 'auto' && uiMode === 'web')
-                      ? 'bg-white dark:bg-[#232834] text-[#007AFF] dark:text-[#0A84FF] shadow-xs'
+                      ? 'bg-white dark:bg-[#1A2433] text-[#059669] dark:text-[#10B981]'
                       : 'text-slate-500 dark:text-slate-400'
                   }`}
                 >
                   <Laptop className="w-3 h-3" />
-                  <span>Web Style</span>
+                  <span>Web</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setOverride('apk')}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-medium text-slate-500 dark:text-slate-400 hover:text-[#0B1F3A] dark:hover:text-white transition-colors cursor-pointer"
+                  className="inline-flex items-center justify-center gap-1 py-1.5 rounded-md text-[11px] font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
                 >
                   <Smartphone className="w-3 h-3" />
-                  <span>APK Style</span>
+                  <span>APK</span>
                 </button>
               </div>
             )}
           </div>
+
+          {/* Direct OBS Browser Overlays */}
+          <div className="bg-white dark:bg-[#111822] border border-stone-200/80 dark:border-white/[0.08] rounded-xl p-3 space-y-1.5 desk-panel">
+            <p className="px-2 pt-1 text-[11px] font-semibold text-slate-400">
+              TV / OBS Outputs
+            </p>
+            <Link
+              to="/cricket-overlay"
+              className="flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-white/[0.05]"
+            >
+              <span>Cricket Score Bug</span>
+              <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
+            </Link>
+            <Link
+              to="/overlay"
+              className="flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-white/[0.05]"
+            >
+              <span>Auction Stage Feed</span>
+              <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
+            </Link>
+          </div>
+        </aside>
+
+        <main className="flex-1 min-w-0 w-full">{routeContent}</main>
+      </div>
+
+      <footer className="border-t border-stone-200/80 dark:border-white/[0.08] bg-white/80 dark:bg-[#0D141C]/90 no-print">
+        <div className="max-w-[1440px] mx-auto px-6 py-3.5 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
+          <span>REHAN CRICKET LIVE · Championship Match &amp; Auction Broadcast Platform</span>
+          <div className="flex items-center gap-5">
+            <Link to="/cricket-overlay" className="hover:text-[#059669] dark:hover:text-[#10B981]">
+              Cricket Overlay
+            </Link>
+            <Link to="/overlay" className="hover:text-[#059669] dark:hover:text-[#10B981]">
+              Auction Overlay
+            </Link>
+          </div>
         </div>
       </footer>
 
-      {/* macOS Side Inspector Notification Drawer */}
+      {/* Side Inspector Notification Drawer */}
       {notifOpen && (
         <div
-          className="fixed inset-0 z-50 bg-black/35 backdrop-blur-xs flex justify-end"
+          className="fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex justify-end"
           onClick={() => setNotifOpen(false)}
         >
           <div
-            className="w-full max-w-md bg-white dark:bg-[#171A21] h-full border-l border-black/[0.08] dark:border-white/[0.1] flex flex-col shadow-2xl"
+            className="w-full max-w-md bg-white dark:bg-[#111822] h-full border-l border-stone-200 dark:border-white/[0.1] flex flex-col shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="px-6 py-4 border-b border-black/[0.07] dark:border-white/[0.08] flex items-center justify-between">
-              <h2 className="text-base font-display font-bold">Notifications</h2>
+            <div className="px-6 py-4 border-b border-stone-200 dark:border-white/[0.08] flex items-center justify-between">
+              <h2 className="text-xl font-display font-bold tracking-wide">Match &amp; Auction Alerts</h2>
               <button
                 type="button"
                 aria-label="Close notifications"
                 onClick={() => setNotifOpen(false)}
-                className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-slate-500 hover:bg-black/[0.05] dark:hover:bg-white/[0.08] cursor-pointer"
+                className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-slate-500 hover:bg-stone-100 dark:hover:bg-white/[0.08] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="flex-1 overflow-y-auto divide-y divide-black/[0.06] dark:divide-white/[0.08]">
+            <div className="flex-1 overflow-y-auto divide-y divide-stone-200/80 dark:divide-white/[0.08]">
               {notifications.length === 0 ? (
                 <p className="p-8 text-xs text-slate-500 text-center">No notifications yet.</p>
               ) : (
                 notifications.map((n) => (
                   <div key={n.id} className="px-6 py-4 text-xs space-y-1">
-                    <p className="font-semibold text-[#0B1F3A] dark:text-white">{n.title}</p>
+                    <p className="font-semibold text-slate-900 dark:text-white">{n.title}</p>
                     <p className="text-slate-600 dark:text-slate-300 leading-relaxed">{n.message}</p>
-                    <p className="text-[11px] font-mono text-[#8E8E93]">
+                    <p className="text-[11px] font-mono text-slate-400">
                       {new Date(n.createdAt).toLocaleString()}
                     </p>
                   </div>

@@ -37,6 +37,7 @@ import {
 } from '../services/authService';
 import { firebaseServices } from '../services/firebase';
 import trophyEmblemUrl from '../assets/images/broadcast_trophy_emblem_1797479046758.jpg';
+import stadiumBackdropUrl from '../assets/images/stadium_night_backdrop_1797479046703.jpg';
 import { FirebaseConfigScreen } from './FirebaseConfigScreen';
 
 type AuthTab = 'google' | 'email' | 'sms' | 'whatsapp';
@@ -148,7 +149,7 @@ function OtpDigitBoxes({
               inputsRef.current[Math.min(5, pasted.length - 1)]?.focus();
             }
           }}
-          className="w-full h-12 sm:h-13 text-center text-lg font-mono font-bold bg-[#F2F2F7] dark:bg-[#242936] text-[#0B1F3A] dark:text-white border border-black/[0.08] dark:border-white/[0.12] rounded-xl focus:outline-none focus:border-[#007AFF] focus:ring-2 focus:ring-[#007AFF]/20 transition-all"
+          className="w-full h-12 sm:h-13 text-center text-lg font-mono font-bold bg-stone-50 dark:bg-[#0B1017] text-slate-900 dark:text-white border border-stone-200 dark:border-white/[0.12] rounded-xl focus:outline-none focus:border-[#059669] dark:focus:border-[#10B981] focus:ring-2 focus:ring-[#10B981]/25 transition-all"
         />
       ))}
     </div>
@@ -294,8 +295,8 @@ export function AuthGate({
   if (loading) {
     return (
       <div className="max-w-md mx-auto py-16 text-center space-y-3">
-        <div className="w-8 h-8 mx-auto rounded-full border-2 border-[#007AFF] border-t-transparent animate-spin" />
-        <p className="text-sm text-slate-600 dark:text-slate-300">Verifying session and role...</p>
+        <div className="w-8 h-8 mx-auto rounded-full border-2 border-[#059669] dark:border-[#10B981] border-t-transparent animate-spin" />
+        <p className="text-sm text-stone-600 dark:text-slate-300">Verifying session and role...</p>
       </div>
     );
   }
@@ -492,7 +493,7 @@ export function AuthGate({
             aria-label="Country code"
             value={countryIso}
             onChange={(e) => setCountryIso(e.target.value)}
-            className="w-[132px] shrink-0 min-h-[44px] px-2.5 py-2 text-xs sm:text-sm bg-[#F2F2F7] dark:bg-[#242936] text-[#0B1F3A] dark:text-white border border-black/[0.06] dark:border-white/[0.1] rounded-xl focus:outline-none focus:border-[#007AFF]"
+            className="w-[132px] shrink-0 min-h-[44px] px-2.5 py-2 text-xs sm:text-sm bg-stone-50 dark:bg-[#0B1017] text-slate-900 dark:text-white border border-stone-200 dark:border-white/[0.12] rounded-xl focus:outline-none focus:border-[#059669] dark:focus:border-[#10B981]"
           >
             {COUNTRY_DIAL_CODES.map((c) => (
               <option key={c.iso} value={c.iso}>
@@ -508,7 +509,7 @@ export function AuthGate({
             value={localPhone}
             onChange={(e) => setLocalPhone(e.target.value)}
             placeholder={selectedCountry.sample}
-            className="flex-1 min-w-0 min-h-[44px] px-3.5 py-2 text-sm font-mono bg-[#F2F2F7] dark:bg-[#242936] text-[#0B1F3A] dark:text-white border border-black/[0.06] dark:border-white/[0.1] rounded-xl focus:outline-none focus:border-[#007AFF]"
+            className="flex-1 min-w-0 min-h-[44px] px-3.5 py-2 text-sm font-mono bg-stone-50 dark:bg-[#0B1017] text-slate-900 dark:text-white border border-stone-200 dark:border-white/[0.12] rounded-xl focus:outline-none focus:border-[#059669] dark:focus:border-[#10B981]"
           />
         </div>
         {localPhone.trim().length > 0 && (
@@ -538,20 +539,20 @@ export function AuthGate({
     const authFormCard = (
       <div className="space-y-5">
         <div className="space-y-1.5">
-          <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#007AFF] dark:text-[#0A84FF]">
+          <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#059669] dark:text-[#10B981]">
             <Lock className="w-3.5 h-3.5" />
-            <span>Verified Workspace Access</span>
+            <span>Verified Operator Access</span>
           </div>
-          <h1 className="text-[24px] sm:text-[26px] leading-tight font-display font-bold text-[#0B1F3A] dark:text-white">
+          <h1 className="text-3xl leading-none font-display font-extrabold tracking-wide text-slate-900 dark:text-white">
             {title}
           </h1>
-          <p className="text-xs text-[#8E8E93] leading-relaxed">
+          <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
             Sign in securely with Google, Email, SMS OTP, or WhatsApp OTP. Admin roles are verified server-side.
           </p>
         </div>
 
-        {/* 4-Method Apple Segmented Control */}
-        <div className="grid grid-cols-4 p-1 bg-black/[0.06] dark:bg-white/[0.09] rounded-[13px] gap-1 text-xs font-semibold">
+        {/* 4-Method Turf Emerald Switcher */}
+        <div className="grid grid-cols-4 p-1 bg-stone-200/80 dark:bg-[#0B1017] border border-stone-200/80 dark:border-white/[0.08] rounded-xl gap-1 text-xs font-semibold">
           {authTabs.map(({ id, label, icon: Icon }) => (
             <button
               key={id}
@@ -565,10 +566,10 @@ export function AuthGate({
                   clearRecaptcha();
                 }
               }}
-              className={`min-h-[38px] inline-flex items-center justify-center gap-1 px-1.5 py-1.5 rounded-[10px] transition-all whitespace-nowrap cursor-pointer ${
+              className={`min-h-[38px] inline-flex items-center justify-center gap-1 px-1.5 py-1.5 rounded-lg transition-all whitespace-nowrap cursor-pointer ${
                 tab === id
-                  ? 'bg-white dark:bg-[#2C2C2E] text-[#0B1F3A] dark:text-white shadow-xs'
-                  : 'text-[#8E8E93] hover:text-[#0B1F3A] dark:hover:text-white'
+                  ? 'bg-[#059669] dark:bg-[#10B981] text-white dark:text-[#04140E]'
+                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               <Icon className="w-3.5 h-3.5 shrink-0 hidden sm:inline" />
@@ -578,13 +579,13 @@ export function AuthGate({
         </div>
 
         {error && (
-          <div className="p-3.5 rounded-2xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 text-xs text-red-700 dark:text-red-200 leading-relaxed">
+          <div className="p-3.5 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 text-xs text-red-700 dark:text-red-200 leading-relaxed">
             {error}
           </div>
         )}
 
         {notice && (
-          <div className="p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 text-xs text-emerald-800 dark:text-emerald-200 leading-relaxed">
+          <div className="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 text-xs text-emerald-800 dark:text-emerald-200 leading-relaxed">
             {notice}
           </div>
         )}
@@ -598,7 +599,7 @@ export function AuthGate({
               type="button"
               disabled={busy}
               onClick={handleGoogle}
-              className="w-full min-h-[48px] py-3 px-4 text-sm font-semibold bg-[#0B1F3A] dark:bg-white text-white dark:text-[#0B1F3A] hover:opacity-90 disabled:opacity-50 rounded-2xl active:scale-[0.98] transition-all cursor-pointer"
+              className="w-full min-h-[48px] py-3 px-4 text-sm font-semibold bg-[#059669] hover:bg-[#047857] dark:bg-[#10B981] dark:hover:bg-[#34D399] text-white dark:text-[#04140E] disabled:opacity-50 rounded-xl active:scale-[0.98] transition-all cursor-pointer"
             >
               {busy ? 'Opening Google...' : 'Continue with Google'}
             </button>
@@ -607,7 +608,7 @@ export function AuthGate({
                 type="button"
                 disabled={busy}
                 onClick={handleGoogleRedirect}
-                className="w-full min-h-[44px] py-2.5 px-4 text-xs font-semibold text-[#007AFF] dark:text-[#0A84FF] bg-[#EBF3FC] dark:bg-[#0A84FF]/15 rounded-xl cursor-pointer"
+                className="w-full min-h-[44px] py-2.5 px-4 text-xs font-semibold text-[#059669] dark:text-[#10B981] bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 rounded-xl cursor-pointer"
               >
                 Popup blocked? Use Full-Page Google Redirect
               </button>
@@ -626,7 +627,7 @@ export function AuthGate({
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
                   placeholder="Rehan Akhtar"
-                  className="w-full min-h-[44px] px-3.5 py-2 text-sm bg-[#F2F2F7] dark:bg-[#242936] text-[#0B1F3A] dark:text-white border border-black/[0.06] dark:border-white/[0.1] rounded-xl focus:outline-none focus:border-[#007AFF]"
+                  className="w-full min-h-[44px] px-3.5 py-2 text-sm bg-stone-50 dark:bg-[#0B1017] text-slate-900 dark:text-white border border-stone-200 dark:border-white/[0.12] rounded-xl focus:outline-none focus:border-[#059669] dark:focus:border-[#10B981]"
                 />
               </label>
             )}
@@ -639,7 +640,7 @@ export function AuthGate({
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="admin@example.com"
-                className="w-full min-h-[44px] px-3.5 py-2 text-sm bg-[#F2F2F7] dark:bg-[#242936] text-[#0B1F3A] dark:text-white border border-black/[0.06] dark:border-white/[0.1] rounded-xl focus:outline-none focus:border-[#007AFF]"
+                className="w-full min-h-[44px] px-3.5 py-2 text-sm bg-stone-50 dark:bg-[#0B1017] text-slate-900 dark:text-white border border-stone-200 dark:border-white/[0.12] rounded-xl focus:outline-none focus:border-[#059669] dark:focus:border-[#10B981]"
               />
             </label>
             <div className="space-y-1.5">
@@ -653,13 +654,13 @@ export function AuthGate({
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full min-h-[44px] px-3.5 py-2 pr-11 text-sm bg-[#F2F2F7] dark:bg-[#242936] text-[#0B1F3A] dark:text-white border border-black/[0.06] dark:border-white/[0.1] rounded-xl focus:outline-none focus:border-[#007AFF]"
+                  className="w-full min-h-[44px] px-3.5 py-2 pr-11 text-sm bg-stone-50 dark:bg-[#0B1017] text-slate-900 dark:text-white border border-stone-200 dark:border-white/[0.12] rounded-xl focus:outline-none focus:border-[#059669] dark:focus:border-[#10B981]"
                 />
                 <button
                   type="button"
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                   onClick={() => setShowPassword((v) => !v)}
-                  className="absolute right-1 top-1/2 -translate-y-1/2 min-w-[40px] min-h-[40px] flex items-center justify-center text-[#8E8E93] hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                  className="absolute right-1 top-1/2 -translate-y-1/2 min-w-[40px] min-h-[40px] flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -673,7 +674,7 @@ export function AuthGate({
                         className={`rounded-full transition-colors ${
                           pwStrength.score >= step
                             ? pwStrength.barCls
-                            : 'bg-black/[0.08] dark:bg-white/[0.1]'
+                            : 'bg-stone-200 dark:bg-white/[0.1]'
                         }`}
                       />
                     ))}
@@ -687,7 +688,7 @@ export function AuthGate({
             <button
               type="submit"
               disabled={busy}
-              className="w-full min-h-[48px] py-3 text-sm font-semibold text-white bg-[#007AFF] dark:bg-[#0A84FF] hover:opacity-90 disabled:opacity-50 rounded-2xl active:scale-[0.98] transition-all cursor-pointer"
+              className="w-full min-h-[48px] py-3 text-sm font-semibold text-white dark:text-[#04140E] bg-[#059669] hover:bg-[#047857] dark:bg-[#10B981] dark:hover:bg-[#34D399] disabled:opacity-50 rounded-xl active:scale-[0.98] transition-all cursor-pointer"
             >
               {busy ? 'Please wait...' : isRegister ? 'Create Account' : 'Sign In'}
             </button>
@@ -699,7 +700,7 @@ export function AuthGate({
                   setError(null);
                   setNotice(null);
                 }}
-                className="text-[#007AFF] dark:text-[#0A84FF] font-medium hover:underline cursor-pointer min-h-[40px]"
+                className="text-[#059669] dark:text-[#10B981] font-medium hover:underline cursor-pointer min-h-[40px]"
               >
                 {isRegister ? 'Have an account? Sign in' : 'Create new account'}
               </button>
@@ -707,7 +708,7 @@ export function AuthGate({
                 <button
                   type="button"
                   onClick={handleResetPassword}
-                  className="text-[#8E8E93] hover:underline cursor-pointer min-h-[40px]"
+                  className="text-slate-400 hover:underline cursor-pointer min-h-[40px]"
                 >
                   Forgot password?
                 </button>
@@ -729,7 +730,7 @@ export function AuthGate({
                     !isValidE164(formattedE164) ||
                     (useVisibleCaptcha && !captchaSolved)
                   }
-                  className="w-full min-h-[48px] py-3 text-sm font-semibold text-white bg-[#007AFF] dark:bg-[#0A84FF] hover:opacity-90 disabled:opacity-50 rounded-2xl active:scale-[0.98] transition-all cursor-pointer"
+                  className="w-full min-h-[48px] py-3 text-sm font-semibold text-white dark:text-[#04140E] bg-[#059669] hover:bg-[#047857] dark:bg-[#10B981] dark:hover:bg-[#34D399] disabled:opacity-50 rounded-xl active:scale-[0.98] transition-all cursor-pointer"
                 >
                   {cooldown > 0
                     ? `Resend in ${cooldown}s`
@@ -743,7 +744,7 @@ export function AuthGate({
                     setUseVisibleCaptcha((v) => !v);
                     setError(null);
                   }}
-                  className="w-full min-h-[40px] text-[11px] text-[#8E8E93] hover:underline cursor-pointer"
+                  className="w-full min-h-[40px] text-[11px] text-slate-400 hover:underline cursor-pointer"
                 >
                   {useVisibleCaptcha
                     ? 'Switch to automatic reCAPTCHA'
@@ -752,7 +753,7 @@ export function AuthGate({
               </form>
             ) : (
               <form onSubmit={handleVerifySms} className="space-y-4">
-                <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-300 bg-[#F2F2F7] dark:bg-[#242936] px-3.5 py-2.5 rounded-xl">
+                <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-300 bg-stone-100 dark:bg-[#0B1017] px-3.5 py-2.5 rounded-xl">
                   <span>
                     Code sent to <strong className="font-mono">{sentToPhone}</strong>
                   </span>
@@ -765,7 +766,7 @@ export function AuthGate({
                       setNotice(null);
                       clearRecaptcha();
                     }}
-                    className="text-[#007AFF] dark:text-[#0A84FF] font-semibold hover:underline cursor-pointer"
+                    className="text-[#059669] dark:text-[#10B981] font-semibold hover:underline cursor-pointer"
                   >
                     Change
                   </button>
@@ -779,7 +780,7 @@ export function AuthGate({
                 <button
                   type="submit"
                   disabled={busy || otpCode.length < 6}
-                  className="w-full min-h-[48px] py-3 text-sm font-semibold text-white bg-[#007AFF] dark:bg-[#0A84FF] hover:opacity-90 disabled:opacity-50 rounded-2xl active:scale-[0.98] transition-all cursor-pointer"
+                  className="w-full min-h-[48px] py-3 text-sm font-semibold text-white dark:text-[#04140E] bg-[#059669] hover:bg-[#047857] dark:bg-[#10B981] dark:hover:bg-[#34D399] disabled:opacity-50 rounded-xl active:scale-[0.98] transition-all cursor-pointer"
                 >
                   {busy ? 'Verifying...' : 'Verify & Sign In'}
                 </button>
@@ -787,7 +788,7 @@ export function AuthGate({
                   type="button"
                   disabled={busy || cooldown > 0}
                   onClick={sendSmsCode}
-                  className="w-full min-h-[40px] text-xs text-[#8E8E93] hover:underline disabled:opacity-50 cursor-pointer"
+                  className="w-full min-h-[40px] text-xs text-slate-400 hover:underline disabled:opacity-50 cursor-pointer"
                 >
                   {cooldown > 0 ? `Resend OTP in ${cooldown}s` : 'Resend SMS OTP'}
                 </button>
@@ -799,7 +800,7 @@ export function AuthGate({
         {tab === 'whatsapp' && (
           <div className="space-y-4">
             {!firebaseServices.functionsBaseUrl && (
-              <div className="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 text-xs text-amber-900 dark:text-amber-200 leading-relaxed">
+              <div className="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 text-xs text-amber-900 dark:text-amber-200 leading-relaxed">
                 WhatsApp Cloud API requires <code className="font-mono">VITE_FUNCTIONS_BASE_URL</code> and Meta Cloud API secrets configured in Cloud Functions. Use Google, Email, or SMS OTP if your Functions URL is not deployed yet.
               </div>
             )}
@@ -814,7 +815,7 @@ export function AuthGate({
                     !isValidE164(formattedE164) ||
                     !firebaseServices.functionsBaseUrl
                   }
-                  className="w-full min-h-[48px] py-3 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 rounded-2xl active:scale-[0.98] transition-all cursor-pointer"
+                  className="w-full min-h-[48px] py-3 text-sm font-semibold text-white dark:text-[#04140E] bg-[#059669] hover:bg-[#047857] dark:bg-[#10B981] dark:hover:bg-[#34D399] disabled:opacity-50 rounded-xl active:scale-[0.98] transition-all cursor-pointer"
                 >
                   {cooldown > 0
                     ? `Resend in ${cooldown}s`
@@ -825,7 +826,7 @@ export function AuthGate({
               </form>
             ) : (
               <form onSubmit={handleVerifyWhatsApp} className="space-y-4">
-                <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-300 bg-[#F2F2F7] dark:bg-[#242936] px-3.5 py-2.5 rounded-xl">
+                <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-300 bg-stone-100 dark:bg-[#0B1017] px-3.5 py-2.5 rounded-xl">
                   <span>
                     WhatsApp OTP sent to <strong className="font-mono">{sentToPhone}</strong>
                   </span>
@@ -837,7 +838,7 @@ export function AuthGate({
                       setError(null);
                       setNotice(null);
                     }}
-                    className="text-[#007AFF] dark:text-[#0A84FF] font-semibold hover:underline cursor-pointer"
+                    className="text-[#059669] dark:text-[#10B981] font-semibold hover:underline cursor-pointer"
                   >
                     Change
                   </button>
@@ -851,7 +852,7 @@ export function AuthGate({
                 <button
                   type="submit"
                   disabled={busy || otpCode.length < 6}
-                  className="w-full min-h-[48px] py-3 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 rounded-2xl active:scale-[0.98] transition-all cursor-pointer"
+                  className="w-full min-h-[48px] py-3 text-sm font-semibold text-white dark:text-[#04140E] bg-[#059669] hover:bg-[#047857] dark:bg-[#10B981] dark:hover:bg-[#34D399] disabled:opacity-50 rounded-xl active:scale-[0.98] transition-all cursor-pointer"
                 >
                   {busy ? 'Verifying...' : 'Verify WhatsApp & Sign In'}
                 </button>
@@ -875,19 +876,19 @@ export function AuthGate({
     if (isApk) {
       return (
         <div className="py-2 space-y-4">
-          <div className="bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] rounded-[26px] p-5 shadow-xs space-y-5">
-            <div className="flex items-center gap-3.5 pb-4 border-b border-black/[0.06] dark:border-white/[0.08]">
+          <div className="bg-white dark:bg-[#111822] border border-stone-200/80 dark:border-white/[0.08] rounded-2xl p-5 field-card space-y-5">
+            <div className="flex items-center gap-3.5 pb-4 border-b border-stone-200/80 dark:border-white/[0.08]">
               <img
                 src={trophyEmblemUrl}
                 alt="REHAN CRICKET LIVE"
                 referrerPolicy="no-referrer"
-                className="w-12 h-12 rounded-2xl object-cover shrink-0 border border-black/[0.08] dark:border-white/[0.12]"
+                className="w-12 h-12 rounded-xl object-cover shrink-0 border border-stone-200/80 dark:border-white/[0.12]"
               />
               <div className="min-w-0">
-                <p className="text-xs font-semibold text-[#C69320] dark:text-[#E5B84B]">
+                <p className="text-sm font-display font-bold tracking-wide text-amber-600 dark:text-amber-400">
                   REHAN CRICKET LIVE
                 </p>
-                <p className="text-xs text-[#8E8E93] truncate">
+                <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
                   Tournament, Scorer &amp; Broadcast Access
                 </p>
               </div>
@@ -899,32 +900,41 @@ export function AuthGate({
     }
 
     return (
-      <div className="max-w-4xl mx-auto py-6">
-        <div className="grid grid-cols-1 lg:grid-cols-12 bg-white dark:bg-[#131722] border border-black/[0.08] dark:border-white/[0.09] rounded-3xl overflow-hidden apple-web-window">
-          {/* Apple Studio Showcase Left Rail */}
-          <div className="lg:col-span-5 bg-gradient-to-b from-[#071426] via-[#0B1F3A] to-[#08172C] text-white p-7 flex flex-col justify-between gap-6">
-            <div className="space-y-4">
+      <div className="max-w-4xl mx-auto py-4">
+        <div className="grid grid-cols-1 lg:grid-cols-12 bg-white dark:bg-[#111822] border border-stone-200/80 dark:border-white/[0.09] rounded-2xl overflow-hidden desk-panel">
+          {/* Stadium Showcase Left Rail */}
+          <div className="relative overflow-hidden lg:col-span-5 bg-[#06120F] text-white p-7 flex flex-col justify-between gap-6">
+            <img
+              src={stadiumBackdropUrl}
+              alt=""
+              aria-hidden="true"
+              referrerPolicy="no-referrer"
+              className="absolute inset-0 w-full h-full object-cover opacity-35 pointer-events-none select-none"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-gradient-to-b from-[#051410]/92 via-[#091F18]/84 to-[#060C11]/95 pointer-events-none"
+            />
+            <div className="relative z-10 space-y-4">
               <img
                 src={trophyEmblemUrl}
                 alt="REHAN CRICKET LIVE Emblem"
                 referrerPolicy="no-referrer"
-                className="w-20 h-20 rounded-2xl object-cover border border-white/15"
+                className="w-20 h-20 rounded-xl object-cover border border-white/15"
               />
               <div className="space-y-2">
-                <p className="text-xs font-semibold text-[#E5B84B]">
-                  REHAN CRICKET LIVE
-                </p>
-                <h2 className="text-2xl font-display font-bold leading-snug">
+                <p className="text-xs font-semibold text-amber-400">REHAN CRICKET LIVE</p>
+                <h2 className="text-3xl font-display font-bold tracking-wide leading-tight">
                   Match Scoring, Auction &amp; OBS Broadcast Control
                 </h2>
-                <p className="text-xs text-slate-300 leading-relaxed">
+                <p className="text-xs text-slate-200 leading-relaxed">
                   Role-protected operator access with server-verified bids, real-time score synchronization, and custom broadcast overlays.
                 </p>
               </div>
             </div>
-            <div className="pt-4 border-t border-white/10 text-[11px] text-slate-300 space-y-1">
+            <div className="relative z-10 pt-4 border-t border-white/15 text-[11px] text-slate-300 space-y-1">
               <p>Supported Sign-In Methods</p>
-              <p className="text-white font-medium">
+              <p className="text-emerald-300 font-medium">
                 Google · Email &amp; Password · SMS OTP · WhatsApp OTP
               </p>
             </div>
@@ -940,8 +950,8 @@ export function AuthGate({
   if (profile?.status === 'suspended') {
     return (
       <div className="max-w-lg mx-auto py-12">
-        <div className="bg-white dark:bg-[#1C1C1E] border border-red-200 dark:border-red-900 rounded-2xl p-8 space-y-4 text-center">
-          <h1 className="text-xl font-display font-bold text-red-700 dark:text-red-300">
+        <div className="bg-white dark:bg-[#111822] border border-red-200 dark:border-red-900 rounded-2xl p-8 space-y-4 text-center">
+          <h1 className="text-2xl font-display font-bold tracking-wide text-red-700 dark:text-red-300">
             Account Suspended
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-300">
@@ -951,7 +961,7 @@ export function AuthGate({
           <button
             type="button"
             onClick={signOut}
-            className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold bg-[#0B1F3A] text-white rounded-xl cursor-pointer"
+            className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold bg-[#059669] dark:bg-[#10B981] text-white dark:text-[#04140E] rounded-xl cursor-pointer"
           >
             <LogOut className="w-3.5 h-3.5" />
             Sign Out
@@ -987,13 +997,13 @@ export function AuthGate({
 
     return (
       <div className="max-w-xl mx-auto py-8 space-y-6">
-        <div className="bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.1] rounded-3xl p-6 sm:p-8 space-y-5 apple-web-window">
+        <div className="bg-white dark:bg-[#111822] border border-stone-200/80 dark:border-white/[0.1] rounded-2xl p-6 sm:p-8 space-y-5 desk-panel">
           <div className="space-y-1.5">
-            <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#C69320] dark:text-[#E5B84B]">
+            <div className="inline-flex items-center gap-2 text-xs font-semibold text-amber-600 dark:text-amber-400">
               <ShieldCheck className="w-4 h-4" />
               <span>Role Authorization Required</span>
             </div>
-            <h1 className="text-2xl font-display font-bold text-[#0B1F3A] dark:text-white">
+            <h1 className="text-3xl font-display font-bold tracking-wide text-slate-900 dark:text-white">
               Access Pending Role Assignment
             </h1>
             <p className="text-sm text-slate-600 dark:text-slate-300">
@@ -1004,21 +1014,21 @@ export function AuthGate({
             </p>
           </div>
 
-          <div className="p-4 rounded-2xl bg-[#F2F2F7] dark:bg-[#242936] border border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-3 text-xs">
+          <div className="p-4 rounded-xl bg-stone-50 dark:bg-[#0B1017] border border-stone-200/80 dark:border-white/[0.08] flex items-center justify-between gap-3 text-xs">
             <div className="min-w-0 space-y-1">
               <p className="text-slate-500 dark:text-slate-400">
                 Your Firebase UID (share with Super Admin):
               </p>
-              <p className="font-mono font-semibold text-[#0B1F3A] dark:text-slate-100 break-all select-all">
+              <p className="font-mono font-semibold text-slate-900 dark:text-slate-100 break-all select-all">
                 {firebaseUser.uid}
               </p>
             </div>
             <button
               type="button"
               onClick={handleCopyUid}
-              className="min-h-[40px] px-3 py-2 inline-flex items-center gap-1.5 rounded-xl bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.1] text-xs font-semibold text-[#007AFF] dark:text-[#0A84FF] shrink-0 cursor-pointer"
+              className="min-h-[40px] px-3 py-2 inline-flex items-center gap-1.5 rounded-lg bg-white dark:bg-[#111822] border border-stone-200/80 dark:border-white/[0.1] text-xs font-semibold text-[#059669] dark:text-[#10B981] shrink-0 cursor-pointer"
             >
-              {copiedUid ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+              {copiedUid ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
               <span>{copiedUid ? 'Copied' : 'Copy UID'}</span>
             </button>
           </div>
@@ -1026,9 +1036,9 @@ export function AuthGate({
           {firebaseServices.functionsBaseUrl && (
             <form
               onSubmit={handleBootstrap}
-              className="pt-4 border-t border-black/[0.06] dark:border-white/[0.08] space-y-3"
+              className="pt-4 border-t border-stone-200/80 dark:border-white/[0.08] space-y-3"
             >
-              <h2 className="text-sm font-semibold text-[#0B1F3A] dark:text-white">
+              <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
                 First-Time Super Admin Bootstrap
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -1048,7 +1058,7 @@ export function AuthGate({
                     value={setupSecret}
                     onChange={(e) => setSetupSecret(e.target.value)}
                     placeholder="Enter server bootstrap secret"
-                    className="w-full min-h-[44px] px-3.5 py-2 pr-10 text-sm bg-[#F2F2F7] dark:bg-[#242936] border border-black/[0.06] dark:border-white/[0.1] rounded-xl"
+                    className="w-full min-h-[44px] px-3.5 py-2 pr-10 text-sm bg-stone-50 dark:bg-[#0B1017] border border-stone-200 dark:border-white/[0.1] rounded-xl"
                   />
                   <button
                     type="button"
@@ -1062,7 +1072,7 @@ export function AuthGate({
                 <button
                   type="submit"
                   disabled={busy}
-                  className="min-h-[44px] px-4 py-2 text-xs font-semibold text-white bg-[#007AFF] hover:opacity-90 rounded-xl whitespace-nowrap cursor-pointer"
+                  className="min-h-[44px] px-4 py-2 text-xs font-semibold text-white dark:text-[#04140E] bg-[#059669] dark:bg-[#10B981] hover:opacity-90 rounded-xl whitespace-nowrap cursor-pointer"
                 >
                   Claim Role
                 </button>
@@ -1070,11 +1080,11 @@ export function AuthGate({
             </form>
           )}
 
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-black/[0.06] dark:border-white/[0.08]">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-stone-200/80 dark:border-white/[0.08]">
             <button
               type="button"
               onClick={refreshProfile}
-              className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-[#0B1F3A] dark:text-white border border-black/[0.1] dark:border-white/[0.15] rounded-xl hover:bg-black/[0.04] dark:hover:bg-white/[0.06] cursor-pointer"
+              className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-slate-900 dark:text-white border border-stone-200 dark:border-white/[0.15] rounded-xl hover:bg-stone-50 dark:hover:bg-white/[0.06] cursor-pointer"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               Re-check Role
