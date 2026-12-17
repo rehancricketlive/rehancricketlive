@@ -16,43 +16,61 @@ import { SafeImage } from './SafeImage';
 
 const THEME_MAP: Record<
   BroadcastTheme,
-  { bg: string; bar: string; card: string; accent: string; accentBg: string; text: string; muted: string }
+  {
+    bg: string;
+    bar: string;
+    card: string;
+    subTile: string;
+    accent: string;
+    accentBg: string;
+    text: string;
+    muted: string;
+    divider: string;
+  }
 > = {
   royal_gold: {
-    bg: 'bg-gradient-to-br from-[#051022] via-[#0B1F3A] to-[#132C4E]',
-    bar: 'bg-[#08172E]/96 border-[#E5B84B]/50',
-    card: 'bg-[#0B1F3A]/95 border-[#E5B84B]/40',
-    accent: 'text-[#E5B84B]',
-    accentBg: 'bg-[#C69320] text-[#081222]',
+    bg: 'bg-[radial-gradient(ellipse_at_top,#132C4E_0%,#081426_55%,#040912_100%)]',
+    bar: 'bg-[#091527]/76 backdrop-blur-2xl border-white/20 ring-1 ring-inset ring-white/10 shadow-[0_24px_60px_-14px_rgba(0,0,0,0.75)]',
+    card: 'bg-[#0A182D]/78 backdrop-blur-2xl border-[#E5B84B]/30 ring-1 ring-inset ring-white/12 shadow-[0_28px_70px_-16px_rgba(0,0,0,0.8)]',
+    subTile: 'bg-white/[0.06] border border-white/[0.09]',
+    accent: 'text-[#F5C75B]',
+    accentBg: 'bg-gradient-to-r from-[#D49E2A] to-[#F5C75B] text-[#081222]',
     text: 'text-white',
     muted: 'text-slate-300',
+    divider: 'border-white/12',
   },
   navy_studio: {
-    bg: 'bg-[#060E1B]',
-    bar: 'bg-[#0C1A30]/96 border-sky-400/40',
-    card: 'bg-[#0F1D33]/95 border-sky-400/30',
-    accent: 'text-sky-400',
-    accentBg: 'bg-[#1D4ED8] text-white',
+    bg: 'bg-[radial-gradient(ellipse_at_top,#12294A_0%,#081222_58%,#040811_100%)]',
+    bar: 'bg-[#0B172A]/78 backdrop-blur-2xl border-white/20 ring-1 ring-inset ring-white/10 shadow-[0_24px_60px_-14px_rgba(0,0,0,0.75)]',
+    card: 'bg-[#0C1B33]/80 backdrop-blur-2xl border-sky-300/25 ring-1 ring-inset ring-white/12 shadow-[0_28px_70px_-16px_rgba(0,0,0,0.8)]',
+    subTile: 'bg-white/[0.06] border border-white/[0.09]',
+    accent: 'text-sky-300',
+    accentBg: 'bg-gradient-to-r from-[#0A84FF] to-[#38BDF8] text-white',
     text: 'text-white',
     muted: 'text-slate-300',
+    divider: 'border-white/12',
   },
   arctic_light: {
-    bg: 'bg-gradient-to-br from-[#E2EEFB] via-white to-[#CFE3FA]',
-    bar: 'bg-white/96 border-[#0B1F3A]/20',
-    card: 'bg-white/95 border-[#0B1F3A]/15',
-    accent: 'text-[#1D4ED8]',
-    accentBg: 'bg-[#1D4ED8] text-white',
-    text: 'text-[#0B1F3A]',
+    bg: 'bg-[radial-gradient(ellipse_at_top,#FFFFFF_0%,#EBF3FC_52%,#D5E5F7_100%)]',
+    bar: 'bg-white/78 backdrop-blur-2xl border-white/80 ring-1 ring-inset ring-black/[0.06] shadow-[0_20px_50px_-14px_rgba(15,23,42,0.22)]',
+    card: 'bg-white/82 backdrop-blur-2xl border-white/90 ring-1 ring-inset ring-black/[0.07] shadow-[0_24px_60px_-14px_rgba(15,23,42,0.22)]',
+    subTile: 'bg-slate-900/[0.04] border border-slate-900/[0.07]',
+    accent: 'text-[#0066CC]',
+    accentBg: 'bg-gradient-to-r from-[#0066CC] to-[#0A84FF] text-white',
+    text: 'text-[#0B1626]',
     muted: 'text-slate-600',
+    divider: 'border-slate-900/10',
   },
   emerald_pitch: {
-    bg: 'bg-gradient-to-br from-[#041812] via-[#072B20] to-[#0C3F30]',
-    bar: 'bg-[#062118]/96 border-emerald-400/45',
-    card: 'bg-[#07261C]/95 border-emerald-400/35',
-    accent: 'text-emerald-300',
-    accentBg: 'bg-emerald-400 text-[#041812]',
+    bg: 'bg-[radial-gradient(ellipse_at_top,#0C3E2E_0%,#061E16_58%,#030D0A_100%)]',
+    bar: 'bg-[#071D15]/78 backdrop-blur-2xl border-emerald-300/22 ring-1 ring-inset ring-white/10 shadow-[0_24px_60px_-14px_rgba(0,0,0,0.75)]',
+    card: 'bg-[#072118]/80 backdrop-blur-2xl border-emerald-300/28 ring-1 ring-inset ring-white/12 shadow-[0_28px_70px_-16px_rgba(0,0,0,0.8)]',
+    subTile: 'bg-white/[0.06] border border-white/[0.09]',
+    accent: 'text-[#34D399]',
+    accentBg: 'bg-gradient-to-r from-[#059669] to-[#10B981] text-[#04140E]',
     text: 'text-white',
-    muted: 'text-emerald-100/75',
+    muted: 'text-emerald-100/80',
+    divider: 'border-white/12',
   },
 };
 
@@ -62,81 +80,81 @@ const STINGER_STYLE: Record<
 > = {
   four: {
     label: 'FOUR!',
-    bg: 'bg-gradient-to-r from-[#1D4ED8] via-[#2563EB] to-[#0284C7] text-white',
-    ring: 'border-sky-300/80',
+    bg: 'bg-gradient-to-r from-[#0066CC]/92 via-[#0A84FF]/92 to-[#38BDF8]/92 text-white backdrop-blur-2xl',
+    ring: 'border-sky-200/70 shadow-[0_14px_40px_-6px_rgba(10,132,255,0.65)]',
   },
   six: {
     label: 'MAXIMUM SIX!',
-    bg: 'bg-gradient-to-r from-[#C69320] via-[#E5B84B] to-[#D97706] text-[#081222]',
-    ring: 'border-amber-100',
+    bg: 'bg-gradient-to-r from-[#D49E2A]/95 via-[#F5C75B]/95 to-[#F59E0B]/95 text-[#081222] backdrop-blur-2xl',
+    ring: 'border-amber-100/90 shadow-[0_14px_40px_-6px_rgba(245,199,91,0.65)]',
   },
   wicket: {
     label: 'WICKET!',
-    bg: 'bg-gradient-to-r from-[#991B1B] via-[#DC2626] to-[#B91C1C] text-white',
-    ring: 'border-red-300/90',
+    bg: 'bg-gradient-to-r from-[#B91C1C]/94 via-[#EF4444]/94 to-[#DC2626]/94 text-white backdrop-blur-2xl',
+    ring: 'border-red-200/80 shadow-[0_14px_40px_-6px_rgba(239,68,68,0.65)]',
   },
   free_hit: {
     label: 'FREE HIT!',
-    bg: 'bg-gradient-to-r from-[#D97706] via-[#F59E0B] to-[#B45309] text-[#081222]',
-    ring: 'border-amber-200',
+    bg: 'bg-gradient-to-r from-[#D97706]/94 via-[#F59E0B]/94 to-[#FBBF24]/94 text-[#081222] backdrop-blur-2xl',
+    ring: 'border-amber-100/80 shadow-[0_14px_40px_-6px_rgba(245,158,11,0.55)]',
   },
   wide: {
     label: 'WIDE BALL',
-    bg: 'bg-gradient-to-r from-slate-800 to-slate-700 text-white',
-    ring: 'border-slate-400/60',
+    bg: 'bg-slate-800/88 text-white backdrop-blur-2xl',
+    ring: 'border-white/30 shadow-xl',
   },
   no_ball: {
     label: 'NO BALL!',
-    bg: 'bg-gradient-to-r from-orange-600 to-amber-500 text-white',
-    ring: 'border-orange-200',
+    bg: 'bg-gradient-to-r from-orange-600/92 to-amber-500/92 text-white backdrop-blur-2xl',
+    ring: 'border-orange-200/75 shadow-xl',
   },
   drs: {
     label: 'DRS REVIEW',
-    bg: 'bg-gradient-to-r from-[#0B1F3A] via-[#1D4ED8] to-[#0B1F3A] text-white',
-    ring: 'border-[#E5B84B]',
+    bg: 'bg-gradient-to-r from-[#0B1F3A]/92 via-[#0A84FF]/92 to-[#0B1F3A]/92 text-white backdrop-blur-2xl',
+    ring: 'border-[#F5C75B]/80 shadow-xl',
   },
   third_umpire: {
     label: 'THIRD UMPIRE · DECISION PENDING',
-    bg: 'bg-gradient-to-r from-[#7C2D12] via-[#DC2626] to-[#7C2D12] text-white',
-    ring: 'border-amber-300',
+    bg: 'bg-gradient-to-r from-[#7C2D12]/94 via-[#DC2626]/94 to-[#7C2D12]/94 text-white backdrop-blur-2xl',
+    ring: 'border-amber-200/75 shadow-xl',
   },
   fifty: {
     label: '50 · HALF CENTURY!',
-    bg: 'bg-gradient-to-r from-[#B45309] via-[#E5B84B] to-[#B45309] text-[#081222]',
-    ring: 'border-amber-100',
+    bg: 'bg-gradient-to-r from-[#C69320]/95 via-[#F5C75B]/95 to-[#C69320]/95 text-[#081222] backdrop-blur-2xl',
+    ring: 'border-amber-100/90 shadow-xl',
   },
   century: {
     label: '100 · CENTURY!',
-    bg: 'bg-gradient-to-r from-[#0B1F3A] via-[#C69320] to-[#0B1F3A] text-white',
-    ring: 'border-[#E5B84B]',
+    bg: 'bg-gradient-to-r from-[#0B1F3A]/95 via-[#D49E2A]/95 to-[#0B1F3A]/95 text-white backdrop-blur-2xl',
+    ring: 'border-[#F5C75B]/85 shadow-xl',
   },
   hat_trick_ball: {
     label: 'HAT-TRICK BALL!',
-    bg: 'bg-gradient-to-r from-rose-700 via-red-600 to-rose-700 text-white',
-    ring: 'border-rose-200',
+    bg: 'bg-gradient-to-r from-rose-700/94 via-red-600/94 to-rose-700/94 text-white backdrop-blur-2xl',
+    ring: 'border-rose-200/80 shadow-xl',
   },
   powerplay: {
     label: 'POWERPLAY ACTIVE',
-    bg: 'bg-gradient-to-r from-[#0369A1] via-[#1D4ED8] to-[#0369A1] text-white',
-    ring: 'border-sky-200',
+    bg: 'bg-gradient-to-r from-[#0284C7]/92 via-[#0A84FF]/92 to-[#0284C7]/92 text-white backdrop-blur-2xl',
+    ring: 'border-sky-200/80 shadow-xl',
   },
   drinks: {
     label: 'DRINKS BREAK',
-    bg: 'bg-gradient-to-r from-emerald-800 via-teal-700 to-emerald-800 text-white',
-    ring: 'border-emerald-300',
+    bg: 'bg-gradient-to-r from-emerald-800/92 via-emerald-600/92 to-emerald-800/92 text-white backdrop-blur-2xl',
+    ring: 'border-emerald-200/80 shadow-xl',
   },
 };
 
 function ballBadgeClass(token: string): string {
   const up = token.toUpperCase();
   if (up.startsWith('W') && up !== 'WD' && !up.endsWith('WD')) {
-    return 'bg-red-600 text-white border-red-400';
+    return 'bg-red-500 text-white border-red-300/70 shadow-xs';
   }
-  if (up === '6') return 'bg-[#E5B84B] text-[#081222] border-amber-200 font-extrabold';
-  if (up === '4') return 'bg-[#1D4ED8] text-white border-sky-300 font-extrabold';
-  if (up.includes('WD') || up.includes('NB')) return 'bg-amber-600 text-white border-amber-300';
-  if (up === '•' || up === '0') return 'bg-slate-700/80 text-slate-300 border-slate-500/50';
-  return 'bg-slate-800 text-white border-slate-500/60';
+  if (up === '6') return 'bg-[#F5C75B] text-[#081222] border-amber-100 font-extrabold shadow-xs';
+  if (up === '4') return 'bg-[#0A84FF] text-white border-sky-200/75 font-extrabold shadow-xs';
+  if (up.includes('WD') || up.includes('NB')) return 'bg-amber-500 text-slate-950 border-amber-200/75 font-bold';
+  if (up === '•' || up === '0') return 'bg-black/25 text-slate-300 border-white/15';
+  return 'bg-white/15 text-current border-white/25 font-semibold';
 }
 
 interface CricketOverlayViewProps {
@@ -197,7 +215,7 @@ export function CricketOverlayView({
     : isChroma
       ? 'bg-[#00B140]'
       : previewMode && m.transparentBg
-        ? 'bg-[radial-gradient(#1e293b_1px,transparent_1px)] [background-size:14px_14px] bg-[#0a1324]'
+        ? 'bg-[radial-gradient(#243247_1px,transparent_1px)] [background-size:14px_14px] bg-[#070E19]'
         : th.bg;
 
   const isLowerThirdOnly = m.scene === 'score_bug' || m.scene === 'mini_bug';
@@ -206,7 +224,7 @@ export function CricketOverlayView({
     <div
       className={`relative w-full overflow-hidden flex flex-col justify-between select-none ${
         previewMode
-          ? 'aspect-video rounded-xl border border-slate-300 dark:border-slate-700 p-3 sm:p-5'
+          ? 'aspect-video rounded-3xl border border-black/15 dark:border-white/15 p-3 sm:p-5'
           : 'min-h-screen p-4 sm:p-8'
       } ${containerBg} ${th.text}`}
       style={
@@ -219,46 +237,44 @@ export function CricketOverlayView({
           : undefined
       }
     >
-      {/* Top Row: Mini Bug / Series Pill & Sponsor */}
+      {/* Top Row: Apple Translucent Capsule Bug / Series & Sponsor */}
       <div className="flex items-start justify-between gap-3">
         {m.scene === 'mini_bug' ? (
-          <div className={`rounded-xl border shadow-2xl overflow-hidden ${th.bar}`}>
-            <div className="flex items-center">
-              <div
-                className="px-3.5 py-2 flex items-center gap-2 text-white font-display font-bold"
-                style={{ backgroundColor: m.battingTeam.color || '#1D4ED8' }}
-              >
-                <span className="text-sm tracking-wide">{m.battingTeam.shortCode}</span>
-                {m.powerplayActive && (
-                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-black/30 font-mono">
-                    {m.powerplayLabel || 'PP'}
-                  </span>
-                )}
-              </div>
-              <div className="px-4 py-1.5 flex items-baseline gap-2">
-                <span className="text-2xl font-mono font-extrabold tabular-nums">
-                  {m.battingTeam.runs}-{m.battingTeam.wickets}
+          <div className={`rounded-full border overflow-hidden px-1.5 py-1.5 flex items-center gap-2 ${th.bar}`}>
+            <div
+              className="px-3.5 py-1.5 rounded-full flex items-center gap-1.5 text-white font-display font-bold shadow-xs"
+              style={{ backgroundColor: m.battingTeam.color || '#0A84FF' }}
+            >
+              <span className="text-sm tracking-wide">{m.battingTeam.shortCode}</span>
+              {m.powerplayActive && (
+                <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-black/30 font-mono">
+                  {m.powerplayLabel || 'PP'}
                 </span>
-                <span className={`text-xs font-mono tabular-nums ${th.muted}`}>
-                  ({formatOvers(m.battingTeam.balls)}/{m.totalOvers})
-                </span>
-              </div>
-              <div className={`px-3 py-1.5 border-l border-current/15 text-[11px] font-mono ${th.accent}`}>
-                {runsNeeded !== null ? `NEED ${runsNeeded} (${ballsRemaining}b)` : `CRR ${crr}`}
-              </div>
+              )}
             </div>
-            <div className="px-3.5 py-1 bg-black/25 flex items-center justify-between gap-4 text-[11px] font-mono">
+            <div className="px-2 flex items-baseline gap-2">
+              <span className="text-xl sm:text-2xl font-mono font-extrabold tabular-nums">
+                {m.battingTeam.runs}-{m.battingTeam.wickets}
+              </span>
+              <span className={`text-xs font-mono tabular-nums ${th.muted}`}>
+                ({formatOvers(m.battingTeam.balls)}/{m.totalOvers})
+              </span>
+            </div>
+            <div className={`hidden sm:block pl-3 pr-2 border-l ${th.divider} text-[11px] font-mono ${th.accent}`}>
+              {runsNeeded !== null ? `NEED ${runsNeeded} (${ballsRemaining}b)` : `CRR ${crr}`}
+            </div>
+            <div className={`hidden md:flex items-center gap-3 pl-3 pr-3 border-l ${th.divider} text-[11px] font-mono`}>
               <span>
                 {m.striker.name}* {m.striker.runs}({m.striker.balls})
               </span>
               <span className={th.muted}>
-                {m.bowler.name} {m.bowler.wickets}-{m.bowler.runs} ({formatOvers(m.bowler.balls)})
+                {m.bowler.name} {m.bowler.wickets}-{m.bowler.runs}
               </span>
             </div>
           </div>
         ) : (
-          <div className={`px-3.5 py-1.5 rounded-lg border flex items-center gap-2.5 shadow-lg ${th.bar}`}>
-            <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
+          <div className={`px-4 py-1.5 rounded-full border flex items-center gap-2.5 ${th.bar}`}>
+            <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse shrink-0" />
             <span className="text-[11px] font-display font-bold tracking-wider uppercase">
               {m.seriesName || 'REHAN CRICKET LIVE'}
             </span>
@@ -268,18 +284,18 @@ export function CricketOverlayView({
 
         <div className="flex items-center gap-2">
           {m.freeHit && (
-            <div className="px-3 py-1.5 rounded-lg bg-amber-400 text-[#081222] text-[11px] font-display font-extrabold tracking-wider shadow-lg animate-pulse">
+            <div className="px-4 py-1.5 rounded-full bg-gradient-to-r from-amber-400 to-yellow-300 text-[#081222] text-[11px] font-display font-extrabold tracking-wider shadow-lg ring-1 ring-white/50 animate-pulse">
               FREE HIT
             </div>
           )}
           {m.showSponsor && (m.sponsorName || sponsorLogo) && (
-            <div className={`px-3 py-1.5 rounded-lg border flex items-center gap-2 shadow-lg ${th.bar}`}>
+            <div className={`px-4 py-1.5 rounded-full border flex items-center gap-2 ${th.bar}`}>
               {sponsorLogo ? (
                 <img
                   src={sponsorLogo}
                   alt={m.sponsorName || 'Sponsor'}
                   referrerPolicy="no-referrer"
-                  className="h-6 max-w-28 object-contain"
+                  className="h-5 max-w-28 object-contain"
                 />
               ) : (
                 <span className={`text-[11px] font-display font-bold ${th.accent}`}>
@@ -291,21 +307,21 @@ export function CricketOverlayView({
         </div>
       </div>
 
-      {/* Center Stage: Full-Screen Broadcast Cards */}
+      {/* Center Stage: Apple Glass Broadcast Cards */}
       <div className="my-auto py-2">
         {m.scene === 'match_intro' && (
-          <div className={`max-w-4xl mx-auto rounded-2xl border p-6 sm:p-10 shadow-2xl text-center space-y-5 ${th.card}`}>
-            <p className={`text-xs font-display font-bold tracking-[0.2em] uppercase ${th.accent}`}>
+          <div className={`max-w-4xl mx-auto rounded-[32px] border p-6 sm:p-10 text-center space-y-5 ${th.card}`}>
+            <span className={`inline-block px-4 py-1 rounded-full text-[11px] font-display font-bold tracking-[0.2em] uppercase ${th.subTile} ${th.accent}`}>
               {m.seriesName} · {m.format} ({m.totalOvers} OVERS)
-            </p>
+            </span>
             <div className="grid grid-cols-11 items-center gap-2 sm:gap-4">
-              <div className="col-span-5 flex flex-col items-center gap-2">
+              <div className="col-span-5 flex flex-col items-center gap-2.5">
                 <SafeImage
                   src={m.battingTeam.logoUrl}
                   alt={m.battingTeam.name}
                   fallbackText={m.battingTeam.shortCode}
                   accentColor={m.battingTeam.color}
-                  className="w-16 h-16 sm:w-24 sm:h-24 rounded-2xl border-2 border-white/25 shadow-xl"
+                  className="w-16 h-16 sm:w-24 sm:h-24 rounded-full border-2 border-white/30 shadow-xl"
                 />
                 <h2 className="text-lg sm:text-3xl font-display font-extrabold leading-tight">
                   {m.battingTeam.name}
@@ -313,17 +329,17 @@ export function CricketOverlayView({
                 <span className={`text-xs font-mono ${th.muted}`}>{m.battingTeam.shortCode}</span>
               </div>
               <div className="col-span-1 flex justify-center">
-                <span className={`px-2.5 py-1 rounded-lg text-sm sm:text-xl font-display font-black ${th.accentBg}`}>
+                <span className={`px-3.5 py-1.5 rounded-full text-sm sm:text-xl font-display font-black shadow-md ${th.accentBg}`}>
                   VS
                 </span>
               </div>
-              <div className="col-span-5 flex flex-col items-center gap-2">
+              <div className="col-span-5 flex flex-col items-center gap-2.5">
                 <SafeImage
                   src={m.bowlingTeam.logoUrl}
                   alt={m.bowlingTeam.name}
                   fallbackText={m.bowlingTeam.shortCode}
                   accentColor={m.bowlingTeam.color}
-                  className="w-16 h-16 sm:w-24 sm:h-24 rounded-2xl border-2 border-white/25 shadow-xl"
+                  className="w-16 h-16 sm:w-24 sm:h-24 rounded-full border-2 border-white/30 shadow-xl"
                 />
                 <h2 className="text-lg sm:text-3xl font-display font-extrabold leading-tight">
                   {m.bowlingTeam.name}
@@ -331,7 +347,7 @@ export function CricketOverlayView({
                 <span className={`text-xs font-mono ${th.muted}`}>{m.bowlingTeam.shortCode}</span>
               </div>
             </div>
-            <div className={`pt-3 border-t border-current/10 text-xs sm:text-sm ${th.muted}`}>
+            <div className={`pt-3 border-t ${th.divider} text-xs sm:text-sm ${th.muted}`}>
               <p className="font-semibold">{m.matchTitle} · {m.venue}</p>
               {m.tossText && <p className={`mt-1 text-xs ${th.accent}`}>{m.tossText}</p>}
             </div>
@@ -339,10 +355,10 @@ export function CricketOverlayView({
         )}
 
         {m.scene === 'toss_card' && (
-          <div className={`max-w-3xl mx-auto rounded-2xl border p-8 sm:p-10 shadow-2xl text-center space-y-4 ${th.card}`}>
-            <p className={`text-xs font-display font-bold tracking-[0.25em] uppercase ${th.accent}`}>
+          <div className={`max-w-3xl mx-auto rounded-[32px] border p-8 sm:p-10 text-center space-y-4 ${th.card}`}>
+            <span className={`inline-block px-4 py-1 rounded-full text-xs font-display font-bold tracking-[0.22em] uppercase ${th.subTile} ${th.accent}`}>
               OFFICIAL TOSS UPDATE
-            </p>
+            </span>
             <h1 className="text-2xl sm:text-4xl font-display font-extrabold leading-snug">
               {m.tossText || 'Toss coming up shortly'}
             </h1>
@@ -353,11 +369,11 @@ export function CricketOverlayView({
         )}
 
         {m.scene === 'playing_xi' && (
-          <div className={`max-w-5xl mx-auto rounded-2xl border p-5 sm:p-7 shadow-2xl ${th.card}`}>
-            <div className="text-center pb-3 mb-4 border-b border-current/15">
-              <p className={`text-[11px] font-display font-bold tracking-[0.2em] uppercase ${th.accent}`}>
+          <div className={`max-w-5xl mx-auto rounded-[32px] border p-5 sm:p-7 ${th.card}`}>
+            <div className={`text-center pb-3 mb-4 border-b ${th.divider}`}>
+              <span className={`inline-block px-4 py-1 rounded-full text-[11px] font-display font-bold tracking-[0.2em] uppercase ${th.subTile} ${th.accent}`}>
                 PLAYING XI · {m.matchTitle}
-              </p>
+              </span>
             </div>
             <div className="grid grid-cols-2 gap-6">
               {[
@@ -366,18 +382,18 @@ export function CricketOverlayView({
               ].map(({ team, list }, idx) => (
                 <div key={idx} className="space-y-2">
                   <div
-                    className="px-3 py-1.5 rounded-lg text-white font-display font-bold text-xs sm:text-sm flex items-center justify-between"
-                    style={{ backgroundColor: team.color || '#1D4ED8' }}
+                    className="px-4 py-1.5 rounded-full text-white font-display font-bold text-xs sm:text-sm flex items-center justify-between shadow-sm"
+                    style={{ backgroundColor: team.color || '#0A84FF' }}
                   >
                     <span>{team.name}</span>
                     <span className="font-mono text-[11px]">{team.shortCode}</span>
                   </div>
-                  <ol className="grid grid-cols-1 gap-1 text-xs">
+                  <ol className="grid grid-cols-1 gap-1.5 text-xs">
                     {(list.length > 0 ? list.slice(0, 11) : ['Add players in Control Panel → Scorecard & XI']).map(
                       (pName, i) => (
                         <li
                           key={i}
-                          className="px-2.5 py-1 rounded bg-black/15 flex items-center gap-2 font-medium"
+                          className={`px-3 py-1 rounded-full flex items-center gap-2 font-medium ${th.subTile}`}
                         >
                           <span className={`font-mono text-[10px] w-4 ${th.accent}`}>
                             {list.length > 0 ? `${i + 1}.` : '—'}
@@ -394,10 +410,10 @@ export function CricketOverlayView({
         )}
 
         {m.scene === 'batting_card' && (
-          <div className={`max-w-4xl mx-auto rounded-2xl border overflow-hidden shadow-2xl ${th.card}`}>
+          <div className={`max-w-4xl mx-auto rounded-[32px] border overflow-hidden ${th.card}`}>
             <div
-              className="px-6 py-3.5 flex items-center justify-between text-white"
-              style={{ backgroundColor: m.battingTeam.color || '#1D4ED8' }}
+              className="px-6 py-4 flex items-center justify-between text-white"
+              style={{ backgroundColor: m.battingTeam.color || '#0A84FF' }}
             >
               <div>
                 <p className="text-[10px] font-bold tracking-widest opacity-85 uppercase">
@@ -414,10 +430,10 @@ export function CricketOverlayView({
                 </p>
               </div>
             </div>
-            <div className="p-4 sm:p-5 overflow-x-auto">
+            <div className="p-4 sm:p-6 overflow-x-auto">
               <table className="w-full text-xs">
                 <thead>
-                  <tr className={`border-b border-current/15 text-left ${th.muted}`}>
+                  <tr className={`border-b ${th.divider} text-left ${th.muted}`}>
                     <th className="py-1.5 font-semibold">BATTER</th>
                     <th className="py-1.5 font-semibold">STATUS</th>
                     <th className="py-1.5 text-right font-semibold">R</th>
@@ -427,7 +443,7 @@ export function CricketOverlayView({
                     <th className="py-1.5 text-right font-semibold">SR</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-current/10">
+                <tbody className={`divide-y ${th.divider}`}>
                   {(m.battingCard.length > 0
                     ? m.battingCard.slice(0, 11)
                     : [
@@ -452,7 +468,7 @@ export function CricketOverlayView({
                   ))}
                 </tbody>
               </table>
-              <div className={`mt-3 pt-2 border-t border-current/15 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono ${th.muted}`}>
+              <div className={`mt-3 pt-2.5 border-t ${th.divider} flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono ${th.muted}`}>
                 <span>
                   Extras: {extrasSum} (WD {m.extras.wd}, NB {m.extras.nb}, B {m.extras.b}, LB {m.extras.lb}
                   {m.extras.pen ? `, P ${m.extras.pen}` : ''})
@@ -466,9 +482,9 @@ export function CricketOverlayView({
         )}
 
         {m.scene === 'bowling_card' && (
-          <div className={`max-w-4xl mx-auto rounded-2xl border overflow-hidden shadow-2xl ${th.card}`}>
+          <div className={`max-w-4xl mx-auto rounded-[32px] border overflow-hidden ${th.card}`}>
             <div
-              className="px-6 py-3.5 flex items-center justify-between text-white"
+              className="px-6 py-4 flex items-center justify-between text-white"
               style={{ backgroundColor: m.bowlingTeam.color || '#C69320' }}
             >
               <div>
@@ -481,10 +497,10 @@ export function CricketOverlayView({
                 vs {m.battingTeam.shortCode} {m.battingTeam.runs}/{m.battingTeam.wickets}
               </span>
             </div>
-            <div className="p-4 sm:p-5 space-y-4">
+            <div className="p-4 sm:p-6 space-y-4">
               <table className="w-full text-xs">
                 <thead>
-                  <tr className={`border-b border-current/15 text-left ${th.muted}`}>
+                  <tr className={`border-b ${th.divider} text-left ${th.muted}`}>
                     <th className="py-1.5 font-semibold">BOWLER</th>
                     <th className="py-1.5 text-right font-semibold">O</th>
                     <th className="py-1.5 text-right font-semibold">M</th>
@@ -493,7 +509,7 @@ export function CricketOverlayView({
                     <th className="py-1.5 text-right font-semibold">ECON</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-current/10">
+                <tbody className={`divide-y ${th.divider}`}>
                   {(m.bowlingCard.length > 0
                     ? m.bowlingCard.slice(0, 8)
                     : [
@@ -526,7 +542,7 @@ export function CricketOverlayView({
                 </tbody>
               </table>
               {m.fallOfWickets.length > 0 && (
-                <div className={`pt-2 border-t border-current/15 text-[11px] ${th.muted}`}>
+                <div className={`pt-2 border-t ${th.divider} text-[11px] ${th.muted}`}>
                   <span className={`font-bold mr-2 ${th.accent}`}>FOW:</span>
                   {m.fallOfWickets.join(' · ')}
                 </div>
@@ -542,21 +558,21 @@ export function CricketOverlayView({
         )}
 
         {m.scene === 'partnership' && (
-          <div className={`max-w-3xl mx-auto rounded-2xl border p-6 sm:p-8 shadow-2xl space-y-5 ${th.card}`}>
+          <div className={`max-w-3xl mx-auto rounded-[32px] border p-6 sm:p-8 space-y-5 ${th.card}`}>
             <div className="text-center">
-              <p className={`text-xs font-display font-bold tracking-[0.2em] uppercase ${th.accent}`}>
+              <span className={`inline-block px-4 py-1 rounded-full text-xs font-display font-bold tracking-[0.2em] uppercase ${th.subTile} ${th.accent}`}>
                 CURRENT PARTNERSHIP
-              </p>
-              <p className="mt-1 text-4xl sm:text-6xl font-mono font-black tabular-nums">
+              </span>
+              <p className="mt-2 text-4xl sm:text-6xl font-mono font-black tabular-nums">
                 {m.partnershipRuns}{' '}
                 <span className={`text-lg sm:text-2xl font-semibold ${th.muted}`}>
                   ({m.partnershipBalls} balls)
                 </span>
               </p>
             </div>
-            <div className="grid grid-cols-2 gap-4 pt-3 border-t border-current/15">
+            <div className={`grid grid-cols-2 gap-4 pt-4 border-t ${th.divider}`}>
               {[m.striker, m.nonStriker].map((b, i) => (
-                <div key={i} className="p-4 rounded-xl bg-black/20 flex items-center justify-between">
+                <div key={i} className={`p-4 rounded-2xl flex items-center justify-between ${th.subTile}`}>
                   <div>
                     <p className="font-display font-bold text-base sm:text-lg">
                       {b.name} {i === 0 ? <span className={th.accent}>*</span> : ''}
@@ -576,52 +592,54 @@ export function CricketOverlayView({
         )}
 
         {m.scene === 'projected_score' && (
-          <div className={`max-w-3xl mx-auto rounded-2xl border p-6 sm:p-8 shadow-2xl space-y-5 text-center ${th.card}`}>
+          <div className={`max-w-3xl mx-auto rounded-[32px] border p-6 sm:p-8 space-y-5 text-center ${th.card}`}>
             {m.innings === 2 && runsNeeded !== null ? (
               <>
-                <p className={`text-xs font-display font-bold tracking-[0.2em] uppercase ${th.accent}`}>
+                <span className={`inline-block px-4 py-1 rounded-full text-xs font-display font-bold tracking-[0.2em] uppercase ${th.subTile} ${th.accent}`}>
                   CHASE EQUATION · TARGET {m.target}
-                </p>
+                </span>
                 <h1 className="text-3xl sm:text-5xl font-display font-extrabold">
                   {m.battingTeam.shortCode} NEED{' '}
                   <span className={th.accent}>{runsNeeded}</span> IN{' '}
                   <span className={th.accent}>{ballsRemaining}</span> BALLS
                 </h1>
-                <div className="grid grid-cols-3 gap-4 pt-3 border-t border-current/15 font-mono">
-                  <div>
+                <div className={`grid grid-cols-3 gap-4 pt-4 border-t ${th.divider} font-mono`}>
+                  <div className={`p-3 rounded-2xl ${th.subTile}`}>
                     <p className={`text-xs ${th.muted}`}>Current RR</p>
-                    <p className="text-2xl font-bold">{crr}</p>
+                    <p className="text-2xl font-bold mt-0.5 tabular-nums">{crr}</p>
                   </div>
-                  <div>
+                  <div className={`p-3 rounded-2xl ${th.subTile}`}>
                     <p className={`text-xs ${th.muted}`}>Required RR</p>
-                    <p className={`text-2xl font-bold ${th.accent}`}>{rrr}</p>
+                    <p className={`text-2xl font-bold mt-0.5 tabular-nums ${th.accent}`}>{rrr}</p>
                   </div>
-                  <div>
+                  <div className={`p-3 rounded-2xl ${th.subTile}`}>
                     <p className={`text-xs ${th.muted}`}>Wickets In Hand</p>
-                    <p className="text-2xl font-bold">{Math.max(0, 10 - m.battingTeam.wickets)}</p>
+                    <p className="text-2xl font-bold mt-0.5 tabular-nums">
+                      {Math.max(0, 10 - m.battingTeam.wickets)}
+                    </p>
                   </div>
                 </div>
               </>
             ) : (
               <>
-                <p className={`text-xs font-display font-bold tracking-[0.2em] uppercase ${th.accent}`}>
+                <span className={`inline-block px-4 py-1 rounded-full text-xs font-display font-bold tracking-[0.2em] uppercase ${th.subTile} ${th.accent}`}>
                   PROJECTED SCORE · {m.totalOvers} OVERS
-                </p>
+                </span>
                 <p className={`text-sm ${th.muted}`}>
                   {m.battingTeam.name}: {m.battingTeam.runs}/{m.battingTeam.wickets} ({formatOvers(m.battingTeam.balls)} ov)
                 </p>
                 <div className="grid grid-cols-3 gap-4 pt-2 font-mono">
-                  <div className="p-4 rounded-xl bg-black/20">
+                  <div className={`p-4 rounded-2xl ${th.subTile}`}>
                     <p className={`text-xs ${th.muted}`}>At Current ({crr})</p>
-                    <p className="text-3xl sm:text-4xl font-black mt-1">{projAtCurr}</p>
+                    <p className="text-3xl sm:text-4xl font-black mt-1 tabular-nums">{projAtCurr}</p>
                   </div>
-                  <div className="p-4 rounded-xl bg-black/25 border border-current/15">
+                  <div className={`p-4 rounded-2xl ${th.subTile} ring-1 ring-current/15`}>
                     <p className={`text-xs ${th.accent}`}>At {(currentRRNum + 2).toFixed(1)} RPO</p>
-                    <p className={`text-3xl sm:text-4xl font-black mt-1 ${th.accent}`}>{projAtPlus2}</p>
+                    <p className={`text-3xl sm:text-4xl font-black mt-1 tabular-nums ${th.accent}`}>{projAtPlus2}</p>
                   </div>
-                  <div className="p-4 rounded-xl bg-black/20">
+                  <div className={`p-4 rounded-2xl ${th.subTile}`}>
                     <p className={`text-xs ${th.muted}`}>At {(currentRRNum + 4).toFixed(1)} RPO</p>
-                    <p className="text-3xl sm:text-4xl font-black mt-1">{projAtPlus4}</p>
+                    <p className="text-3xl sm:text-4xl font-black mt-1 tabular-nums">{projAtPlus4}</p>
                   </div>
                 </div>
               </>
@@ -630,22 +648,22 @@ export function CricketOverlayView({
         )}
 
         {(m.scene === 'player_profile' || m.scene === 'milestone') && (
-          <div className={`max-w-3xl mx-auto rounded-2xl border overflow-hidden shadow-2xl ${th.card}`}>
-            <div className="p-6 sm:p-8 flex flex-wrap items-center gap-6 border-b border-current/15">
+          <div className={`max-w-3xl mx-auto rounded-[32px] border overflow-hidden ${th.card}`}>
+            <div className={`p-6 sm:p-8 flex flex-wrap items-center gap-6 border-b ${th.divider}`}>
               <SafeImage
                 src={m.spotlight.photoUrl}
                 alt={m.spotlight.name}
                 fallbackText={m.spotlight.name}
                 accentColor={m.battingTeam.color}
-                className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl border-2 border-[#E5B84B]/60 shadow-xl"
+                className="w-24 h-24 sm:w-28 sm:h-28 rounded-full border-2 border-white/30 shadow-xl"
               />
               <div className="min-w-0 flex-1">
-                <p className={`text-xs font-display font-bold tracking-[0.2em] uppercase ${th.accent}`}>
+                <span className={`inline-block px-3.5 py-1 rounded-full text-[11px] font-display font-bold tracking-[0.18em] uppercase ${th.subTile} ${th.accent}`}>
                   {m.scene === 'milestone'
                     ? m.spotlight.badge || 'MILESTONE ACHIEVED!'
                     : m.spotlight.badge || 'PLAYER SPOTLIGHT'}
-                </p>
-                <h1 className="mt-1 text-3xl sm:text-5xl font-display font-extrabold truncate">
+                </span>
+                <h1 className="mt-2 text-3xl sm:text-5xl font-display font-extrabold truncate">
                   {m.spotlight.name || m.striker.name}
                 </h1>
                 <p className={`text-sm mt-1 ${th.muted}`}>
@@ -655,9 +673,9 @@ export function CricketOverlayView({
             </div>
             <div className="grid grid-cols-4 gap-3 p-5 text-center font-mono">
               {(m.spotlight.stats?.length ? m.spotlight.stats : []).slice(0, 4).map((st, idx) => (
-                <div key={idx} className="p-3 rounded-xl bg-black/20">
+                <div key={idx} className={`p-3 rounded-2xl ${th.subTile}`}>
                   <p className={`text-[10px] font-semibold ${th.muted}`}>{st.label}</p>
-                  <p className={`text-xl sm:text-2xl font-extrabold mt-0.5 ${th.accent}`}>{st.value}</p>
+                  <p className={`text-xl sm:text-2xl font-extrabold mt-0.5 tabular-nums ${th.accent}`}>{st.value}</p>
                 </div>
               ))}
             </div>
@@ -665,40 +683,40 @@ export function CricketOverlayView({
         )}
 
         {m.scene === 'innings_break' && (
-          <div className={`max-w-3xl mx-auto rounded-2xl border p-8 sm:p-10 shadow-2xl text-center space-y-4 ${th.card}`}>
-            <p className={`text-xs font-display font-bold tracking-[0.25em] uppercase ${th.accent}`}>
+          <div className={`max-w-3xl mx-auto rounded-[32px] border p-8 sm:p-10 text-center space-y-4 ${th.card}`}>
+            <span className={`inline-block px-4 py-1 rounded-full text-xs font-display font-bold tracking-[0.22em] uppercase ${th.subTile} ${th.accent}`}>
               INNINGS BREAK
-            </p>
-            <h1 className="text-3xl sm:text-5xl font-display font-extrabold">
+            </span>
+            <h1 className="text-3xl sm:text-5xl font-display font-extrabold tabular-nums">
               {m.battingTeam.name}: {m.battingTeam.runs}/{m.battingTeam.wickets}
             </h1>
             <p className={`text-base font-mono ${th.muted}`}>
               Overs: {formatOvers(m.battingTeam.balls)}/{m.totalOvers} · CRR {crr}
             </p>
-            <div className={`inline-block px-5 py-2 rounded-xl text-sm sm:text-lg font-display font-black ${th.accentBg}`}>
+            <div className={`inline-block px-6 py-2 rounded-full text-sm sm:text-lg font-display font-black shadow-md ${th.accentBg}`}>
               {m.bowlingTeam.name} NEED {m.battingTeam.runs + 1} RUNS TO WIN
             </div>
           </div>
         )}
 
         {m.scene === 'match_summary' && (
-          <div className={`max-w-4xl mx-auto rounded-2xl border p-6 sm:p-9 shadow-2xl text-center space-y-5 ${th.card}`}>
-            <p className={`text-xs font-display font-bold tracking-[0.25em] uppercase ${th.accent}`}>
+          <div className={`max-w-4xl mx-auto rounded-[32px] border p-6 sm:p-9 text-center space-y-5 ${th.card}`}>
+            <span className={`inline-block px-4 py-1 rounded-full text-xs font-display font-bold tracking-[0.22em] uppercase ${th.subTile} ${th.accent}`}>
               MATCH SUMMARY · {m.seriesName}
-            </p>
+            </span>
             <h1 className="text-2xl sm:text-4xl font-display font-extrabold">
               {m.resultText || m.statusText || `${m.battingTeam.name} vs ${m.bowlingTeam.name}`}
             </h1>
             <div className="grid grid-cols-2 gap-4 font-mono">
-              <div className="p-4 rounded-xl bg-black/20">
+              <div className={`p-4 rounded-2xl ${th.subTile}`}>
                 <p className="text-xs font-display font-bold">{m.bowlingTeam.name}</p>
-                <p className="text-2xl font-black mt-1">
+                <p className="text-2xl font-black mt-1 tabular-nums">
                   {m.firstInningsSummary || `${m.bowlingTeam.runs}/${m.bowlingTeam.wickets}`}
                 </p>
               </div>
-              <div className="p-4 rounded-xl bg-black/20">
+              <div className={`p-4 rounded-2xl ${th.subTile}`}>
                 <p className="text-xs font-display font-bold">{m.battingTeam.name}</p>
-                <p className={`text-2xl font-black mt-1 ${th.accent}`}>
+                <p className={`text-2xl font-black mt-1 tabular-nums ${th.accent}`}>
                   {m.battingTeam.runs}/{m.battingTeam.wickets} ({formatOvers(m.battingTeam.balls)})
                 </p>
               </div>
@@ -712,10 +730,10 @@ export function CricketOverlayView({
         )}
 
         {m.scene === 'custom_banner' && (
-          <div className={`max-w-3xl mx-auto rounded-2xl border p-8 sm:p-10 shadow-2xl text-center space-y-3 ${th.card}`}>
-            <p className={`text-xs font-display font-bold tracking-[0.25em] uppercase ${th.accent}`}>
+          <div className={`max-w-3xl mx-auto rounded-[32px] border p-8 sm:p-10 text-center space-y-3 ${th.card}`}>
+            <span className={`inline-block px-4 py-1 rounded-full text-xs font-display font-bold tracking-[0.22em] uppercase ${th.subTile} ${th.accent}`}>
               {m.seriesName}
-            </p>
+            </span>
             <h1 className="text-3xl sm:text-5xl font-display font-extrabold">
               {m.customBannerTitle || 'REHAN CRICKET LIVE'}
             </h1>
@@ -724,12 +742,12 @@ export function CricketOverlayView({
         )}
       </div>
 
-      {/* Bottom Stack: Instant TV Event Stinger + Pro Live Score Strip */}
-      <div className="space-y-2">
+      {/* Bottom Stack: Apple Dynamic Island Event Popup + Floating Capsule Score Strip */}
+      <div className="space-y-2.5">
         {stingerInfo && (
           <div className="flex justify-center">
             <div
-              className={`px-6 sm:px-10 py-2 sm:py-2.5 rounded-xl border-2 shadow-2xl text-center animate-pulse ${stingerInfo.bg} ${stingerInfo.ring}`}
+              className={`px-8 sm:px-12 py-2.5 sm:py-3 rounded-full border text-center animate-pulse ${stingerInfo.bg} ${stingerInfo.ring}`}
             >
               <p className="text-xl sm:text-3xl font-display font-black tracking-wider leading-none">
                 {stingerInfo.label}
@@ -744,12 +762,12 @@ export function CricketOverlayView({
         )}
 
         {m.scene !== 'mini_bug' && (
-          <div className={`rounded-xl border overflow-hidden shadow-2xl ${th.bar}`}>
+          <div className={`rounded-[28px] border overflow-hidden ${th.bar}`}>
             <div className="grid grid-cols-12 items-stretch">
-              {/* Team & Main Score */}
+              {/* Team Capsule & Primary Score */}
               <div
-                className="col-span-4 sm:col-span-3 px-3 sm:px-4 py-2.5 text-white flex items-center justify-between gap-2"
-                style={{ backgroundColor: m.battingTeam.color || '#1D4ED8' }}
+                className="col-span-4 sm:col-span-3 px-3.5 sm:px-4 py-2.5 text-white flex items-center justify-between gap-2 rounded-r-3xl shadow-md"
+                style={{ backgroundColor: m.battingTeam.color || '#0A84FF' }}
               >
                 <div className="flex items-center gap-2 min-w-0">
                   <SafeImage
@@ -757,7 +775,7 @@ export function CricketOverlayView({
                     alt={m.battingTeam.name}
                     fallbackText={m.battingTeam.shortCode}
                     accentColor="rgba(0,0,0,0.35)"
-                    className="w-8 h-8 rounded-lg hidden sm:flex shrink-0"
+                    className="w-8 h-8 rounded-full hidden sm:flex shrink-0 ring-1 ring-white/30"
                   />
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
@@ -765,7 +783,7 @@ export function CricketOverlayView({
                         {m.battingTeam.shortCode}
                       </span>
                       {m.powerplayActive && (
-                        <span className="text-[9px] px-1 py-0.5 rounded bg-black/35 font-mono font-bold">
+                        <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-black/30 font-mono font-bold">
                           {m.powerplayLabel || 'PP'}
                         </span>
                       )}
@@ -786,7 +804,7 @@ export function CricketOverlayView({
               </div>
 
               {/* Batters */}
-              <div className="col-span-4 sm:col-span-3 px-3 py-2 border-l border-current/15 flex flex-col justify-center gap-0.5 text-[11px] sm:text-xs font-mono">
+              <div className={`col-span-4 sm:col-span-3 px-3 py-2 border-l ${th.divider} flex flex-col justify-center gap-0.5 text-[11px] sm:text-xs font-mono`}>
                 <div className="flex items-center justify-between gap-2 font-bold">
                   <span className="truncate">
                     <span className={th.accent}>▸</span> {m.striker.name}
@@ -806,7 +824,7 @@ export function CricketOverlayView({
               </div>
 
               {/* Center Status / CRR / Target */}
-              <div className="hidden sm:flex sm:col-span-3 px-3 py-2 border-l border-current/15 flex-col items-center justify-center text-center">
+              <div className={`hidden sm:flex sm:col-span-3 px-3 py-2 border-l ${th.divider} flex-col items-center justify-center text-center`}>
                 {runsNeeded !== null ? (
                   <>
                     <p className={`text-[11px] font-display font-extrabold ${th.accent}`}>
@@ -829,7 +847,7 @@ export function CricketOverlayView({
               </div>
 
               {/* Bowler & This Over */}
-              <div className="col-span-4 sm:col-span-3 px-3 py-2 border-l border-current/15 flex flex-col justify-center gap-1">
+              <div className={`col-span-4 sm:col-span-3 px-3 py-2 border-l ${th.divider} flex flex-col justify-center gap-1`}>
                 <div className="flex items-center justify-between text-[11px] font-mono">
                   <span className="font-bold truncate">{m.bowler.name}</span>
                   <span className={`tabular-nums shrink-0 ${th.accent}`}>
@@ -857,7 +875,7 @@ export function CricketOverlayView({
             </div>
 
             {m.showTicker && (m.tickerText || m.lastWicket) && isLowerThirdOnly && (
-              <div className="px-4 py-1 bg-black/30 border-t border-current/10 flex items-center justify-between gap-4 text-[10px] font-medium">
+              <div className={`px-4 py-1.5 bg-black/25 border-t ${th.divider} flex items-center justify-between gap-4 text-[10px] font-medium`}>
                 <span className="truncate">{m.tickerText}</span>
                 {m.lastWicket && (
                   <span className={`shrink-0 font-mono hidden md:inline ${th.muted}`}>

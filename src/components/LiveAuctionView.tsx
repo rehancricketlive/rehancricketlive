@@ -55,11 +55,11 @@ export function LiveAuctionView() {
   const auctionIsLive = data.liveAuction?.status === 'live';
 
   const modeSwitcher = (
-    <div className="inline-grid grid-cols-2 p-1 bg-stone-200/80 dark:bg-[#111822] border border-stone-200/80 dark:border-white/[0.08] rounded-xl gap-1 w-full sm:w-auto sm:min-w-[320px]">
+    <div className="grid grid-cols-2 p-1 bg-stone-200/80 dark:bg-[#111822] border border-stone-200/80 dark:border-white/[0.08] rounded-full gap-1 w-full">
       <button
         type="button"
         onClick={() => switchHub('match')}
-        className={`min-h-[40px] inline-flex items-center justify-center gap-1.5 px-4 py-1.5 text-xs font-semibold rounded-lg transition-all whitespace-nowrap cursor-pointer ${
+        className={`w-full min-h-[42px] inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-full transition-all whitespace-nowrap cursor-pointer ${
           effectiveMode === 'match'
             ? 'bg-[#059669] dark:bg-[#10B981] text-white dark:text-[#04140E]'
             : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -71,7 +71,7 @@ export function LiveAuctionView() {
       <button
         type="button"
         onClick={() => switchHub('auction')}
-        className={`min-h-[40px] inline-flex items-center justify-center gap-1.5 px-4 py-1.5 text-xs font-semibold rounded-lg transition-all whitespace-nowrap cursor-pointer ${
+        className={`w-full min-h-[42px] inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-full transition-all whitespace-nowrap cursor-pointer ${
           effectiveMode === 'auction'
             ? 'bg-amber-600 dark:bg-amber-500 text-white dark:text-slate-950'
             : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -197,13 +197,13 @@ export function LiveAuctionView() {
           </div>
         </div>
 
-        <div className="flex items-center gap-2 w-full sm:w-auto">
+        <div className="flex flex-col sm:flex-row items-center gap-2 w-full sm:w-auto">
           {data.tournaments.length > 1 && (
             <select
               aria-label="Select tournament"
               value={t.id}
               onChange={(e) => data.setSelectedTournamentId(e.target.value)}
-              className="flex-1 sm:flex-initial min-h-[42px] px-3.5 py-2 text-xs font-medium bg-white dark:bg-[#111822] text-slate-900 dark:text-white border border-stone-200/80 dark:border-white/[0.1] rounded-lg"
+              className="w-full sm:w-auto min-h-[42px] px-4 py-2 text-xs font-medium bg-white dark:bg-[#111822] text-slate-900 dark:text-white border border-stone-200/80 dark:border-white/[0.1] rounded-full"
             >
               {data.tournaments.map((item) => (
                 <option key={item.id} value={item.id}>
@@ -215,7 +215,7 @@ export function LiveAuctionView() {
           <button
             type="button"
             onClick={() => setFullscreen((v) => !v)}
-            className="min-h-[42px] inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold bg-white dark:bg-[#111822] text-[#059669] dark:text-[#10B981] border border-stone-200/80 dark:border-white/[0.1] rounded-lg active:scale-95 transition-transform whitespace-nowrap shrink-0 cursor-pointer"
+            className="w-full sm:w-auto min-h-[42px] inline-flex items-center justify-center gap-1.5 px-5 py-2 text-xs font-semibold bg-white dark:bg-[#111822] text-[#059669] dark:text-[#10B981] border border-stone-200/80 dark:border-white/[0.1] rounded-full active:scale-95 transition-transform whitespace-nowrap cursor-pointer"
           >
             {fullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
             <span>{fullscreen ? 'Done' : 'Full Screen'}</span>

@@ -131,12 +131,12 @@ export function BroadcastStudioView() {
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
-          <div className="flex-1 sm:flex-initial grid grid-cols-2 p-1 rounded-xl bg-stone-200/80 dark:bg-[#111822] border border-stone-200/80 dark:border-white/[0.08] gap-1 text-xs font-semibold">
+        <div className="flex flex-col sm:flex-row items-center gap-2.5 w-full sm:w-auto">
+          <div className="w-full sm:w-auto grid grid-cols-2 p-1 rounded-full bg-stone-200/80 dark:bg-[#111822] border border-stone-200/80 dark:border-white/[0.08] gap-1 text-xs font-semibold">
             <button
               type="button"
               onClick={() => setStudioMode('cricket')}
-              className={`min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg transition-all whitespace-nowrap cursor-pointer ${
+              className={`w-full min-h-[40px] inline-flex items-center justify-center gap-1.5 px-4 py-1.5 rounded-full transition-all whitespace-nowrap cursor-pointer ${
                 studioMode === 'cricket'
                   ? 'bg-[#059669] dark:bg-[#10B981] text-white dark:text-[#04140E]'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -148,7 +148,7 @@ export function BroadcastStudioView() {
             <button
               type="button"
               onClick={() => setStudioMode('auction')}
-              className={`min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg transition-all whitespace-nowrap cursor-pointer ${
+              className={`w-full min-h-[40px] inline-flex items-center justify-center gap-1.5 px-4 py-1.5 rounded-full transition-all whitespace-nowrap cursor-pointer ${
                 studioMode === 'auction'
                   ? 'bg-amber-600 dark:bg-amber-500 text-white dark:text-slate-950'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -163,7 +163,7 @@ export function BroadcastStudioView() {
             <select
               value={t.id}
               onChange={(e) => data.setSelectedTournamentId(e.target.value)}
-              className="min-h-[42px] px-3.5 py-2 text-xs font-medium bg-white dark:bg-[#111822] border border-stone-200/80 dark:border-white/[0.1] rounded-lg"
+              className="w-full sm:w-auto min-h-[42px] px-4 py-2 text-xs font-medium bg-white dark:bg-[#111822] border border-stone-200/80 dark:border-white/[0.1] rounded-full"
             >
               {data.tournaments.map((item) => (
                 <option key={item.id} value={item.id}>
@@ -177,12 +177,12 @@ export function BroadcastStudioView() {
 
       {!canControl && (
         <div
-          className={`bg-white dark:bg-[#111822] border border-emerald-500/30 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 ${
+          className={`bg-white dark:bg-[#111822] border border-emerald-500/30 p-4 sm:p-5 space-y-3 ${
             isApk ? 'rounded-2xl field-card' : 'rounded-xl desk-panel'
           }`}
         >
           <div className="flex items-start gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 text-[#059669] dark:text-[#10B981] flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-[#059669] dark:text-[#10B981] flex items-center justify-center shrink-0">
               <Radio className="w-5 h-5" />
             </div>
             <div className="min-w-0">
@@ -198,7 +198,7 @@ export function BroadcastStudioView() {
           <button
             type="button"
             onClick={() => setShowSignInSheet(true)}
-            className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white dark:text-[#04140E] bg-[#059669] hover:bg-[#047857] dark:bg-[#10B981] dark:hover:bg-[#34D399] rounded-xl active:scale-95 transition-transform whitespace-nowrap shrink-0 cursor-pointer"
+            className="w-full min-h-[46px] inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs font-semibold text-white dark:text-[#04140E] bg-[#059669] hover:bg-[#047857] dark:bg-[#10B981] dark:hover:bg-[#34D399] rounded-full active:scale-95 transition-transform whitespace-nowrap cursor-pointer"
           >
             <Lock className="w-3.5 h-3.5" />
             <span>Sign In to Control Live</span>
@@ -222,7 +222,7 @@ export function BroadcastStudioView() {
                 isApk ? 'rounded-2xl field-card' : 'rounded-xl desk-panel'
               }`}
             >
-              <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="space-y-3">
                 <div>
                   <h2 className="text-base font-display font-bold tracking-wide text-slate-900 dark:text-white">
                     Live Cricket Broadcast Feed (16:9)
@@ -231,11 +231,11 @@ export function BroadcastStudioView() {
                     Preview themes and copy your OBS Studio / PRISM Live Browser Source link.
                   </p>
                 </div>
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   <button
                     type="button"
                     onClick={() => handleCopyCricket('std', cricketBaseUrl)}
-                    className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium bg-stone-100 dark:bg-[#0B1017] border border-stone-200/70 dark:border-white/[0.08] rounded-lg cursor-pointer"
+                    className="w-full min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold bg-stone-100 dark:bg-[#0B1017] border border-stone-200/70 dark:border-white/[0.08] rounded-full cursor-pointer"
                   >
                     {copiedCricketKey === 'std' ? (
                       <Check className="w-3.5 h-3.5 text-[#059669] dark:text-[#10B981]" />
@@ -247,7 +247,7 @@ export function BroadcastStudioView() {
                   <button
                     type="button"
                     onClick={() => handleCopyCricket('tr', cricketTransparentUrl)}
-                    className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium bg-stone-100 dark:bg-[#0B1017] border border-stone-200/70 dark:border-white/[0.08] rounded-lg cursor-pointer"
+                    className="w-full min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold bg-stone-100 dark:bg-[#0B1017] border border-stone-200/70 dark:border-white/[0.08] rounded-full cursor-pointer"
                   >
                     {copiedCricketKey === 'tr' ? (
                       <Check className="w-3.5 h-3.5 text-[#059669] dark:text-[#10B981]" />
@@ -259,7 +259,7 @@ export function BroadcastStudioView() {
                   <button
                     type="button"
                     onClick={() => handleCopyCricket('ch', cricketChromaUrl)}
-                    className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium bg-stone-100 dark:bg-[#0B1017] border border-stone-200/70 dark:border-white/[0.08] rounded-lg cursor-pointer"
+                    className="w-full min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold bg-stone-100 dark:bg-[#0B1017] border border-stone-200/70 dark:border-white/[0.08] rounded-full cursor-pointer"
                   >
                     {copiedCricketKey === 'ch' ? (
                       <Check className="w-3.5 h-3.5 text-[#059669] dark:text-[#10B981]" />
@@ -270,7 +270,7 @@ export function BroadcastStudioView() {
                   </button>
                   <a
                     href={cricketBaseUrl}
-                    className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white dark:text-[#04140E] bg-[#059669] dark:bg-[#10B981] rounded-lg"
+                    className="w-full min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white dark:text-[#04140E] bg-[#059669] dark:bg-[#10B981] rounded-full"
                   >
                     <span>Open TV Overlay</span>
                     <ExternalLink className="w-3.5 h-3.5" />
@@ -280,14 +280,14 @@ export function BroadcastStudioView() {
 
               <CricketOverlayView matchId={matchId} themeOverride={previewTheme} previewMode />
 
-              <div className="pt-2 border-t border-stone-200/80 dark:border-white/[0.08] flex flex-wrap items-center justify-between gap-3">
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 flex-1">
+              <div className="pt-2 border-t border-stone-200/80 dark:border-white/[0.08]">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {THEMES.map((th) => (
                     <button
                       key={th.id}
                       type="button"
                       onClick={() => setPreviewTheme(th.id)}
-                      className={`min-h-[40px] px-3 py-2 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
+                      className={`w-full min-h-[42px] px-3 py-2 text-xs font-semibold rounded-full transition-all cursor-pointer ${
                         previewTheme === th.id
                           ? 'bg-[#059669] dark:bg-[#10B981] text-white dark:text-[#04140E]'
                           : 'bg-stone-100 dark:bg-[#0B1017] text-slate-900 dark:text-white'
@@ -303,23 +303,23 @@ export function BroadcastStudioView() {
         )
       ) : !t ? (
         <div className="bg-white dark:bg-[#111822] border border-stone-200/80 dark:border-white/[0.08] rounded-2xl p-8 text-center text-sm text-slate-400">
-          Create a tournament in the <strong>Admin</strong> tab to activate the Auction Overlay.
+          Create a tournament in the <strong>Admin</strong> drawer to activate the Auction Overlay.
           (Cricket Live Match Overlay works immediately without a tournament!)
         </div>
       ) : !canControl ? (
         <div className="space-y-5">
-          <div className="flex flex-wrap items-center justify-end gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <button
               type="button"
               onClick={handleCopyUrl}
-              className="min-h-[42px] inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium bg-white dark:bg-[#111822] border border-stone-200/80 dark:border-white/[0.1] rounded-lg cursor-pointer"
+              className="w-full min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold bg-white dark:bg-[#111822] border border-stone-200/80 dark:border-white/[0.1] rounded-full cursor-pointer"
             >
               {copied ? <Check className="w-3.5 h-3.5 text-[#059669] dark:text-[#10B981]" /> : <Copy className="w-3.5 h-3.5" />}
               {copied ? 'OBS URL Copied' : 'Copy Auction OBS URL'}
             </button>
             <a
               href={overlayUrl}
-              className="min-h-[42px] inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white dark:text-[#04140E] bg-[#059669] dark:bg-[#10B981] rounded-lg"
+              className="w-full min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-white dark:text-[#04140E] bg-[#059669] dark:bg-[#10B981] rounded-full"
             >
               Open Overlay
               <ExternalLink className="w-3.5 h-3.5" />
@@ -329,24 +329,24 @@ export function BroadcastStudioView() {
         </div>
       ) : (
         <>
-          <div className="flex flex-wrap items-center justify-end gap-2">
-          <button
-            type="button"
-            onClick={handleCopyUrl}
-            className="min-h-[42px] inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium bg-white dark:bg-[#111822] border border-stone-200/80 dark:border-white/[0.1] rounded-lg hover:border-[#059669] dark:hover:border-[#10B981] cursor-pointer"
-          >
-            {copied ? <Check className="w-3.5 h-3.5 text-[#059669] dark:text-[#10B981]" /> : <Copy className="w-3.5 h-3.5" />}
-            {copied ? 'OBS URL Copied' : 'Copy OBS Overlay URL'}
-          </button>
-          <a
-            href={overlayUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="min-h-[42px] inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white dark:text-[#04140E] bg-[#059669] dark:bg-[#10B981] hover:opacity-90 rounded-lg"
-          >
-            Open Overlay
-            <ExternalLink className="w-3.5 h-3.5" />
-          </a>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={handleCopyUrl}
+              className="w-full min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold bg-white dark:bg-[#111822] border border-stone-200/80 dark:border-white/[0.1] rounded-full hover:border-[#059669] dark:hover:border-[#10B981] cursor-pointer"
+            >
+              {copied ? <Check className="w-3.5 h-3.5 text-[#059669] dark:text-[#10B981]" /> : <Copy className="w-3.5 h-3.5" />}
+              {copied ? 'OBS URL Copied' : 'Copy OBS Overlay URL'}
+            </button>
+            <a
+              href={overlayUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="w-full min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-white dark:text-[#04140E] bg-[#059669] dark:bg-[#10B981] hover:opacity-90 rounded-full"
+            >
+              Open Overlay
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
           </div>
 
       {statusMsg && (
@@ -374,7 +374,7 @@ export function BroadcastStudioView() {
                 key={s.id}
                 type="button"
                 onClick={() => pushPatch({ scene: s.id }, `Switched to ${s.label}`)}
-                className={`min-h-[42px] px-3 py-2 text-xs font-medium rounded-lg border transition-all active:scale-95 cursor-pointer ${
+                className={`w-full min-h-[42px] px-3 py-2 text-xs font-medium rounded-full border transition-all active:scale-95 cursor-pointer ${
                   (cfg?.scene ?? 'full_auction') === s.id
                     ? 'bg-[#059669] dark:bg-[#10B981] border-transparent text-white dark:text-[#04140E] font-semibold'
                     : 'bg-stone-100 dark:bg-[#0B1017] border-transparent hover:border-[#059669] dark:hover:border-[#10B981]'
@@ -393,7 +393,7 @@ export function BroadcastStudioView() {
                   key={th.id}
                   type="button"
                   onClick={() => pushPatch({ theme: th.id }, `Theme set to ${th.label}`)}
-                  className={`min-h-[42px] px-3 py-2 text-xs font-medium rounded-lg border transition-all active:scale-95 cursor-pointer ${
+                  className={`w-full min-h-[42px] px-3 py-2 text-xs font-medium rounded-full border transition-all active:scale-95 cursor-pointer ${
                     (cfg?.theme ?? 'royal_gold') === th.id
                       ? 'bg-amber-600 dark:bg-amber-500 text-white dark:text-slate-950 font-semibold border-transparent'
                       : 'bg-stone-100 dark:bg-[#0B1017] border-transparent'
@@ -530,7 +530,7 @@ export function BroadcastStudioView() {
                   placeholder="https://..."
                   className="flex-1 px-3 py-2 text-xs bg-stone-50 dark:bg-[#0B1017] border border-stone-200 dark:border-white/[0.1] rounded-lg"
                 />
-                <label className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium border border-stone-200 dark:border-white/[0.15] rounded-lg cursor-pointer hover:bg-stone-50 dark:hover:bg-white/[0.06]">
+                <label className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold border border-stone-200 dark:border-white/[0.15] rounded-full cursor-pointer hover:bg-stone-50 dark:hover:bg-white/[0.06]">
                   <Upload className="w-3.5 h-3.5" />
                   <span>{uploading ? 'Uploading...' : 'Upload'}</span>
                   <input
@@ -548,27 +548,25 @@ export function BroadcastStudioView() {
             </div>
           </div>
 
-          <div className="flex justify-end">
-            <button
-              type="button"
-              onClick={() =>
-                pushPatch(
-                  {
-                    lowerThirdTitle: lowerTitle,
-                    lowerThirdSubtitle: lowerSubtitle,
-                    announcementHeadline: annHeadline,
-                    announcementBody: annBody,
-                    breakMessage: breakMsg,
-                    customBackgroundUrl: bgUrl,
-                  },
-                  'Broadcast text graphics pushed live.'
-                )
-              }
-              className="px-4 py-2 text-xs font-semibold text-white dark:text-[#04140E] bg-[#059669] hover:bg-[#047857] dark:bg-[#10B981] dark:hover:bg-[#34D399] rounded-lg cursor-pointer"
-            >
-              Push Graphics Live
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() =>
+              pushPatch(
+                {
+                  lowerThirdTitle: lowerTitle,
+                  lowerThirdSubtitle: lowerSubtitle,
+                  announcementHeadline: annHeadline,
+                  announcementBody: annBody,
+                  breakMessage: breakMsg,
+                  customBackgroundUrl: bgUrl,
+                },
+                'Broadcast text graphics pushed live.'
+              )
+            }
+            className="w-full min-h-[46px] px-5 py-2.5 text-xs font-semibold text-white dark:text-[#04140E] bg-[#059669] hover:bg-[#047857] dark:bg-[#10B981] dark:hover:bg-[#34D399] rounded-full cursor-pointer"
+          >
+            Push Graphics Live
+          </button>
         </section>
       </div>
         </>

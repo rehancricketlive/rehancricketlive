@@ -97,7 +97,7 @@ export function AdminAuctionOps({
   return (
     <div className="space-y-5">
       {/* Status & Controls Header */}
-      <div className="bg-white dark:bg-[#111822] border border-stone-200 dark:border-white/[0.08] rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4 desk-panel">
+      <div className="bg-white dark:bg-[#111822] border border-stone-200 dark:border-white/[0.08] rounded-2xl p-5 space-y-3 desk-panel">
         <div>
           <p className="text-xs text-stone-500 dark:text-slate-400">
             Real-Time Engine · Status:{' '}
@@ -110,7 +110,7 @@ export function AdminAuctionOps({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className={`grid gap-2 w-full ${poolPlayers[0] && !currentPlayer ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-1 sm:grid-cols-2'}`}>
           {liveAuction?.status !== 'live' ? (
             <button
               type="button"
@@ -121,7 +121,7 @@ export function AdminAuctionOps({
                   'Auction is now LIVE.'
                 )
               }
-              className="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#059669] hover:bg-[#047857] rounded-xl cursor-pointer"
+              className="w-full min-h-[42px] inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#059669] hover:bg-[#047857] rounded-full cursor-pointer"
             >
               <Play className="w-3.5 h-3.5" />
               {liveAuction?.status === 'paused' ? 'Resume Auction' : 'Start Auction'}
@@ -136,7 +136,7 @@ export function AdminAuctionOps({
                   'Auction paused.'
                 )
               }
-              className="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-stone-950 bg-amber-400 hover:bg-amber-300 rounded-xl cursor-pointer"
+              className="w-full min-h-[42px] inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-stone-950 bg-amber-400 hover:bg-amber-300 rounded-full cursor-pointer"
             >
               <Pause className="w-3.5 h-3.5" />
               Pause Auction
@@ -153,7 +153,7 @@ export function AdminAuctionOps({
                   `Called ${poolPlayers[0].fullName} to block.`
                 )
               }
-              className="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-emerald-700 hover:bg-emerald-600 rounded-xl cursor-pointer"
+              className="w-full min-h-[42px] inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-emerald-700 hover:bg-emerald-600 rounded-full cursor-pointer"
             >
               Call Next Player
             </button>
@@ -168,7 +168,7 @@ export function AdminAuctionOps({
                 'Auction marked completed.'
               )
             }
-            className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium border border-stone-200 dark:border-white/[0.1] rounded-xl hover:bg-stone-100 dark:hover:bg-white/[0.06] cursor-pointer"
+            className="w-full min-h-[42px] inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold border border-stone-200 dark:border-white/[0.1] rounded-full hover:bg-stone-100 dark:hover:bg-white/[0.06] cursor-pointer"
           >
             <CheckCircle2 className="w-3.5 h-3.5" />
             Complete
@@ -245,8 +245,8 @@ export function AdminAuctionOps({
                     )}
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2">
-                    <div className="inline-flex items-center gap-1.5 mr-2">
+                  <div className="w-full sm:w-auto flex flex-col sm:flex-row sm:items-center gap-2.5">
+                    <div className="inline-flex items-center justify-between sm:justify-start gap-2">
                       <span className="text-xs text-stone-500 dark:text-slate-400">Increment</span>
                       <input
                         type="number"
@@ -259,46 +259,48 @@ export function AdminAuctionOps({
                             runAction(() => updateLiveBidIncrement(tournament.id, parsed));
                           }
                         }}
-                        className="w-16 px-2 py-1.5 text-xs font-mono text-right bg-stone-50 dark:bg-[#0B1017] border border-stone-200 dark:border-white/[0.1] rounded-lg"
+                        className="w-20 px-3 py-1.5 text-xs font-mono text-right bg-stone-50 dark:bg-[#0B1017] border border-stone-200 dark:border-white/[0.1] rounded-full"
                       />
                     </div>
-                    <button
-                      type="button"
-                      disabled={busy}
-                      onClick={() =>
-                        runAction(
-                          () => finalizeCurrentPlayerUnsold(actor, tournament, currentPlayer),
-                          `${currentPlayer.fullName} marked UNSOLD.`
-                        )
-                      }
-                      className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-red-700 dark:text-red-300 border border-red-200 dark:border-red-900 rounded-xl hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
-                    >
-                      <SkipForward className="w-3.5 h-3.5" />
-                      Mark Unsold
-                    </button>
-                    <button
-                      type="button"
-                      disabled={busy || !highestBidderTeam}
-                      onClick={() => {
-                        if (!highestBidderTeam) return;
-                        runAction(
-                          () =>
-                            finalizeCurrentPlayerSold(
-                              actor,
-                              tournament,
-                              currentPlayer,
-                              highestBidderTeam,
-                              liveAuction?.currentBid ?? currentPlayer.basePrice,
-                              liveAuction?.bidCount ?? 1
-                            ),
-                          `${currentPlayer.fullName} SOLD to ${highestBidderTeam.name}!`
-                        );
-                      }}
-                      className="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#059669] hover:bg-[#047857] disabled:opacity-40 rounded-xl cursor-pointer"
-                    >
-                      <Gavel className="w-3.5 h-3.5" />
-                      Confirm SOLD
-                    </button>
+                    <div className="grid grid-cols-2 gap-2 w-full sm:w-auto sm:min-w-[280px]">
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() =>
+                          runAction(
+                            () => finalizeCurrentPlayerUnsold(actor, tournament, currentPlayer),
+                            `${currentPlayer.fullName} marked UNSOLD.`
+                          )
+                        }
+                        className="w-full min-h-[42px] inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-red-700 dark:text-red-300 border border-red-200 dark:border-red-900 rounded-full hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
+                      >
+                        <SkipForward className="w-3.5 h-3.5" />
+                        Mark Unsold
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busy || !highestBidderTeam}
+                        onClick={() => {
+                          if (!highestBidderTeam) return;
+                          runAction(
+                            () =>
+                              finalizeCurrentPlayerSold(
+                                actor,
+                                tournament,
+                                currentPlayer,
+                                highestBidderTeam,
+                                liveAuction?.currentBid ?? currentPlayer.basePrice,
+                                liveAuction?.bidCount ?? 1
+                              ),
+                            `${currentPlayer.fullName} SOLD to ${highestBidderTeam.name}!`
+                          );
+                        }}
+                        className="w-full min-h-[42px] inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#059669] hover:bg-[#047857] disabled:opacity-40 rounded-full cursor-pointer"
+                      >
+                        <Gavel className="w-3.5 h-3.5" />
+                        Confirm SOLD
+                      </button>
+                    </div>
                   </div>
                 </div>
 
@@ -331,7 +333,7 @@ export function AdminAuctionOps({
                             `Bid accepted: ${team.shortCode} · ${formatCurrency(nextBidAmount, currency, unit)}`
                           )
                         }
-                        className={`text-left p-3.5 rounded-xl border transition-colors cursor-pointer disabled:cursor-not-allowed ${
+                        className={`w-full text-left px-5 py-3 rounded-full border transition-colors cursor-pointer disabled:cursor-not-allowed ${
                           isLeader
                             ? 'bg-emerald-50 dark:bg-[#059669]/20 border-[#059669] dark:border-[#10B981]'
                             : disabled
@@ -346,7 +348,7 @@ export function AdminAuctionOps({
                               alt={team.name}
                               fallbackText={team.shortCode}
                               accentColor={team.color}
-                              className="w-7 h-7 rounded-md"
+                              className="w-7 h-7 rounded-full shrink-0"
                             />
                             <span className="text-sm font-semibold truncate">{team.name}</span>
                           </div>
@@ -360,7 +362,7 @@ export function AdminAuctionOps({
                                   : formatCurrency(nextBidAmount, currency, unit)}
                           </span>
                         </div>
-                        <p className="mt-2 text-[11px] text-stone-500 dark:text-slate-400 flex justify-between font-mono tabular-nums">
+                        <p className="mt-1 text-[11px] text-stone-500 dark:text-slate-400 flex justify-between font-mono tabular-nums px-1">
                           <span>
                             Squad {team.totalPlayers}/{team.maxSquadSize}
                           </span>
@@ -402,7 +404,7 @@ export function AdminAuctionOps({
                     <button
                       type="button"
                       onClick={() => setRevertTarget(p)}
-                      className="inline-flex items-center gap-1 text-amber-600 dark:text-amber-400 hover:underline cursor-pointer"
+                      className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 text-amber-700 dark:text-amber-300 font-semibold cursor-pointer"
                     >
                       <RotateCcw className="w-3 h-3" />
                       Revert
@@ -423,7 +425,7 @@ export function AdminAuctionOps({
                     placeholder="Required audit reason (e.g. accidental gavel click)"
                     className="w-full px-3 py-1.5 text-xs bg-white dark:bg-[#0B1017] border border-stone-200 dark:border-white/[0.1] rounded-lg"
                   />
-                  <div className="flex gap-2">
+                  <div className="grid grid-cols-2 gap-2">
                     <button
                       type="button"
                       disabled={busy || !revertReason.trim()}
@@ -439,7 +441,7 @@ export function AdminAuctionOps({
                           setRevertReason('');
                         }, 'Finalized lot reverted and logged.')
                       }
-                      className="px-3 py-1.5 text-xs font-semibold text-white bg-amber-600 rounded-lg cursor-pointer disabled:opacity-40"
+                      className="w-full min-h-[38px] px-4 py-1.5 text-xs font-semibold text-white bg-amber-600 rounded-full cursor-pointer disabled:opacity-40"
                     >
                       Confirm Revert
                     </button>
@@ -449,7 +451,7 @@ export function AdminAuctionOps({
                         setRevertTarget(null);
                         setRevertReason('');
                       }}
-                      className="px-3 py-1.5 text-xs border border-stone-300 dark:border-white/[0.12] rounded-lg cursor-pointer"
+                      className="w-full min-h-[38px] px-4 py-1.5 text-xs font-semibold border border-stone-300 dark:border-white/[0.12] rounded-full cursor-pointer"
                     >
                       Cancel
                     </button>
@@ -463,7 +465,7 @@ export function AdminAuctionOps({
         {/* Right 4 cols: Eligible Queue & Current Bids */}
         <div className="xl:col-span-4 space-y-5">
           <div className="bg-white dark:bg-[#111822] border border-stone-200 dark:border-white/[0.08] rounded-2xl overflow-hidden desk-panel">
-            <div className="px-4 py-3 border-b border-stone-200 dark:border-white/[0.08] flex items-center justify-between">
+            <div className="px-4 py-3 border-b border-stone-200 dark:border-white/[0.08] flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-sm font-display font-bold uppercase tracking-wide text-stone-900 dark:text-white">
                 Eligible Pool Queue ({poolPlayers.length})
               </h3>
@@ -477,7 +479,7 @@ export function AdminAuctionOps({
                       setFeedback(`Re-queued ${count} unsold players.`);
                     })
                   }
-                  className="text-[11px] font-semibold text-[#059669] dark:text-[#10B981] hover:underline cursor-pointer"
+                  className="px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 text-[11px] font-semibold text-[#059669] dark:text-[#10B981] cursor-pointer"
                 >
                   Re-queue Unsold ({unsoldPlayers.length})
                 </button>
@@ -488,7 +490,7 @@ export function AdminAuctionOps({
             ) : (
               <ul className="divide-y divide-stone-100 dark:divide-white/[0.06] max-h-72 overflow-y-auto text-xs">
                 {poolPlayers.map((p) => (
-                  <li key={p.id} className="px-4 py-2.5 flex items-center justify-between gap-2">
+                  <li key={p.id} className="px-4 py-2.5 space-y-2">
                     <div className="min-w-0">
                       <p className="font-semibold truncate">{p.fullName}</p>
                       <p className="text-[11px] text-stone-500 dark:text-slate-400 truncate">
@@ -505,9 +507,9 @@ export function AdminAuctionOps({
                           `${p.fullName} is now on the block.`
                         )
                       }
-                      className="px-2.5 py-1 text-[11px] font-semibold border border-stone-200 dark:border-white/[0.12] rounded-lg hover:border-[#059669] hover:text-[#059669] shrink-0 cursor-pointer"
+                      className="w-full min-h-[34px] px-4 py-1 text-[11px] font-semibold border border-stone-200 dark:border-white/[0.12] rounded-full hover:border-[#059669] hover:text-[#059669] cursor-pointer"
                     >
-                      Call
+                      Call to Block
                     </button>
                   </li>
                 ))}

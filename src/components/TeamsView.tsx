@@ -88,13 +88,13 @@ export function TeamsView() {
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
+        <div className="flex flex-col sm:flex-row items-center gap-2.5 w-full sm:w-auto">
           {data.tournaments.length > 1 && (
             <select
               aria-label="Select tournament"
               value={t.id}
               onChange={(e) => data.setSelectedTournamentId(e.target.value)}
-              className="min-h-[42px] px-3.5 py-2 text-xs font-medium bg-white dark:bg-[#111822] border border-stone-200/80 dark:border-white/[0.1] rounded-lg"
+              className="w-full sm:w-auto min-h-[42px] px-4 py-2 text-xs font-medium bg-white dark:bg-[#111822] border border-stone-200/80 dark:border-white/[0.1] rounded-full"
             >
               {data.tournaments.map((item) => (
                 <option key={item.id} value={item.id}>
@@ -103,11 +103,11 @@ export function TeamsView() {
               ))}
             </select>
           )}
-          <div className="flex-1 sm:flex-initial grid grid-cols-2 p-1 bg-stone-200/80 dark:bg-[#111822] border border-stone-200/80 dark:border-white/[0.08] rounded-xl gap-1">
+          <div className="w-full sm:w-auto grid grid-cols-2 p-1 bg-stone-200/80 dark:bg-[#111822] border border-stone-200/80 dark:border-white/[0.08] rounded-full gap-1">
             <button
               type="button"
               onClick={() => setViewMode('teams')}
-              className={`min-h-[38px] px-4 py-1.5 text-xs font-semibold rounded-lg transition-all whitespace-nowrap cursor-pointer ${
+              className={`w-full min-h-[40px] px-4 py-1.5 text-xs font-semibold rounded-full transition-all whitespace-nowrap cursor-pointer ${
                 viewMode === 'teams'
                   ? 'bg-[#059669] dark:bg-[#10B981] text-white dark:text-[#04140E]'
                   : 'text-slate-600 dark:text-slate-400'
@@ -118,7 +118,7 @@ export function TeamsView() {
             <button
               type="button"
               onClick={() => setViewMode('players')}
-              className={`min-h-[38px] px-4 py-1.5 text-xs font-semibold rounded-lg transition-all whitespace-nowrap cursor-pointer ${
+              className={`w-full min-h-[40px] px-4 py-1.5 text-xs font-semibold rounded-full transition-all whitespace-nowrap cursor-pointer ${
                 viewMode === 'players'
                   ? 'bg-[#059669] dark:bg-[#10B981] text-white dark:text-[#04140E]'
                   : 'text-slate-600 dark:text-slate-400'

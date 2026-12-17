@@ -439,8 +439,8 @@ export function AdminDashboardView() {
 
   const panelCls = `bg-white dark:bg-[#111822] border border-stone-200 dark:border-white/[0.08] rounded-2xl ${isApk ? 'field-card' : 'desk-panel'}`;
   const inputCls = 'w-full px-3 py-2 bg-stone-50 dark:bg-[#0B1017] border border-stone-200 dark:border-white/[0.1] rounded-xl';
-  const primaryBtnCls = 'min-h-[40px] inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#059669] hover:bg-[#047857] rounded-xl cursor-pointer transition-colors';
-  const secondaryBtnCls = 'min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium bg-white dark:bg-[#111822] border border-stone-200 dark:border-white/[0.1] rounded-xl hover:border-[#059669] dark:hover:border-[#10B981] cursor-pointer';
+  const primaryBtnCls = 'w-full min-h-[44px] inline-flex items-center justify-center gap-1.5 px-5 py-2.5 text-xs font-semibold text-white bg-[#059669] hover:bg-[#047857] rounded-full cursor-pointer transition-colors';
+  const secondaryBtnCls = 'w-full min-h-[42px] inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold bg-white dark:bg-[#111822] border border-stone-200 dark:border-white/[0.1] rounded-full hover:border-[#059669] dark:hover:border-[#10B981] cursor-pointer transition-colors';
 
   return (
     <div className={isApk ? 'grid grid-cols-1 gap-4 items-start' : 'grid grid-cols-1 lg:grid-cols-12 gap-6 items-start'}>
@@ -464,7 +464,7 @@ export function AdminDashboardView() {
           <button
             type="button"
             onClick={signOut}
-            className={`${isApk ? '' : 'lg:hidden'} min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-semibold text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/30 cursor-pointer`}
+            className={`${isApk ? '' : 'lg:hidden'} min-h-[38px] px-4 py-1.5 rounded-full text-xs font-semibold text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/30 cursor-pointer`}
           >
             Sign Out
           </button>
@@ -478,7 +478,7 @@ export function AdminDashboardView() {
             <select
               value={data.activeTournamentId}
               onChange={(e) => data.setSelectedTournamentId(e.target.value)}
-              className="w-full min-h-[44px] px-3 py-2 text-xs font-medium bg-stone-50 dark:bg-[#0B1017] border border-stone-200 dark:border-white/[0.1] rounded-xl"
+              className="w-full min-h-[44px] px-4 py-2 text-xs font-medium bg-stone-50 dark:bg-[#0B1017] border border-stone-200 dark:border-white/[0.1] rounded-full"
             >
               {data.tournaments.map((item) => (
                 <option key={item.id} value={item.id}>
@@ -500,7 +500,7 @@ export function AdminDashboardView() {
                   key={item.id}
                   type="button"
                   onClick={() => setModule(item.id)}
-                  className={`min-h-[42px] flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs font-medium whitespace-nowrap shrink-0 transition-all active:scale-95 cursor-pointer ${
+                  className={`${isApk ? '' : 'lg:w-full'} min-h-[42px] flex items-center gap-2.5 px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap shrink-0 transition-all active:scale-95 cursor-pointer ${
                     active
                       ? 'bg-[#059669] dark:bg-[#10B981] text-white dark:text-[#06120E] font-semibold'
                       : `${isApk ? 'bg-stone-100 dark:bg-[#0B1017]' : 'bg-stone-100/80 lg:bg-transparent dark:bg-[#0B1017] lg:dark:bg-transparent'} text-stone-700 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-white/[0.06]`
@@ -515,7 +515,7 @@ export function AdminDashboardView() {
           {isAuctionAdmin && (
             <Link
               to="/broadcast"
-              className="min-h-[42px] flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs font-medium whitespace-nowrap shrink-0 bg-stone-100 lg:bg-transparent dark:bg-[#0B1017] lg:dark:bg-transparent text-stone-700 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-white/[0.06]"
+              className={`${isApk ? '' : 'lg:w-full'} min-h-[42px] flex items-center gap-2.5 px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap shrink-0 bg-stone-100 lg:bg-transparent dark:bg-[#0B1017] lg:dark:bg-transparent text-stone-700 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-white/[0.06]`}
             >
               <Radio className="w-3.5 h-3.5 shrink-0" />
               <span>Broadcast Studio</span>
@@ -528,7 +528,7 @@ export function AdminDashboardView() {
             <button
               type="button"
               onClick={signOut}
-              className="w-full min-h-[42px] flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-red-700 dark:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
+              className="w-full min-h-[42px] flex items-center justify-center gap-2 px-4 py-2 rounded-full text-xs font-semibold text-red-700 dark:text-red-300 bg-red-50/70 dark:bg-red-950/25 hover:bg-red-100 dark:hover:bg-red-950/40 cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span>Sign Out</span>
@@ -783,7 +783,7 @@ export function AdminDashboardView() {
                             notify('ok', `Deleted ${item.name}.`);
                           })
                         }
-                        className="px-2.5 py-1 text-xs font-semibold text-white bg-red-600 rounded-lg cursor-pointer"
+                        className="px-3.5 py-1.5 text-xs font-semibold text-white bg-red-600 rounded-full cursor-pointer"
                       >
                         Confirm Delete
                       </button>
@@ -791,7 +791,7 @@ export function AdminDashboardView() {
                       <button
                         type="button"
                         onClick={() => setConfirmDeleteId(item.id)}
-                        className="p-1.5 text-stone-400 hover:text-red-600 cursor-pointer"
+                        className="p-2 rounded-full text-stone-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
                         aria-label={`Delete ${item.name}`}
                       >
                         <Trash2 className="w-4 h-4" />
@@ -828,7 +828,7 @@ export function AdminDashboardView() {
           <div className="space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h1 className="text-3xl font-display font-extrabold uppercase tracking-wide">Player Management</h1>
-              <div className="flex items-center gap-2">
+              <div className="grid grid-cols-2 gap-2 w-full sm:w-auto sm:min-w-[300px]">
                 <label className={secondaryBtnCls}>
                   <Upload className="w-3.5 h-3.5" />
                   <span>Bulk Import CSV</span>
@@ -858,7 +858,7 @@ export function AdminDashboardView() {
               onSubmit={handleSavePlayer}
               className={`${panelCls} p-5 space-y-3 text-xs`}
             >
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <h2 className="text-base font-display font-bold uppercase tracking-wide">
                   {editingPlayer ? `Edit Player: ${editingPlayer.fullName}` : 'Register Player'}
                 </h2>
@@ -866,7 +866,7 @@ export function AdminDashboardView() {
                   <button
                     type="button"
                     onClick={() => setEditingPlayer(null)}
-                    className="text-stone-500 hover:underline cursor-pointer"
+                    className="px-3 py-1 rounded-full bg-stone-100 dark:bg-white/[0.08] text-stone-600 dark:text-slate-300 font-semibold cursor-pointer"
                   >
                     Cancel Edit
                   </button>
@@ -970,7 +970,7 @@ export function AdminDashboardView() {
                   <option value="pending">Pending</option>
                   <option value="ineligible">Ineligible</option>
                 </select>
-                <label className="inline-flex items-center justify-center gap-1.5 px-3 py-2 border border-stone-200 dark:border-white/[0.1] rounded-xl cursor-pointer hover:border-[#059669]">
+                <label className="w-full min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 py-2 border border-stone-200 dark:border-white/[0.1] rounded-full cursor-pointer hover:border-[#059669]">
                   <Upload className="w-3.5 h-3.5" />
                   <span>{pForm.photoUrl ? 'Photo Ready' : 'Upload Photo'}</span>
                   <input
@@ -991,7 +991,7 @@ export function AdminDashboardView() {
                   />
                 </label>
               </div>
-              <div className="flex items-center justify-between pt-1">
+              <div className="space-y-2.5 pt-1">
                 <p className="text-[11px] text-stone-400">
                   CSV format: Full Name, Role, City, Base Price, Category, Matches, Runs, Wickets
                 </p>
@@ -1073,7 +1073,7 @@ export function AdminDashboardView() {
                         <td className="py-2.5 px-3 text-right font-mono tabular-nums">
                           {formatCurrency(p.basePrice, currency, unit)}
                         </td>
-                        <td className="py-2.5 px-4 text-right space-x-2">
+                        <td className="py-2.5 px-4 text-right space-x-1.5 whitespace-nowrap">
                           <button
                             type="button"
                             onClick={() => {
@@ -1104,7 +1104,7 @@ export function AdminDashboardView() {
                                 economy: p.stats.economy,
                               });
                             }}
-                            className="text-[#059669] dark:text-[#10B981] font-semibold hover:underline cursor-pointer"
+                            className="px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-[#059669] dark:text-[#10B981] font-semibold cursor-pointer"
                           >
                             Edit
                           </button>
@@ -1117,7 +1117,7 @@ export function AdminDashboardView() {
                                   notify('err', err instanceof Error ? err.message : 'Delete failed.')
                                 )
                             }
-                            className="text-red-600 hover:underline cursor-pointer"
+                            className="px-3 py-1 rounded-full bg-red-50 dark:bg-red-950/30 text-red-600 dark:text-red-300 font-semibold cursor-pointer"
                           >
                             Delete
                           </button>
@@ -1132,12 +1132,12 @@ export function AdminDashboardView() {
                   <span>
                     Page {pPage} of {totalPages}
                   </span>
-                  <div className="space-x-2">
+                  <div className="grid grid-cols-2 gap-2">
                     <button
                       type="button"
                       disabled={pPage <= 1}
                       onClick={() => setPPage((n) => n - 1)}
-                      className="px-2.5 py-1 border border-stone-200 dark:border-white/[0.12] rounded-lg disabled:opacity-40 cursor-pointer"
+                      className="w-full px-3.5 py-1.5 border border-stone-200 dark:border-white/[0.12] rounded-full disabled:opacity-40 cursor-pointer"
                     >
                       Prev
                     </button>
@@ -1145,7 +1145,7 @@ export function AdminDashboardView() {
                       type="button"
                       disabled={pPage >= totalPages}
                       onClick={() => setPPage((n) => n + 1)}
-                      className="px-2.5 py-1 border border-stone-200 dark:border-white/[0.12] rounded-lg disabled:opacity-40 cursor-pointer"
+                      className="w-full px-3.5 py-1.5 border border-stone-200 dark:border-white/[0.12] rounded-full disabled:opacity-40 cursor-pointer"
                     >
                       Next
                     </button>
@@ -1248,7 +1248,7 @@ export function AdminDashboardView() {
                     onChange={(e) => setTeamForm({ ...teamForm, color: e.target.value })}
                     className="h-[38px] w-full p-1 bg-stone-50 dark:bg-[#0B1017] border border-stone-200 dark:border-white/[0.1] rounded-xl"
                   />
-                  <label className="inline-flex items-center justify-center gap-1.5 px-3 py-2 border border-stone-200 dark:border-white/[0.1] rounded-xl cursor-pointer hover:border-[#059669]">
+                  <label className="w-full min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3 py-2 border border-stone-200 dark:border-white/[0.1] rounded-full cursor-pointer hover:border-[#059669]">
                     <Upload className="w-3.5 h-3.5" />
                     <span>{teamForm.logoUrl ? 'Logo Ready' : 'Upload Logo'}</span>
                     <input
@@ -1316,7 +1316,7 @@ export function AdminDashboardView() {
                               notify('err', err instanceof Error ? err.message : 'Delete failed.')
                             )
                         }
-                        className="text-red-600 hover:underline cursor-pointer"
+                        className="px-3 py-1 rounded-full bg-red-50 dark:bg-red-950/30 text-red-600 dark:text-red-300 font-semibold cursor-pointer"
                       >
                         Delete
                       </button>
@@ -1389,7 +1389,7 @@ export function AdminDashboardView() {
                   <button
                     type="button"
                     onClick={() => deleteCategory(profile, t.id, c.id, c.name)}
-                    className="text-red-600 hover:underline cursor-pointer"
+                    className="px-3 py-1 rounded-full bg-red-50 dark:bg-red-950/30 text-red-600 dark:text-red-300 font-semibold cursor-pointer"
                   >
                     Delete
                   </button>
@@ -1404,14 +1404,16 @@ export function AdminDashboardView() {
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h1 className="text-3xl font-display font-extrabold uppercase tracking-wide">Bid History</h1>
-              <button
-                type="button"
-                onClick={() => exportBidsCsv(t, data.bids)}
-                className={secondaryBtnCls}
-              >
-                <Download className="w-3.5 h-3.5" />
-                Export Bids CSV
-              </button>
+              <div className="w-full sm:w-auto">
+                <button
+                  type="button"
+                  onClick={() => exportBidsCsv(t, data.bids)}
+                  className={secondaryBtnCls}
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  Export Bids CSV
+                </button>
+              </div>
             </div>
             <input
               value={bidSearch}
@@ -1532,7 +1534,7 @@ export function AdminDashboardView() {
                 onChange={(e) => setSponsorForm({ ...sponsorForm, tierLabel: e.target.value })}
                 className={inputCls}
               />
-              <label className="inline-flex items-center justify-center gap-1.5 px-3 py-2 border border-stone-200 dark:border-white/[0.1] rounded-xl cursor-pointer hover:border-[#059669]">
+              <label className="w-full min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3 py-2 border border-stone-200 dark:border-white/[0.1] rounded-full cursor-pointer hover:border-[#059669]">
                 <Upload className="w-3.5 h-3.5" />
                 <span>{sponsorForm.bannerUrl ? 'Banner Ready' : 'Upload Banner'}</span>
                 <input
@@ -1563,7 +1565,7 @@ export function AdminDashboardView() {
                   <button
                     type="button"
                     onClick={() => deleteSponsor(profile, t.id, s.id, s.name)}
-                    className="text-red-600 hover:underline cursor-pointer"
+                    className="px-3 py-1 rounded-full bg-red-50 dark:bg-red-950/30 text-red-600 dark:text-red-300 font-semibold cursor-pointer"
                   >
                     Remove
                   </button>
@@ -1607,10 +1609,10 @@ export function AdminDashboardView() {
                 onChange={(e) => setNotifForm({ ...notifForm, message: e.target.value })}
                 className={inputCls}
               />
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-[11px] text-stone-500 dark:text-slate-400">
+              <div className="space-y-2.5">
+                <p className="text-[11px] text-stone-500 dark:text-slate-400">
                   Browser push notifications require configuring FCM &amp; <code className="font-mono">VITE_FIREBASE_VAPID_KEY</code>.
-                </span>
+                </p>
                 <button
                   type="submit"
                   className={primaryBtnCls}
@@ -1638,7 +1640,7 @@ export function AdminDashboardView() {
           <div className="space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3 no-print">
               <h1 className="text-3xl font-display font-extrabold uppercase tracking-wide">Analytics &amp; Reports</h1>
-              <div className="flex flex-wrap gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 w-full sm:w-auto sm:min-w-[380px]">
                 <button
                   type="button"
                   onClick={() => exportPlayersCsv(t, data.players, data.teams)}

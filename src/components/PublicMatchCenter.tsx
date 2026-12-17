@@ -171,13 +171,13 @@ export function PublicMatchCenter({ embedded = false }: { embedded?: boolean }) 
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-wrap items-center gap-2 w-full sm:w-auto">
             {data.tournaments.length > 1 && (
               <select
                 aria-label="Select tournament match"
                 value={activeTournament?.id || ''}
                 onChange={(e) => data.setSelectedTournamentId(e.target.value)}
-                className="flex-1 sm:flex-initial min-h-[42px] px-3.5 py-2 text-xs font-medium bg-white dark:bg-[#111822] border border-stone-200/80 dark:border-white/[0.1] rounded-lg"
+                className="w-full sm:w-auto min-h-[42px] px-4 py-2 text-xs font-medium bg-white dark:bg-[#111822] border border-stone-200/80 dark:border-white/[0.1] rounded-full"
               >
                 {data.tournaments.map((item) => (
                   <option key={item.id} value={item.id}>
@@ -188,7 +188,7 @@ export function PublicMatchCenter({ embedded = false }: { embedded?: boolean }) 
             )}
             <Link
               to="/broadcast"
-              className="min-h-[42px] inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold bg-[#059669] hover:bg-[#047857] dark:bg-[#10B981] dark:hover:bg-[#34D399] text-white dark:text-[#04140E] rounded-lg active:scale-95 transition-transform whitespace-nowrap shrink-0"
+              className="w-full sm:w-auto min-h-[42px] inline-flex items-center justify-center gap-1.5 px-5 py-2 text-xs font-semibold bg-[#059669] hover:bg-[#047857] dark:bg-[#10B981] dark:hover:bg-[#34D399] text-white dark:text-[#04140E] rounded-full active:scale-95 transition-transform whitespace-nowrap"
             >
               <Radio className="w-4 h-4" />
               <span>Live Scorer</span>
@@ -196,7 +196,7 @@ export function PublicMatchCenter({ embedded = false }: { embedded?: boolean }) 
             <button
               type="button"
               onClick={handleShare}
-              className="min-h-[42px] inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold bg-white dark:bg-[#111822] text-slate-900 dark:text-white border border-stone-200/80 dark:border-white/[0.1] rounded-lg active:scale-95 transition-transform whitespace-nowrap shrink-0 cursor-pointer"
+              className="w-full sm:w-auto min-h-[42px] inline-flex items-center justify-center gap-1.5 px-5 py-2 text-xs font-semibold bg-white dark:bg-[#111822] text-slate-900 dark:text-white border border-stone-200/80 dark:border-white/[0.1] rounded-full active:scale-95 transition-transform whitespace-nowrap cursor-pointer"
             >
               {copiedShare ? (
                 <Check className="w-4 h-4 text-[#059669] dark:text-[#10B981]" />
@@ -245,7 +245,7 @@ export function PublicMatchCenter({ embedded = false }: { embedded?: boolean }) 
               <button
                 type="button"
                 onClick={handleShare}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/12 hover:bg-white/20 backdrop-blur-md text-xs font-semibold text-white transition-colors cursor-pointer"
+                className="w-full sm:w-auto min-h-[40px] inline-flex items-center justify-center gap-1.5 px-4 py-1.5 rounded-full bg-white/14 hover:bg-white/22 backdrop-blur-md text-xs font-semibold text-white transition-colors cursor-pointer"
               >
                 {copiedShare ? (
                   <Check className="w-3.5 h-3.5 text-emerald-400" />
@@ -348,25 +348,25 @@ export function PublicMatchCenter({ embedded = false }: { embedded?: boolean }) 
         </div>
       </section>
 
-      {/* Clean Emerald Underline Tab Bar */}
-      <div className="flex items-center gap-1 sm:gap-2 border-b border-stone-200/90 dark:border-white/[0.09] overflow-x-auto no-scrollbar">
+      {/* Apple Segmented Capsule Tab Bar */}
+      <div className="grid grid-cols-5 p-1 bg-black/[0.05] dark:bg-white/[0.07] rounded-full gap-1">
         {(
           [
             ['live', 'Live'],
             ['scorecard', 'Scorecard'],
             ['xi', 'Squads'],
             ['standings', 'Points'],
-            ['obs', 'OBS Themes'],
+            ['obs', 'OBS'],
           ] as const
         ).map(([id, label]) => (
           <button
             key={id}
             type="button"
             onClick={() => setTab(id)}
-            className={`min-h-[42px] px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`w-full min-h-[40px] px-2 py-2 text-[11px] sm:text-xs font-semibold rounded-full transition-all whitespace-nowrap cursor-pointer ${
               tab === id
-                ? 'border-[#059669] dark:border-[#10B981] text-[#059669] dark:text-[#10B981]'
-                : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                ? 'bg-[#059669] dark:bg-[#10B981] text-white dark:text-[#04140E] shadow-xs'
+                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             {label}
@@ -465,7 +465,7 @@ export function PublicMatchCenter({ embedded = false }: { embedded?: boolean }) 
             )}
 
             <div
-              className={`bg-white dark:bg-[#111822] border border-stone-200/80 dark:border-white/[0.08] p-4 flex items-center justify-between gap-3 ${
+              className={`bg-white dark:bg-[#111822] border border-stone-200/80 dark:border-white/[0.08] p-4 space-y-3 ${
                 isApk ? 'rounded-2xl field-card' : 'rounded-xl desk-panel'
               }`}
             >
@@ -474,14 +474,14 @@ export function PublicMatchCenter({ embedded = false }: { embedded?: boolean }) 
                   Live Stream Broadcast Overlay
                 </p>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                  Open full-screen OBS / PRISM TV graphics
+                  Open full-screen Apple TV+ style OBS / PRISM TV graphics
                 </p>
               </div>
               <a
                 href={`#/cricket-overlay?match=${encodeURIComponent(matchId)}`}
-                className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold bg-[#059669] hover:bg-[#047857] dark:bg-[#10B981] dark:hover:bg-[#34D399] text-white dark:text-[#04140E] rounded-lg whitespace-nowrap shrink-0"
+                className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold bg-[#059669] hover:bg-[#047857] dark:bg-[#10B981] dark:hover:bg-[#34D399] text-white dark:text-[#04140E] rounded-full whitespace-nowrap"
               >
-                <Tv className="w-3.5 h-3.5" />
+                <Tv className="w-4 h-4" />
                 Open TV View
               </a>
             </div>
@@ -756,11 +756,11 @@ export function PublicMatchCenter({ embedded = false }: { embedded?: boolean }) 
                   Select a broadcast theme and paste the Browser Source URL into OBS Studio or PRISM Live.
                 </p>
               </div>
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="grid grid-cols-2 gap-2 w-full sm:w-auto">
                 <button
                   type="button"
                   onClick={handleCopyObs}
-                  className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold bg-stone-100 dark:bg-[#0B1017] border border-stone-200/80 dark:border-white/[0.1] rounded-lg cursor-pointer"
+                  className="w-full min-h-[42px] inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold bg-stone-100 dark:bg-[#0B1017] border border-stone-200/80 dark:border-white/[0.1] rounded-full cursor-pointer"
                 >
                   {copiedObs ? (
                     <Check className="w-3.5 h-3.5 text-[#059669] dark:text-[#10B981]" />
@@ -777,7 +777,7 @@ export function PublicMatchCenter({ embedded = false }: { embedded?: boolean }) 
                         ? '&chroma=1'
                         : ''
                   }`}
-                  className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold bg-[#059669] dark:bg-[#10B981] text-white dark:text-[#04140E] rounded-lg"
+                  className="w-full min-h-[42px] inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold bg-[#059669] dark:bg-[#10B981] text-white dark:text-[#04140E] rounded-full"
                 >
                   <ExternalLink className="w-3.5 h-3.5" />
                   <span>Open Overlay</span>
@@ -805,7 +805,7 @@ export function PublicMatchCenter({ embedded = false }: { embedded?: boolean }) 
                       key={th.id}
                       type="button"
                       onClick={() => setPreviewTheme(th.id)}
-                      className={`min-h-[54px] text-left px-3 py-2.5 rounded-lg border transition-all cursor-pointer ${
+                      className={`w-full min-h-[52px] text-center px-4 py-2 rounded-full border transition-all cursor-pointer ${
                         selected
                           ? 'bg-[#059669] dark:bg-[#10B981] text-white dark:text-[#04140E] border-transparent'
                           : 'bg-stone-100 dark:bg-[#0B1017] border-stone-200/70 dark:border-white/[0.08] text-slate-900 dark:text-white'
@@ -826,7 +826,7 @@ export function PublicMatchCenter({ embedded = false }: { embedded?: boolean }) 
                 })}
               </div>
 
-              <div className="md:col-span-4 grid grid-cols-3 p-1 bg-stone-200/70 dark:bg-white/[0.08] rounded-lg gap-1 text-xs font-semibold self-center">
+              <div className="md:col-span-4 grid grid-cols-3 p-1 bg-stone-200/70 dark:bg-white/[0.08] rounded-full gap-1 text-xs font-semibold self-center">
                 {(
                   [
                     ['transparent', 'Transparent'],
@@ -838,7 +838,7 @@ export function PublicMatchCenter({ embedded = false }: { embedded?: boolean }) 
                     key={mId}
                     type="button"
                     onClick={() => setObsOutputMode(mId)}
-                    className={`min-h-[38px] px-2 py-1.5 rounded-md transition-all cursor-pointer ${
+                    className={`w-full min-h-[40px] px-2 py-1.5 rounded-full transition-all cursor-pointer ${
                       obsOutputMode === mId
                         ? 'bg-white dark:bg-[#1B2432] text-[#059669] dark:text-[#10B981]'
                         : 'text-slate-500 dark:text-slate-400'

@@ -315,19 +315,19 @@ export function CricketControlPanel({
               Browser Source (1920×1080) in OBS / vMix / PRISM Live
             </span>
           </div>
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 w-full">
             <button
               type="button"
               onClick={() => copyLink('public', publicMatchUrl)}
-              className="min-h-[40px] inline-flex items-center gap-1 px-3 py-1.5 text-[11px] font-semibold bg-emerald-50 dark:bg-[#059669]/20 text-[#059669] dark:text-[#10B981] border border-emerald-200 dark:border-emerald-500/30 rounded-xl cursor-pointer"
+              className="w-full min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-[11px] font-semibold bg-emerald-50 dark:bg-[#059669]/20 text-[#059669] dark:text-[#10B981] border border-emerald-200 dark:border-emerald-500/30 rounded-full cursor-pointer"
             >
               {copiedKey === 'public' ? <Check className="w-3 h-3 text-emerald-600" /> : <Share2 className="w-3 h-3" />}
-              {copiedKey === 'public' ? 'Score Link Copied' : 'Share Live Score'}
+              {copiedKey === 'public' ? 'Link Copied' : 'Share Score'}
             </button>
             <button
               type="button"
               onClick={() => copyLink('std', baseOverlay)}
-              className="min-h-[40px] inline-flex items-center gap-1 px-3 py-1.5 text-[11px] font-medium bg-stone-100 dark:bg-[#0B1017] border border-stone-200 dark:border-white/[0.08] rounded-xl hover:border-[#059669] cursor-pointer"
+              className="w-full min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-[11px] font-medium bg-stone-100 dark:bg-[#0B1017] border border-stone-200 dark:border-white/[0.08] rounded-full hover:border-[#059669] cursor-pointer"
             >
               {copiedKey === 'std' ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
               OBS Standard
@@ -335,7 +335,7 @@ export function CricketControlPanel({
             <button
               type="button"
               onClick={() => copyLink('trans', transparentOverlay)}
-              className="min-h-[40px] inline-flex items-center gap-1 px-3 py-1.5 text-[11px] font-medium bg-stone-100 dark:bg-[#0B1017] border border-stone-200 dark:border-white/[0.08] rounded-xl hover:border-[#059669] cursor-pointer"
+              className="w-full min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-[11px] font-medium bg-stone-100 dark:bg-[#0B1017] border border-stone-200 dark:border-white/[0.08] rounded-full hover:border-[#059669] cursor-pointer"
             >
               {copiedKey === 'trans' ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
               Transparent
@@ -343,7 +343,7 @@ export function CricketControlPanel({
             <button
               type="button"
               onClick={() => copyLink('chroma', chromaOverlay)}
-              className="min-h-[40px] inline-flex items-center gap-1 px-3 py-1.5 text-[11px] font-medium bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800 rounded-xl cursor-pointer"
+              className="w-full min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-[11px] font-medium bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800 rounded-full cursor-pointer"
             >
               {copiedKey === 'chroma' ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
               Chroma Green
@@ -351,7 +351,7 @@ export function CricketControlPanel({
             <button
               type="button"
               onClick={() => setShowObsGuide((v) => !v)}
-              className="min-h-[40px] inline-flex items-center gap-1 px-3 py-1.5 text-[11px] font-medium bg-stone-100 dark:bg-[#0B1017] rounded-xl text-stone-600 dark:text-slate-300 hover:text-stone-900 dark:hover:text-white cursor-pointer"
+              className="w-full min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-[11px] font-medium bg-stone-100 dark:bg-[#0B1017] rounded-full text-stone-600 dark:text-slate-300 hover:text-stone-900 dark:hover:text-white cursor-pointer"
             >
               <HelpCircle className="w-3 h-3" />
               OBS Guide
@@ -360,7 +360,7 @@ export function CricketControlPanel({
               href={baseOverlay}
               target="_blank"
               rel="noreferrer"
-              className="min-h-[40px] inline-flex items-center gap-1 px-3.5 py-1.5 text-[11px] font-semibold text-white bg-[#059669] hover:bg-[#047857] rounded-xl"
+              className="w-full min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 text-[11px] font-semibold text-white bg-[#059669] hover:bg-[#047857] rounded-full"
             >
               Open Live
               <ExternalLink className="w-3 h-3" />
@@ -417,7 +417,7 @@ export function CricketControlPanel({
             <span>Auto-trigger on 4 / 6 / W / 50 / 100</span>
           </label>
         </div>
-        <div className="flex flex-wrap gap-1.5">
+        <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2">
           {STINGERS.map((s) => (
             <button
               key={s.id}
@@ -436,7 +436,7 @@ export function CricketControlPanel({
                           : `${match.battingTeam.shortCode} ${match.battingTeam.runs}/${match.battingTeam.wickets} (${formatOvers(match.battingTeam.balls)})`,
                 })
               }
-              className={`min-h-[38px] px-3 py-1.5 rounded-xl text-[11px] font-display font-bold tracking-wide transition-transform active:scale-95 cursor-pointer ${s.cls} ${
+              className={`w-full min-h-[40px] px-3 py-1.5 rounded-full text-[11px] font-display font-bold tracking-wide transition-transform active:scale-95 cursor-pointer ${s.cls} ${
                 match.activeStinger === s.id && s.id !== 'none'
                   ? 'ring-2 ring-offset-1 ring-[#059669] dark:ring-[#10B981]'
                   : 'opacity-90 hover:opacity-100'
@@ -450,17 +450,17 @@ export function CricketControlPanel({
 
       {/* 14 Cricket Scene Switcher & Quick Themes */}
       <section className={`${cardCls} p-4 space-y-3`}>
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="space-y-2">
           <h2 className="text-sm font-display font-bold uppercase tracking-wide text-stone-900 dark:text-white">
             Cricket Broadcast Scenes (14 Overlays)
           </h2>
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             {THEMES.map((th) => (
               <button
                 key={th.id}
                 type="button"
                 onClick={() => void commit({ ...match, theme: th.id }, `Theme: ${th.label}`)}
-                className={`px-2.5 py-1 text-[11px] font-semibold rounded-lg transition-colors cursor-pointer ${
+                className={`w-full min-h-[38px] px-3 py-1.5 text-[11px] font-semibold rounded-full transition-colors cursor-pointer ${
                   match.theme === th.id
                     ? 'bg-[#091512] dark:bg-amber-400 text-white dark:text-[#090D14]'
                     : 'bg-stone-100 dark:bg-[#0B1017] text-stone-600 dark:text-slate-400 hover:text-stone-900 dark:hover:text-white'
@@ -471,13 +471,13 @@ export function CricketControlPanel({
             ))}
           </div>
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-1.5">
+        <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2">
           {CRICKET_SCENES.map((sc) => (
             <button
               key={sc.id}
               type="button"
               onClick={() => void commit({ ...match, scene: sc.id }, `Scene: ${sc.label}`)}
-              className={`min-h-[40px] px-2.5 py-2 text-[11px] font-medium rounded-xl border transition-all active:scale-95 cursor-pointer truncate ${
+              className={`w-full min-h-[40px] px-3 py-2 text-[11px] font-medium rounded-full border transition-all active:scale-95 cursor-pointer truncate ${
                 match.scene === sc.id
                   ? 'bg-[#059669] dark:bg-[#10B981] border-transparent text-white dark:text-[#06120E] font-semibold'
                   : 'bg-stone-50 dark:bg-[#0B1017] border-stone-200 dark:border-white/[0.08] hover:border-[#059669]'
@@ -490,7 +490,7 @@ export function CricketControlPanel({
       </section>
 
       {/* Sub-navigation Tabs */}
-      <div className="flex overflow-x-auto no-scrollbar gap-1.5 bg-stone-100 dark:bg-[#0B1017] border border-stone-200 dark:border-white/[0.08] p-1 rounded-xl">
+      <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5 bg-stone-100 dark:bg-[#0B1017] border border-stone-200 dark:border-white/[0.08] p-1 rounded-3xl sm:rounded-full">
         {(
           [
             ['scorer', 'Live Scorer'],
@@ -504,7 +504,7 @@ export function CricketControlPanel({
             key={id}
             type="button"
             onClick={() => setActiveTab(id)}
-            className={`min-h-[38px] px-3.5 py-2 text-xs font-semibold rounded-lg transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`w-full min-h-[40px] px-3 py-2 text-xs font-semibold rounded-full transition-all whitespace-nowrap cursor-pointer ${
               activeTab === id
                 ? 'bg-[#059669] dark:bg-[#10B981] text-white dark:text-[#06120E]'
                 : 'text-stone-600 dark:text-slate-400 hover:text-stone-900 dark:hover:text-white'
@@ -531,11 +531,11 @@ export function CricketControlPanel({
                   </span>
                 </p>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="grid grid-cols-2 gap-2 w-full sm:w-auto sm:min-w-[240px]">
                 <button
                   type="button"
                   onClick={handleSwapStrike}
-                  className="inline-flex items-center gap-1 px-3 py-2 text-xs font-semibold border border-stone-200 dark:border-white/[0.12] rounded-xl hover:bg-stone-50 dark:hover:bg-white/[0.05] cursor-pointer"
+                  className="w-full min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold border border-stone-200 dark:border-white/[0.12] rounded-full hover:bg-stone-50 dark:hover:bg-white/[0.05] cursor-pointer"
                 >
                   <ArrowLeftRight className="w-3.5 h-3.5" />
                   Swap Strike
@@ -544,7 +544,7 @@ export function CricketControlPanel({
                   type="button"
                   disabled={match.undoStack.length === 0}
                   onClick={() => void commit(applyUndoBall(match), 'Undid last ball.')}
-                  className="inline-flex items-center gap-1 px-3 py-2 text-xs font-semibold border border-amber-300 dark:border-amber-800 text-amber-800 dark:text-amber-200 rounded-xl disabled:opacity-40 cursor-pointer"
+                  className="w-full min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold border border-amber-300 dark:border-amber-800 text-amber-800 dark:text-amber-200 rounded-full disabled:opacity-40 cursor-pointer"
                 >
                   <Undo2 className="w-3.5 h-3.5" />
                   Undo ({match.undoStack.length})
@@ -561,7 +561,7 @@ export function CricketControlPanel({
                     key={r}
                     type="button"
                     onClick={() => handleBall('normal', r)}
-                    className={`py-3.5 rounded-xl font-mono text-lg font-black transition-transform active:scale-95 cursor-pointer border ${
+                    className={`w-full py-3.5 rounded-full font-mono text-lg font-black transition-transform active:scale-95 cursor-pointer border ${
                       r === 4
                         ? 'bg-[#059669] text-white border-[#059669]'
                         : r === 6
@@ -582,84 +582,84 @@ export function CricketControlPanel({
                 <button
                   type="button"
                   onClick={() => handleBall('wide', 0)}
-                  className="py-2.5 rounded-xl bg-amber-100 dark:bg-amber-950/50 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-800 cursor-pointer"
+                  className="w-full py-2.5 rounded-full bg-amber-100 dark:bg-amber-950/50 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-800 cursor-pointer"
                 >
                   WD
                 </button>
                 <button
                   type="button"
                   onClick={() => handleBall('wide', 1)}
-                  className="py-2.5 rounded-xl bg-amber-100 dark:bg-amber-950/50 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-800 cursor-pointer"
+                  className="w-full py-2.5 rounded-full bg-amber-100 dark:bg-amber-950/50 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-800 cursor-pointer"
                 >
                   WD+1
                 </button>
                 <button
                   type="button"
                   onClick={() => handleBall('wide', 4)}
-                  className="py-2.5 rounded-xl bg-amber-100 dark:bg-amber-950/50 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-800 cursor-pointer"
+                  className="w-full py-2.5 rounded-full bg-amber-100 dark:bg-amber-950/50 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-800 cursor-pointer"
                 >
                   WD+4
                 </button>
                 <button
                   type="button"
                   onClick={() => handleBall('no_ball', 0)}
-                  className="py-2.5 rounded-xl bg-orange-100 dark:bg-orange-950/50 text-orange-900 dark:text-orange-200 border border-orange-300 dark:border-orange-800 cursor-pointer"
+                  className="w-full py-2.5 rounded-full bg-orange-100 dark:bg-orange-950/50 text-orange-900 dark:text-orange-200 border border-orange-300 dark:border-orange-800 cursor-pointer"
                 >
                   NB
                 </button>
                 <button
                   type="button"
                   onClick={() => handleBall('no_ball', 4)}
-                  className="py-2.5 rounded-xl bg-orange-100 dark:bg-orange-950/50 text-orange-900 dark:text-orange-200 border border-orange-300 dark:border-orange-800 cursor-pointer"
+                  className="w-full py-2.5 rounded-full bg-orange-100 dark:bg-orange-950/50 text-orange-900 dark:text-orange-200 border border-orange-300 dark:border-orange-800 cursor-pointer"
                 >
                   NB+4
                 </button>
                 <button
                   type="button"
                   onClick={() => handleBall('no_ball', 6)}
-                  className="py-2.5 rounded-xl bg-orange-100 dark:bg-orange-950/50 text-orange-900 dark:text-orange-200 border border-orange-300 dark:border-orange-800 cursor-pointer"
+                  className="w-full py-2.5 rounded-full bg-orange-100 dark:bg-orange-950/50 text-orange-900 dark:text-orange-200 border border-orange-300 dark:border-orange-800 cursor-pointer"
                 >
                   NB+6
                 </button>
                 <button
                   type="button"
                   onClick={() => handleBall('bye', 1)}
-                  className="py-2 rounded-xl bg-stone-100 dark:bg-[#0B1017] border border-stone-200 dark:border-white/[0.1] cursor-pointer"
+                  className="w-full py-2.5 rounded-full bg-stone-100 dark:bg-[#0B1017] border border-stone-200 dark:border-white/[0.1] cursor-pointer"
                 >
                   1 B
                 </button>
                 <button
                   type="button"
                   onClick={() => handleBall('bye', 4)}
-                  className="py-2 rounded-xl bg-stone-100 dark:bg-[#0B1017] border border-stone-200 dark:border-white/[0.1] cursor-pointer"
+                  className="w-full py-2.5 rounded-full bg-stone-100 dark:bg-[#0B1017] border border-stone-200 dark:border-white/[0.1] cursor-pointer"
                 >
                   4 B
                 </button>
                 <button
                   type="button"
                   onClick={() => handleBall('leg_bye', 1)}
-                  className="py-2 rounded-xl bg-stone-100 dark:bg-[#0B1017] border border-stone-200 dark:border-white/[0.1] cursor-pointer"
+                  className="w-full py-2.5 rounded-full bg-stone-100 dark:bg-[#0B1017] border border-stone-200 dark:border-white/[0.1] cursor-pointer"
                 >
                   1 LB
                 </button>
                 <button
                   type="button"
                   onClick={() => handleBall('leg_bye', 4)}
-                  className="py-2 rounded-xl bg-stone-100 dark:bg-[#0B1017] border border-stone-200 dark:border-white/[0.1] cursor-pointer"
+                  className="w-full py-2.5 rounded-full bg-stone-100 dark:bg-[#0B1017] border border-stone-200 dark:border-white/[0.1] cursor-pointer"
                 >
                   4 LB
                 </button>
                 <button
                   type="button"
                   onClick={() => handleBall('penalty', 5)}
-                  className="py-2 rounded-xl bg-stone-100 dark:bg-[#0B1017] border border-stone-200 dark:border-white/[0.1] cursor-pointer"
+                  className="w-full py-2.5 rounded-full bg-stone-100 dark:bg-[#0B1017] border border-stone-200 dark:border-white/[0.1] cursor-pointer"
                 >
                   +5 PEN
                 </button>
                 <button
                   type="button"
                   onClick={() => setShowWicketBox((v) => !v)}
-                  className="py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-display font-extrabold tracking-wide cursor-pointer"
+                  className="w-full py-2.5 rounded-full bg-red-600 hover:bg-red-700 text-white font-display font-extrabold tracking-wide cursor-pointer"
                 >
                   WICKET!
                 </button>
@@ -739,18 +739,18 @@ export function CricketControlPanel({
                     />
                     <span>Credit wicket to bowler ({match.bowler.name})</span>
                   </label>
-                  <div className="flex gap-2">
+                  <div className="grid grid-cols-2 gap-2 w-full sm:w-auto sm:min-w-[260px]">
                     <button
                       type="button"
                       onClick={() => setShowWicketBox(false)}
-                      className="px-3 py-1.5 rounded-lg border border-stone-300 dark:border-white/[0.12] cursor-pointer"
+                      className="w-full min-h-[40px] px-4 py-1.5 rounded-full border border-stone-300 dark:border-white/[0.12] font-semibold cursor-pointer"
                     >
                       Cancel
                     </button>
                     <button
                       type="button"
                       onClick={handleConfirmWicket}
-                      className="px-4 py-1.5 rounded-lg bg-red-600 text-white font-semibold cursor-pointer"
+                      className="w-full min-h-[40px] px-4 py-1.5 rounded-full bg-red-600 text-white font-semibold cursor-pointer"
                     >
                       Confirm Wicket
                     </button>
@@ -821,18 +821,18 @@ export function CricketControlPanel({
                 </div>
               </div>
 
-              <div className="flex gap-2 pt-2">
+              <div className="space-y-2 pt-2">
                 <input
                   type="text"
                   value={newBowlerName}
                   onChange={(e) => setNewBowlerName(e.target.value)}
                   placeholder="Switch / next bowler name..."
-                  className="flex-1 px-2.5 py-1.5 bg-stone-50 dark:bg-[#0B1017] border border-stone-200 dark:border-white/[0.1] rounded-lg"
+                  className="w-full px-3 py-2 bg-stone-50 dark:bg-[#0B1017] border border-stone-200 dark:border-white/[0.1] rounded-full"
                 />
                 <button
                   type="button"
                   onClick={handleSwitchBowler}
-                  className="px-3 py-1.5 font-semibold text-white bg-[#059669] hover:bg-[#047857] rounded-lg cursor-pointer"
+                  className="w-full min-h-[40px] px-4 py-2 font-semibold text-white bg-[#059669] hover:bg-[#047857] rounded-full cursor-pointer"
                 >
                   Set Bowler
                 </button>
@@ -853,7 +853,7 @@ export function CricketControlPanel({
                   <button
                     type="button"
                     onClick={() => setConfirmInnings(true)}
-                    className="px-3 py-2 font-semibold bg-emerald-50 dark:bg-[#059669]/20 text-[#059669] dark:text-[#10B981] border border-emerald-200 dark:border-emerald-500/30 rounded-xl cursor-pointer"
+                    className="w-full min-h-[42px] px-4 py-2 font-semibold bg-emerald-50 dark:bg-[#059669]/20 text-[#059669] dark:text-[#10B981] border border-emerald-200 dark:border-emerald-500/30 rounded-full cursor-pointer"
                   >
                     Start 2nd Innings
                   </button>
@@ -867,7 +867,7 @@ export function CricketControlPanel({
                         `2nd Innings started! Target ${match.battingTeam.runs + 1}.`
                       );
                     }}
-                    className="px-3 py-2 font-semibold bg-[#059669] text-white rounded-xl cursor-pointer"
+                    className="w-full min-h-[42px] px-4 py-2 font-semibold bg-[#059669] text-white rounded-full cursor-pointer"
                   >
                     Confirm (Tgt {match.battingTeam.runs + 1})
                   </button>
@@ -877,7 +877,7 @@ export function CricketControlPanel({
                   <button
                     type="button"
                     onClick={() => setConfirmReset(true)}
-                    className="inline-flex items-center justify-center gap-1 px-3 py-2 font-semibold border border-red-300 dark:border-red-900 text-red-700 dark:text-red-300 rounded-xl cursor-pointer"
+                    className="w-full min-h-[42px] inline-flex items-center justify-center gap-1.5 px-4 py-2 font-semibold border border-red-300 dark:border-red-900 text-red-700 dark:text-red-300 rounded-full cursor-pointer"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Reset Match
@@ -892,7 +892,7 @@ export function CricketControlPanel({
                         'Match score reset to 0/0.'
                       );
                     }}
-                    className="inline-flex items-center justify-center gap-1 px-3 py-2 font-semibold bg-red-600 text-white rounded-xl cursor-pointer"
+                    className="w-full min-h-[42px] inline-flex items-center justify-center gap-1.5 px-4 py-2 font-semibold bg-red-600 text-white rounded-full cursor-pointer"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                     Confirm Reset
@@ -902,7 +902,7 @@ export function CricketControlPanel({
 
               <div className="pt-2 border-t border-stone-200 dark:border-white/[0.08] space-y-1.5">
                 <p className="text-[11px] text-stone-500 dark:text-slate-400">Quick Manual Score Adjust</p>
-                <div className="flex flex-wrap gap-1.5 font-mono text-[11px]">
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5 font-mono text-[11px]">
                   <button
                     type="button"
                     onClick={() =>
@@ -911,7 +911,7 @@ export function CricketControlPanel({
                         battingTeam: { ...match.battingTeam, runs: Math.max(0, match.battingTeam.runs - 1) },
                       })
                     }
-                    className="px-2 py-1 rounded border border-stone-300 dark:border-white/[0.12] cursor-pointer"
+                    className="w-full py-1.5 px-2 rounded-full border border-stone-300 dark:border-white/[0.12] cursor-pointer"
                   >
                     -1 Run
                   </button>
@@ -923,7 +923,7 @@ export function CricketControlPanel({
                         battingTeam: { ...match.battingTeam, runs: match.battingTeam.runs + 1 },
                       })
                     }
-                    className="px-2 py-1 rounded border border-stone-300 dark:border-white/[0.12] cursor-pointer"
+                    className="w-full py-1.5 px-2 rounded-full border border-stone-300 dark:border-white/[0.12] cursor-pointer"
                   >
                     +1 Run
                   </button>
@@ -935,7 +935,7 @@ export function CricketControlPanel({
                         battingTeam: { ...match.battingTeam, wickets: Math.max(0, match.battingTeam.wickets - 1) },
                       })
                     }
-                    className="px-2 py-1 rounded border border-stone-300 dark:border-white/[0.12] cursor-pointer"
+                    className="w-full py-1.5 px-2 rounded-full border border-stone-300 dark:border-white/[0.12] cursor-pointer"
                   >
                     -1 Wkt
                   </button>
@@ -947,7 +947,7 @@ export function CricketControlPanel({
                         battingTeam: { ...match.battingTeam, balls: Math.max(0, match.battingTeam.balls - 1) },
                       })
                     }
-                    className="px-2 py-1 rounded border border-stone-300 dark:border-white/[0.12] cursor-pointer"
+                    className="w-full py-1.5 px-2 rounded-full border border-stone-300 dark:border-white/[0.12] cursor-pointer"
                   >
                     -1 Ball
                   </button>
@@ -959,7 +959,7 @@ export function CricketControlPanel({
                         battingTeam: { ...match.battingTeam, balls: match.battingTeam.balls + 1 },
                       })
                     }
-                    className="px-2 py-1 rounded border border-stone-300 dark:border-white/[0.12] cursor-pointer"
+                    className="w-full py-1.5 px-2 rounded-full border border-stone-300 dark:border-white/[0.12] cursor-pointer"
                   >
                     +1 Ball
                   </button>
@@ -1001,7 +1001,7 @@ export function CricketControlPanel({
                     'Striker pushed to Spotlight Card!'
                   )
                 }
-                className="text-[11px] font-semibold text-[#059669] dark:text-[#10B981] hover:underline cursor-pointer"
+                className="px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-[11px] font-semibold text-[#059669] dark:text-[#10B981] cursor-pointer"
               >
                 Show Spotlight
               </button>
@@ -1104,7 +1104,7 @@ export function CricketControlPanel({
                     'Bowler pushed to Spotlight Card!'
                   )
                 }
-                className="text-[11px] font-semibold text-[#059669] dark:text-[#10B981] hover:underline cursor-pointer"
+                className="px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-[11px] font-semibold text-[#059669] dark:text-[#10B981] cursor-pointer"
               >
                 Show Spotlight
               </button>
@@ -1141,11 +1141,11 @@ export function CricketControlPanel({
             </div>
           </div>
 
-          <div className="md:col-span-3 flex justify-end">
+          <div className="md:col-span-3">
             <button
               type="button"
               onClick={() => void commit(match, 'Batters & bowler saved live!')}
-              className="px-5 py-2.5 text-xs font-semibold text-white bg-[#059669] hover:bg-[#047857] rounded-xl cursor-pointer"
+              className="w-full min-h-[44px] px-5 py-2.5 text-xs font-semibold text-white bg-[#059669] hover:bg-[#047857] rounded-full cursor-pointer"
             >
               Save Players Live
             </button>
@@ -1347,11 +1347,11 @@ export function CricketControlPanel({
                 </div>
               );
             })}
-            <div className="flex justify-end">
+            <div>
               <button
                 type="button"
                 onClick={() => void commit(match, 'Teams & match details pushed live!')}
-                className="px-5 py-2 font-semibold text-white bg-[#059669] hover:bg-[#047857] rounded-xl cursor-pointer"
+                className="w-full min-h-[44px] px-5 py-2.5 font-semibold text-white bg-[#059669] hover:bg-[#047857] rounded-full cursor-pointer"
               >
                 Save Match Details
               </button>
@@ -1387,27 +1387,25 @@ export function CricketControlPanel({
               className="w-full px-3 py-2 font-mono text-xs bg-stone-50 dark:bg-[#0B1017] border border-stone-200 dark:border-white/[0.1] rounded-xl"
             />
           </div>
-          <div className="lg:col-span-2 flex flex-wrap items-center justify-between gap-2">
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={() =>
-                  void commit({ ...match, battingCard: [], fallOfWickets: [] }, 'Batting scorecard cleared.')
-                }
-                className="px-3 py-2 rounded-xl border border-stone-300 dark:border-white/[0.12] cursor-pointer"
-              >
-                Clear Batting Card ({match.battingCard.length})
-              </button>
-              <button
-                type="button"
-                onClick={() =>
-                  void commit({ ...match, bowlingCard: [], recentOvers: [] }, 'Bowling card cleared.')
-                }
-                className="px-3 py-2 rounded-xl border border-stone-300 dark:border-white/[0.12] cursor-pointer"
-              >
-                Clear Bowling Card ({match.bowlingCard.length})
-              </button>
-            </div>
+          <div className="lg:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <button
+              type="button"
+              onClick={() =>
+                void commit({ ...match, battingCard: [], fallOfWickets: [] }, 'Batting scorecard cleared.')
+              }
+              className="w-full min-h-[44px] px-4 py-2 rounded-full border border-stone-300 dark:border-white/[0.12] font-semibold cursor-pointer"
+            >
+              Clear Batting Card ({match.battingCard.length})
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                void commit({ ...match, bowlingCard: [], recentOvers: [] }, 'Bowling card cleared.')
+              }
+              className="w-full min-h-[44px] px-4 py-2 rounded-full border border-stone-300 dark:border-white/[0.12] font-semibold cursor-pointer"
+            >
+              Clear Bowling Card ({match.bowlingCard.length})
+            </button>
             <button
               type="button"
               onClick={() =>
@@ -1428,7 +1426,7 @@ export function CricketControlPanel({
                   'Playing XI synced live!'
                 )
               }
-              className="px-5 py-2 font-semibold text-white bg-[#059669] hover:bg-[#047857] rounded-xl cursor-pointer"
+              className="w-full min-h-[44px] px-5 py-2 font-semibold text-white bg-[#059669] hover:bg-[#047857] rounded-full cursor-pointer"
             >
               Save Playing XI
             </button>
@@ -1447,9 +1445,9 @@ export function CricketControlPanel({
                   key={th.id}
                   type="button"
                   onClick={() => void commit({ ...match, theme: th.id }, `Theme: ${th.label}`)}
-                  className={`px-3 py-2 rounded-xl border font-medium cursor-pointer ${
+                  className={`w-full min-h-[38px] px-3 py-2 rounded-full border font-semibold cursor-pointer ${
                     match.theme === th.id
-                      ? 'bg-[#091512] dark:bg-amber-400 text-white dark:text-[#090D14] border-transparent font-semibold'
+                      ? 'bg-[#091512] dark:bg-amber-400 text-white dark:text-[#090D14] border-transparent'
                       : 'border-stone-200 dark:border-white/[0.1] hover:border-[#059669]'
                   }`}
                 >
@@ -1543,7 +1541,7 @@ export function CricketControlPanel({
                   placeholder="https://..."
                   className="flex-1 px-3 py-2 bg-stone-50 dark:bg-[#0B1017] border border-stone-200 dark:border-white/[0.1] rounded-xl"
                 />
-                <label className="inline-flex items-center gap-1 px-3 py-2 border border-stone-300 dark:border-white/[0.12] rounded-xl cursor-pointer hover:border-[#059669]">
+                <label className="inline-flex items-center justify-center gap-1.5 px-4 py-2 border border-stone-300 dark:border-white/[0.12] rounded-full cursor-pointer hover:border-[#059669] shrink-0">
                   <Upload className="w-3.5 h-3.5" />
                   <span>{uploadingBg ? '...' : 'Upload'}</span>
                   <input
@@ -1645,11 +1643,11 @@ export function CricketControlPanel({
                 />
               </label>
             </div>
-            <div className="flex justify-end pt-1">
+            <div className="pt-1">
               <button
                 type="button"
                 onClick={() => void commit(match, 'Graphics & spotlight pushed live!')}
-                className="px-5 py-2 font-semibold text-white bg-[#059669] hover:bg-[#047857] rounded-xl cursor-pointer"
+                className="w-full min-h-[44px] px-5 py-2.5 font-semibold text-white bg-[#059669] hover:bg-[#047857] rounded-full cursor-pointer"
               >
                 Push Graphics Live
               </button>
