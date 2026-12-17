@@ -7,6 +7,7 @@ import {
 } from '../types/auction';
 import { SafeImage } from './SafeImage';
 import { firebaseServices } from '../services/firebase';
+import { CricketOverlayView } from './CricketOverlayView';
 
 const THEME_STYLES: Record<
   BroadcastTheme,
@@ -49,11 +50,16 @@ interface OverlayCanvasProps {
 
 export function BroadcastOverlayView({ tournamentId, previewMode = false }: OverlayCanvasProps) {
   const [params] = useSearchParams();
+  const modeParam = params.get('mode');
   const queryTournament = tournamentId || params.get('tournament') || undefined;
   const queryChroma = params.get('chroma') === '1';
 
   const data = useTournamentData(queryTournament);
   const countdown = useServerCountdown(data.liveAuction, data.serverOffsetMs);
+
+  if (!previewMode && modeParam === 'cricket') {
+    return <CricketOverlayView matchId={params.get('match') || queryTournament || 'live-main'} />;
+  }
 
   if (!firebaseServices.configured) {
     return (

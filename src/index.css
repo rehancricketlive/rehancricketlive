@@ -8,20 +8,21 @@
 
   --color-navy: #0B1F3A;
   --color-navy-soft: #132C4E;
-  --color-royal: #1D4ED8;
-  --color-royal-hover: #1E40AF;
+  --color-royal: #007AFF;
+  --color-royal-hover: #0062CC;
   --color-sky-tint: #EBF3FC;
   --color-gold: #C69320;
   --color-gold-light: #E5B84B;
-  --color-canvas: #F4F7FB;
-  --color-canvas-dark: #081222;
-  --color-surface-dark: #0F1D33;
+  --color-canvas: #F2F2F7;
+  --color-canvas-dark: #000000;
+  --color-surface-dark: #1C1C1E;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
   }
 
   h1, h2, h3, .font-display {
@@ -47,6 +48,29 @@
 
 .pt-safe {
   padding-top: env(safe-area-inset-top);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes ios-sheet-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ios-sheet-enter {
+  animation: ios-sheet-up 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @media print {

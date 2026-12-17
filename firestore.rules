@@ -1,0 +1,350 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // =========================================================================
+    // Helper Functions (Identity, RBAC, Validation)
+    // =========================================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isAuthenticated() && request.auth.uid == uid;
+    }
+
+    function isPrimaryOwnerEmail() {
+      return isAuthenticated()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in [
+          'rehanakhtar0746@gmail.com',
+          'rehanalam7124517@gmail.com'
+        ];
+    }
+
+    function roleDoc() {
+      return get(/databases/$(database)/documents/roles/$(request.auth.uid));
+    }
+
+    function hasRoleDoc() {
+      return isAuthenticated()
+        && exists(/databases/$(database)/documents/roles/$(request.auth.uid));
+    }
+
+    function isSuperAdmin() {
+      return isPrimaryOwnerEmail()
+        || (hasRoleDoc()
+            && roleDoc().data.role == 'super_admin'
+            && roleDoc().data.status == 'active');
+    }
+
+    function isAuctionAdmin() {
+      return isSuperAdmin()
+        || (hasRoleDoc()
+            && roleDoc().data.role == 'auction_admin'
+            && roleDoc().data.status == 'active');
+    }
+
+    function isValidRoleValue(r) {
+      return r in ['super_admin', 'auction_admin', 'team_manager', 'viewer'];
+    }
+
+    function isValidAccountStatus(s) {
+      return s in ['active', 'suspended', 'pending'];
+    }
+
+    function validStr(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    function validOptionalStr(val, maxLen) {
+      return val == null || (val is string && val.size() <= maxLen);
+    }
+
+    function nonNegNum(val) {
+      return val is number && val >= 0;
+    }
+
+    function posNum(val) {
+      return val is number && val > 0;
+    }
+
+    function isSafeSelfProfileWrite(uid) {
+      let data = request.resource.data;
+      return data.keys().hasOnly([
+          'uid',
+          'email',
+          'phoneNumber',
+          'displayName',
+          'photoURL',
+          'lastLoginAt',
+          'lastProvider'
+        ])
+        && data.uid == uid
+        && validOptionalStr(data.get('email', null), 320)
+        && validOptionalStr(data.get('phoneNumber', null), 32)
+        && validStr(data.displayName, 160)
+        && validOptionalStr(data.get('photoURL', null), 1000)
+        && validOptionalStr(data.get('lastProvider', null), 64);
+    }
+
+    function isValidTeamDoc(tournamentId) {
+      let d = request.resource.data;
+      return d.tournamentId == tournamentId
+        && validStr(d.name, 120) && d.name.size() > 0
+        && validStr(d.shortCode, 8) && d.shortCode.size() > 0
+        && nonNegNum(d.initialPurse)
+        && nonNegNum(d.totalSpent)
+        && nonNegNum(d.remainingPurse)
+        && nonNegNum(d.totalPlayers)
+        && posNum(d.maxSquadSize)
+        && d.totalPlayers <= d.maxSquadSize;
+    }
+
+    function isValidPlayerDoc(tournamentId) {
+      let d = request.resource.data;
+      return d.tournamentId == tournamentId
+        && validStr(d.fullName, 140) && d.fullName.size() > 0
+        && nonNegNum(d.basePrice)
+        && d.auctionStatus in ['pool', 'live', 'sold', 'unsold'];
+    }
+
+    function isValidAuctionDoc(tournamentId) {
+      let d = request.resource.data;
+      return d.tournamentId == tournamentId
+        && d.status in ['idle', 'live', 'paused', 'completed']
+        && nonNegNum(d.currentBid)
+        && posNum(d.bidIncrement)
+        && nonNegNum(d.get('basePrice', 0))
+        && nonNegNum(d.get('bidCount', 0));
+    }
+
+    // =========================================================================
+    // User Profiles & Login Activity (PII Protected)
+    // =========================================================================
+
+    match /users/{uid} {
+      allow get: if isOwner(uid) || isSuperAdmin();
+      allow list: if isSuperAdmin();
+      allow create, update: if isOwner(uid) && isSafeSelfProfileWrite(uid);
+      allow delete: if isSuperAdmin();
+
+      match /loginActivity/{entryId} {
+        allow get, list: if isOwner(uid) || isSuperAdmin();
+        allow create: if isOwner(uid)
+          && request.resource.data.keys().hasOnly(['uid', 'provider', 'timestamp', 'userAgent'])
+          && request.resource.data.uid == uid
+          && validStr(request.resource.data.provider, 64)
+          && validStr(request.resource.data.userAgent, 200);
+        allow update, delete: if false;
+      }
+    }
+
+    // =========================================================================
+    // RBAC Roles (Strict Super Admin Control)
+    // =========================================================================
+
+    match /roles/{uid} {
+      allow get: if isOwner(uid) || isSuperAdmin();
+      allow list: if isSuperAdmin();
+      allow create: if isSuperAdmin()
+        && (
+          request.auth.uid != uid
+          || (isPrimaryOwnerEmail()
+              && request.resource.data.role == 'super_admin'
+              && request.resource.data.status == 'active')
+        )
+        && request.resource.data.keys().hasOnly([
+          'role',
+          'email',
+          'displayName',
+          'status',
+          'assignedTeamId',
+          'assignedTournamentId',
+          'updatedAt',
+          'updatedBy'
+        ])
+        && isValidRoleValue(request.resource.data.role)
+        && isValidAccountStatus(request.resource.data.status)
+        && validOptionalStr(request.resource.data.get('email', null), 320)
+        && validOptionalStr(request.resource.data.get('displayName', null), 160)
+        && request.resource.data.updatedBy == request.auth.uid;
+      allow update: if isSuperAdmin()
+        && request.auth.uid != uid
+        && request.resource.data.keys().hasOnly([
+          'role',
+          'email',
+          'displayName',
+          'status',
+          'assignedTeamId',
+          'assignedTournamentId',
+          'updatedAt',
+          'updatedBy'
+        ])
+        && isValidRoleValue(request.resource.data.role)
+        && isValidAccountStatus(request.resource.data.status)
+        && validOptionalStr(request.resource.data.get('email', null), 320)
+        && validOptionalStr(request.resource.data.get('displayName', null), 160)
+        && request.resource.data.updatedBy == request.auth.uid;
+      allow delete: if isSuperAdmin() && request.auth.uid != uid;
+    }
+
+    // =========================================================================
+    // Global App Settings (Public Read, Super Admin Write)
+    // =========================================================================
+
+    match /settings/{docId} {
+      allow get: if docId == 'app' || isSuperAdmin();
+      allow list: if isSuperAdmin();
+      allow create, update: if isSuperAdmin() && docId == 'app';
+      allow delete: if false;
+    }
+
+    // =========================================================================
+    // Tournaments & Subcollections (Public Live Viewing, Admin Write)
+    // =========================================================================
+
+    match /tournaments/{tournamentId} {
+      allow get, list: if true;
+      allow create: if isSuperAdmin()
+        && validStr(request.resource.data.name, 160)
+        && request.resource.data.name.size() > 0
+        && request.resource.data.status in ['draft', 'upcoming', 'live', 'paused', 'completed'];
+      allow update: if (
+          isSuperAdmin()
+          && validStr(request.resource.data.name, 160)
+          && request.resource.data.name.size() > 0
+          && request.resource.data.status in ['draft', 'upcoming', 'live', 'paused', 'completed']
+        ) || (
+          isAuctionAdmin()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
+          && request.resource.data.status in ['live', 'paused', 'completed']
+        );
+      allow delete: if isSuperAdmin();
+
+      match /categories/{catId} {
+        allow get, list: if true;
+        allow create, update: if isSuperAdmin()
+          && request.resource.data.tournamentId == tournamentId
+          && validStr(request.resource.data.name, 80)
+          && nonNegNum(request.resource.data.defaultBasePrice);
+        allow delete: if isSuperAdmin();
+      }
+
+      match /teams/{teamId} {
+        allow get, list: if true;
+        allow create, update: if isAuctionAdmin() && isValidTeamDoc(tournamentId);
+        allow delete: if isAuctionAdmin();
+      }
+
+      match /players/{playerId} {
+        allow get, list: if true;
+        allow create, update: if isAuctionAdmin() && isValidPlayerDoc(tournamentId);
+        allow delete: if isAuctionAdmin();
+      }
+
+      match /bids/{bidId} {
+        allow get, list: if true;
+        allow create: if isAuctionAdmin()
+          && request.resource.data.tournamentId == tournamentId
+          && request.resource.data.placedByUid == request.auth.uid
+          && nonNegNum(request.resource.data.amount)
+          && validStr(request.resource.data.playerId, 128)
+          && validStr(request.resource.data.teamId, 128);
+        allow update: if false;
+        allow delete: if isSuperAdmin();
+      }
+
+      match /history/{entryId} {
+        allow get, list: if true;
+        allow create: if isAuctionAdmin()
+          && request.resource.data.tournamentId == tournamentId
+          && request.resource.data.finalizedByUid == request.auth.uid
+          && request.resource.data.outcome in ['sold', 'unsold', 'reverted']
+          && nonNegNum(request.resource.data.basePrice);
+        allow update: if false;
+        allow delete: if isSuperAdmin();
+      }
+
+      match /sponsors/{sponsorId} {
+        allow get, list: if true;
+        allow create, update: if isAuctionAdmin()
+          && request.resource.data.tournamentId == tournamentId
+          && validStr(request.resource.data.name, 120);
+        allow delete: if isAuctionAdmin();
+      }
+    }
+
+    // =========================================================================
+    // Authoritative Live Auction & Broadcast Overlay State
+    // =========================================================================
+
+    match /auctions/{tournamentId} {
+      allow get, list: if true;
+      allow create, update: if isAuctionAdmin() && isValidAuctionDoc(tournamentId);
+      allow delete: if isSuperAdmin();
+    }
+
+    match /broadcast/{tournamentId} {
+      allow get, list: if true;
+      allow create, update: if isAuctionAdmin()
+        && request.resource.data.tournamentId == tournamentId;
+      allow delete: if isSuperAdmin();
+    }
+
+    match /cricketMatches/{matchId} {
+      allow get, list: if true;
+      allow create, update: if isAuctionAdmin()
+        && request.resource.data.matchId == matchId
+        && validStr(request.resource.data.get('matchTitle', ''), 160)
+        && validStr(request.resource.data.get('seriesName', ''), 160)
+        && validStr(request.resource.data.get('venue', ''), 200)
+        && validStr(request.resource.data.get('scene', ''), 60)
+        && validStr(request.resource.data.get('theme', ''), 60)
+        && request.resource.data.get('innings', 1) in [1, 2]
+        && posNum(request.resource.data.get('totalOvers', 20))
+        && nonNegNum(request.resource.data.battingTeam.runs)
+        && nonNegNum(request.resource.data.battingTeam.wickets)
+        && request.resource.data.battingTeam.wickets <= 10
+        && nonNegNum(request.resource.data.battingTeam.balls);
+      allow delete: if isSuperAdmin();
+    }
+
+    // =========================================================================
+    // Public Notifications Feed
+    // =========================================================================
+
+    match /notifications/{notifId} {
+      allow get, list: if true;
+      allow create: if isAuctionAdmin()
+        && request.resource.data.createdBy == request.auth.uid
+        && validStr(request.resource.data.title, 160)
+        && validStr(request.resource.data.message, 500);
+      allow update, delete: if isSuperAdmin();
+    }
+
+    // =========================================================================
+    // Admin Audit Logs (Append-Only, Super Admin Read Only)
+    // =========================================================================
+
+    match /auditLogs/{logId} {
+      allow get, list: if isSuperAdmin();
+      allow create: if isAuctionAdmin()
+        && request.resource.data.actorUid == request.auth.uid
+        && validStr(request.resource.data.action, 80)
+        && validStr(request.resource.data.targetPath, 300)
+        && validStr(request.resource.data.summary, 500);
+      allow update, delete: if false;
+    }
+
+    // =========================================================================
+    // Default Deny Everything Else
+    // =========================================================================
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -3,13 +3,18 @@ import * as admin from 'firebase-admin';
 import { onRequest } from 'firebase-functions/v2/https';
 import type { Request, Response } from 'firebase-functions/v2/https';
 
+const DATABASE_URL =
+  process.env.FIREBASE_DATABASE_URL?.trim() ||
+  'https://rehan-cricket-live-default-rtdb.asia-southeast1.firebasedatabase.app';
+
 admin.initializeApp({
-  databaseURL: 'https://rehan-cricket-live-default-rtdb.asia-southeast1.firebasedatabase.app',
+  databaseURL: DATABASE_URL,
 });
 
 const db = admin.database();
 const REGION = 'asia-southeast1';
 const VALID_ROLES = new Set(['super_admin', 'auction_admin', 'team_manager', 'viewer']);
+const VALID_STATUSES = new Set(['active', 'suspended', 'pending']);
 
 function applyCors(req: Request, res: Response): boolean {
   const allowedRaw =
@@ -40,7 +45,7 @@ async function verifyBearerToken(req: Request): Promise<admin.auth.DecodedIdToke
     throw new Error('Missing Authorization Bearer token.');
   }
   const token = header.slice('Bearer '.length).trim();
-  return admin.auth().verifyIdToken(token);
+  return admin.auth().verifyIdToken(token, true);
 }
 
 function timingSafeEquals(a: string, b: string): boolean {
@@ -50,16 +55,18 @@ function timingSafeEquals(a: string, b: string): boolean {
   return crypto.timingSafeEqual(bufA, bufB);
 }
 
-const EPHEMERAL_PEPPER = crypto.randomBytes(32).toString('hex');
+function getRequiredOtpPepper(): string | null {
+  const pepper = process.env.OTP_HASH_PEPPER?.trim();
+  return pepper && pepper.length >= 16 ? pepper : null;
+}
 
-function hashOtp(phone: string, code: string): string {
-  const pepper = process.env.OTP_HASH_PEPPER?.trim() || EPHEMERAL_PEPPER;
+function hashOtp(pepper: string, phone: string, code: string): string {
   return crypto.createHash('sha256').update(`${pepper}:${phone}:${code}`).digest('hex');
 }
 
 /**
  * One-time safe Super Admin bootstrap.
- * Locks permanently as soon as ANY super_admin record exists in /roles.
+ * Uses an atomic RTDB transaction lock so concurrent requests cannot both claim Super Admin.
  */
 export const bootstrapSuperAdmin = onRequest({ region: REGION }, async (req, res) => {
   if (applyCors(req, res)) return;
@@ -82,6 +89,18 @@ export const bootstrapSuperAdmin = onRequest({ region: REGION }, async (req, res
       return;
     }
 
+    const lockTx = await db.ref('system/bootstrapCompleted').transaction((current) => {
+      if (current === true) {
+        return; // Abort — already bootstrapped
+      }
+      return true;
+    });
+
+    if (!lockTx.committed) {
+      res.status(409).json({ error: 'Super Admin bootstrap has already been completed.' });
+      return;
+    }
+
     const rolesSnap = await db.ref('roles').get();
     if (rolesSnap.exists()) {
       const rolesObj = rolesSnap.val() as Record<string, { role?: string }>;
@@ -92,7 +111,7 @@ export const bootstrapSuperAdmin = onRequest({ region: REGION }, async (req, res
       }
     }
 
-    await admin.auth().setCustomUserClaims(decoded.uid, { role: 'super_admin' });
+    await admin.auth().setCustomUserClaims(decoded.uid, { role: 'super_admin', status: 'active' });
     await db.ref(`roles/${decoded.uid}`).set({
       role: 'super_admin',
       email: decoded.email || null,
@@ -120,6 +139,7 @@ export const bootstrapSuperAdmin = onRequest({ region: REGION }, async (req, res
 
 /**
  * Super Admin endpoint to assign user roles & sync Firebase Auth custom claims.
+ * Verifies active status, blocks self-role changes, revokes tokens on suspension, and logs audit events.
  */
 export const setUserRole = onRequest({ region: REGION }, async (req, res) => {
   if (applyCors(req, res)) return;
@@ -131,21 +151,34 @@ export const setUserRole = onRequest({ region: REGION }, async (req, res) => {
   try {
     const caller = await verifyBearerToken(req);
     const callerRoleSnap = await db.ref(`roles/${caller.uid}`).get();
-    const callerRole = caller.role || callerRoleSnap.val()?.role;
-    if (callerRole !== 'super_admin') {
-      res.status(403).json({ error: 'Super Admin privilege required.' });
+    const callerRecord = callerRoleSnap.val() as { role?: string; status?: string } | null;
+    if (callerRecord?.role !== 'super_admin' || callerRecord?.status !== 'active') {
+      res.status(403).json({ error: 'Active Super Admin privilege required.' });
       return;
     }
 
     const targetUid = String(req.body?.targetUid || '').trim();
     const role = String(req.body?.role || '').trim();
-    const status = req.body?.status === 'suspended' ? 'suspended' : 'active';
-    if (!targetUid || !VALID_ROLES.has(role)) {
-      res.status(400).json({ error: 'Valid targetUid and role are required.' });
+    const rawStatus = String(req.body?.status || 'active').trim();
+    const status = VALID_STATUSES.has(rawStatus) ? rawStatus : null;
+
+    if (!targetUid || !VALID_ROLES.has(role) || !status) {
+      res.status(400).json({ error: 'Valid targetUid, role, and status are required.' });
       return;
     }
 
-    await admin.auth().setCustomUserClaims(targetUid, { role });
+    if (targetUid === caller.uid) {
+      res.status(400).json({ error: 'Users cannot modify or suspend their own role.' });
+      return;
+    }
+
+    const effectiveClaimRole = status === 'active' ? role : 'viewer';
+    await admin.auth().setCustomUserClaims(targetUid, { role: effectiveClaimRole, status });
+
+    if (status !== 'active') {
+      await admin.auth().revokeRefreshTokens(targetUid);
+    }
+
     await db.ref(`roles/${targetUid}`).set({
       role,
       status,
@@ -157,6 +190,17 @@ export const setUserRole = onRequest({ region: REGION }, async (req, res) => {
       updatedBy: caller.uid,
     });
 
+    await db.ref('auditLogs').push({
+      actorUid: caller.uid,
+      actorEmail: caller.email || caller.uid,
+      actorRole: 'super_admin',
+      action: 'SET_USER_ROLE',
+      targetPath: `roles/${targetUid}`,
+      tournamentId: req.body?.assignedTournamentId || null,
+      summary: `Set role=${role}, status=${status} for ${targetUid}`,
+      timestamp: admin.database.ServerValue.TIMESTAMP,
+    });
+
     res.json({ ok: true });
   } catch (err) {
     res.status(401).json({ error: err instanceof Error ? err.message : 'Unauthorized.' });
@@ -165,6 +209,7 @@ export const setUserRole = onRequest({ region: REGION }, async (req, res) => {
 
 /**
  * Concurrency-safe live bid placement using RTDB transactions.
+ * Fails closed if the caller's role record is missing or not active.
  */
 export const placeBid = onRequest({ region: REGION }, async (req, res) => {
   if (applyCors(req, res)) return;
@@ -176,8 +221,9 @@ export const placeBid = onRequest({ region: REGION }, async (req, res) => {
   try {
     const caller = await verifyBearerToken(req);
     const roleSnap = await db.ref(`roles/${caller.uid}`).get();
-    const role = caller.role || roleSnap.val()?.role;
-    const status = roleSnap.val()?.status || 'active';
+    const callerRecord = roleSnap.val() as { role?: string; status?: string } | null;
+    const role = callerRecord?.role || 'viewer';
+    const status = callerRecord?.status || 'pending';
     if (status !== 'active' || (role !== 'super_admin' && role !== 'auction_admin')) {
       res.status(403).json({ error: 'Only active Auction Admins may place bids.' });
       return;
@@ -270,19 +316,31 @@ export const placeBid = onRequest({ region: REGION }, async (req, res) => {
       return;
     }
 
-    await db.ref(`bids/${tournamentId}`).push({
-      tournamentId,
-      playerId,
-      playerName: player.fullName,
-      teamId,
-      teamName: team.name,
-      teamShortCode: team.shortCode,
-      amount,
-      previousAmount,
-      placedByUid: caller.uid,
-      placedAt: admin.database.ServerValue.TIMESTAMP,
-      source: 'cloud_function',
-    });
+    await Promise.all([
+      db.ref(`bids/${tournamentId}`).push({
+        tournamentId,
+        playerId,
+        playerName: player.fullName,
+        teamId,
+        teamName: team.name,
+        teamShortCode: team.shortCode,
+        amount,
+        previousAmount,
+        placedByUid: caller.uid,
+        placedAt: admin.database.ServerValue.TIMESTAMP,
+        source: 'cloud_function',
+      }),
+      db.ref('auditLogs').push({
+        actorUid: caller.uid,
+        actorEmail: caller.email || caller.uid,
+        actorRole: role,
+        action: 'PLACE_BID',
+        targetPath: `auctions/${tournamentId}`,
+        tournamentId,
+        summary: `${team.name} bid ${amount} for ${player.fullName}`,
+        timestamp: admin.database.ServerValue.TIMESTAMP,
+      }),
+    ]);
 
     res.json({ ok: true, amount });
   } catch (err) {
@@ -292,7 +350,7 @@ export const placeBid = onRequest({ region: REGION }, async (req, res) => {
 
 /**
  * Sends a 6-digit OTP via Meta WhatsApp Business Cloud API.
- * Enforces 60s resend cooldown, 5/hour rate limit, and 5-minute TTL.
+ * Enforces 60s resend cooldown, 5/hour rate limit, 5-minute TTL, and required OTP_HASH_PEPPER.
  */
 export const requestWhatsAppOtp = onRequest({ region: REGION }, async (req, res) => {
   if (applyCors(req, res)) return;
@@ -301,15 +359,16 @@ export const requestWhatsAppOtp = onRequest({ region: REGION }, async (req, res)
     return;
   }
 
-  const accessToken = process.env.WHATSAPP_ACCESS_TOKEN;
-  const phoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID;
+  const accessToken = process.env.WHATSAPP_ACCESS_TOKEN?.trim();
+  const phoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID?.trim();
   const templateName = process.env.WHATSAPP_TEMPLATE_NAME || 'auth_otp_code';
   const templateLang = process.env.WHATSAPP_TEMPLATE_LANG || 'en_US';
+  const pepper = getRequiredOtpPepper();
 
-  if (!accessToken || !phoneNumberId) {
+  if (!accessToken || !phoneNumberId || !pepper) {
     res.status(503).json({
       error:
-        'WhatsApp Business Cloud API credentials are not configured on the server.',
+        'WhatsApp Business Cloud API credentials or OTP_HASH_PEPPER are not configured on the server.',
     });
     return;
   }
@@ -343,8 +402,8 @@ export const requestWhatsAppOtp = onRequest({ region: REGION }, async (req, res)
     return;
   }
 
-  const code = String(crypto.randomInt(100000, 999999));
-  const codeHash = hashOtp(phone, code);
+  const code = String(crypto.randomInt(100000, 1000000));
+  const codeHash = hashOtp(pepper, phone, code);
 
   const graphRes = await fetch(
     `https://graph.facebook.com/v21.0/${encodeURIComponent(phoneNumberId)}/messages`,
@@ -397,12 +456,18 @@ export const requestWhatsAppOtp = onRequest({ region: REGION }, async (req, res)
 
 /**
  * Verifies a WhatsApp OTP code (max 5 attempts, timing-safe hash compare)
- * and issues a Firebase Auth custom token.
+ * and issues a Firebase Auth custom token only with active role privileges.
  */
 export const verifyWhatsAppOtp = onRequest({ region: REGION }, async (req, res) => {
   if (applyCors(req, res)) return;
   if (req.method !== 'POST') {
     res.status(405).json({ error: 'Method not allowed.' });
+    return;
+  }
+
+  const pepper = getRequiredOtpPepper();
+  if (!pepper) {
+    res.status(503).json({ error: 'OTP_HASH_PEPPER is not configured on the server.' });
     return;
   }
 
@@ -438,7 +503,7 @@ export const verifyWhatsAppOtp = onRequest({ region: REGION }, async (req, res) 
     return;
   }
 
-  const candidateHash = hashOtp(phone, code);
+  const candidateHash = hashOtp(pepper, phone, code);
   if (!timingSafeEquals(candidateHash, challenge.codeHash)) {
     await challengeRef.update({ attempts: (challenge.attempts ?? 0) + 1 });
     res.status(401).json({ error: 'Incorrect verification code.' });
@@ -455,8 +520,16 @@ export const verifyWhatsAppOtp = onRequest({ region: REGION }, async (req, res) 
   }
 
   const roleSnap = await db.ref(`roles/${userRecord.uid}`).get();
-  const role = roleSnap.val()?.role || 'viewer';
-  const customToken = await admin.auth().createCustomToken(userRecord.uid, { role });
+  const roleData = roleSnap.val() as { role?: string; status?: string } | null;
+  const isActive = roleData?.status === 'active';
+  const effectiveRole =
+    isActive && roleData?.role && VALID_ROLES.has(roleData.role) ? roleData.role : 'viewer';
+  const effectiveStatus = roleData?.status || 'active';
+
+  const customToken = await admin.auth().createCustomToken(userRecord.uid, {
+    role: effectiveRole,
+    status: effectiveStatus,
+  });
 
   res.json({ ok: true, customToken });
 });

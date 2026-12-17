@@ -12,8 +12,13 @@ import {
   type ConfirmationResult,
   type User,
 } from 'firebase/auth';
-import { get, push, ref, serverTimestamp, set, update } from 'firebase/database';
-import { firebaseServices } from './firebase';
+import { addDoc, collection, doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore';
+import {
+  OWNER_SUPER_ADMIN_EMAILS,
+  OperationType,
+  firebaseServices,
+  handleFirestoreError,
+} from './firebase';
 import type { AccountStatus, UserProfile, UserRole } from '../types/auction';
 
 const VALID_ROLES: ReadonlySet<UserRole> = new Set([
@@ -25,7 +30,7 @@ const VALID_ROLES: ReadonlySet<UserRole> = new Set([
 
 function requireAuth() {
   if (!firebaseServices.auth) {
-    throw new Error('Firebase Authentication is not configured. Check your .env variables.');
+    throw new Error('Firebase Authentication is not configured.');
   }
   return firebaseServices.auth;
 }
@@ -65,11 +70,116 @@ export async function requestPasswordReset(email: string): Promise<void> {
   await sendPasswordResetEmail(auth, email.trim());
 }
 
-export function createInvisibleRecaptcha(containerId: string): RecaptchaVerifier {
+export function formatFirebaseAuthError(err: unknown): string {
+  const code =
+    err && typeof err === 'object' && 'code' in err && typeof (err as { code?: unknown }).code === 'string'
+      ? (err as { code: string }).code
+      : '';
+  const rawMsg = err instanceof Error ? err.message : '';
+
+  if (rawMsg.includes('BILLING_NOT_ENABLED')) {
+    return `Real SMS OTP requires upgrading Firebase project gen-lang-client-0037135202 to the Blaze plan, or adding a free Test Phone Number under Authentication → Sign-in method → Phone → Phone numbers for testing.${code ? ` (${code})` : ''}`;
+  }
+
+  if (rawMsg.toLowerCase().includes('region')) {
+    return `SMS OTP is blocked for this country in Firebase SMS region policy. Open Firebase Console → Authentication → Settings → SMS region policy and allow your country.${code ? ` [${code}]` : ''}`;
+  }
+
+  let friendly: string;
+  switch (code) {
+    case 'auth/operation-not-allowed':
+      friendly =
+        'This sign-in method (or SMS region) is currently blocked in Firebase Console. Check Authentication → Sign-in method and Authentication → Settings → SMS region policy.';
+      break;
+    case 'auth/unauthorized-domain':
+      friendly =
+        'This domain is not listed under Firebase Authentication → Settings → Authorized domains. Add this URL in Firebase Console.';
+      break;
+    case 'auth/billing-not-enabled':
+      friendly =
+        'Real SMS OTP requires Blaze billing enabled on Firebase, or add your number under Authentication → Sign-in method → Phone → Phone numbers for testing.';
+      break;
+    case 'auth/invalid-app-credential':
+    case 'auth/captcha-check-failed':
+      friendly =
+        'reCAPTCHA verification failed. Please complete the "I\'m not a robot" checkbox below and tap Send SMS OTP again.';
+      break;
+    case 'auth/invalid-phone-number':
+      friendly =
+        'Invalid phone number. Select your country code and enter a valid mobile number without extra leading zeros.';
+      break;
+    case 'auth/missing-phone-number':
+      friendly = 'Please enter your mobile number.';
+      break;
+    case 'auth/quota-exceeded':
+      friendly =
+        'Daily SMS OTP quota reached for this Firebase project. Try again tomorrow or use Google / Email login.';
+      break;
+    case 'auth/too-many-requests':
+      friendly =
+        'Too many OTP requests on this device/number. Wait a few minutes before retrying, or use Google / Email login.';
+      break;
+    case 'auth/invalid-verification-code':
+      friendly = 'Incorrect 6-digit OTP code. Please check the SMS and try again.';
+      break;
+    case 'auth/code-expired':
+      friendly = 'OTP code has expired. Tap Resend to request a new 6-digit code.';
+      break;
+    case 'auth/invalid-credential':
+    case 'auth/wrong-password':
+    case 'auth/user-not-found':
+      friendly = 'Invalid email or password. Please check your details or create a new account.';
+      break;
+    case 'auth/email-already-in-use':
+      friendly = 'An account with this email already exists. Switch to Sign In instead.';
+      break;
+    case 'auth/weak-password':
+      friendly = 'Password is too weak. Use at least 6 characters.';
+      break;
+    case 'auth/invalid-email':
+      friendly = 'Please enter a valid email address.';
+      break;
+    case 'auth/popup-blocked':
+      friendly =
+        'Browser blocked the Google sign-in popup. Please allow popups for this site and try again.';
+      break;
+    case 'auth/popup-closed-by-user':
+      friendly = 'Sign-in popup was closed before completing login. Please try again.';
+      break;
+    case 'auth/network-request-failed':
+      friendly =
+        'Network error while connecting to Firebase. Check your internet connection and retry.';
+      break;
+    default:
+      return rawMsg || 'Authentication failed. Please try again.';
+  }
+
+  return code ? `${friendly} (${code})` : friendly;
+}
+
+export function createRecaptchaVerifier(
+  containerOrId: string | HTMLElement,
+  size: 'invisible' | 'normal' = 'invisible',
+  callbacks?: {
+    onSolved?: () => void;
+    onExpired?: () => void;
+  }
+): RecaptchaVerifier {
   const auth = requireAuth();
-  return new RecaptchaVerifier(auth, containerId, {
-    size: 'invisible',
+  auth.useDeviceLanguage();
+  return new RecaptchaVerifier(auth, containerOrId, {
+    size,
+    callback: () => {
+      callbacks?.onSolved?.();
+    },
+    'expired-callback': () => {
+      callbacks?.onExpired?.();
+    },
   });
+}
+
+export function createInvisibleRecaptcha(containerOrId: string | HTMLElement): RecaptchaVerifier {
+  return createRecaptchaVerifier(containerOrId, 'invisible');
 }
 
 export async function sendSmsOtp(
@@ -77,9 +187,10 @@ export async function sendSmsOtp(
   verifier: RecaptchaVerifier
 ): Promise<ConfirmationResult> {
   const auth = requireAuth();
+  auth.useDeviceLanguage();
   const cleaned = phoneNumberE164.trim();
   if (!/^\+[1-9]\d{7,14}$/.test(cleaned)) {
-    throw new Error('Enter a valid phone number in international format (e.g. +923001234567).');
+    throw new Error('Select a country code and enter a valid mobile number.');
   }
   return signInWithPhoneNumber(auth, cleaned, verifier);
 }
@@ -174,8 +285,8 @@ export async function logoutUser(): Promise<void> {
 }
 
 /**
- * Resolves the user's trusted role strictly from Firebase Auth custom claims
- * or server-controlled /roles/{uid}. Never grants admin automatically on login.
+ * Resolves the user's trusted role strictly from verified primary owner email
+ * (matching firestore.rules), Firebase Auth custom claims, or Firestore /roles/{uid}.
  */
 export async function resolveUserProfile(user: User): Promise<UserProfile> {
   let role: UserRole = 'viewer';
@@ -183,37 +294,71 @@ export async function resolveUserProfile(user: User): Promise<UserProfile> {
   let assignedTeamId: string | null = null;
   let assignedTournamentId: string | null = null;
 
-  try {
-    const tokenResult = await user.getIdTokenResult();
-    const claimRole = tokenResult.claims.role;
-    if (typeof claimRole === 'string' && VALID_ROLES.has(claimRole as UserRole)) {
-      role = claimRole as UserRole;
+  const isPrimaryOwner =
+    user.emailVerified &&
+    typeof user.email === 'string' &&
+    OWNER_SUPER_ADMIN_EMAILS.has(user.email.toLowerCase());
+
+  if (isPrimaryOwner) {
+    role = 'super_admin';
+  } else {
+    try {
+      const tokenResult = await user.getIdTokenResult();
+      const claimRole = tokenResult.claims.role;
+      const claimStatus = tokenResult.claims.status;
+      if (
+        claimStatus !== 'suspended' &&
+        claimStatus !== 'pending' &&
+        typeof claimRole === 'string' &&
+        VALID_ROLES.has(claimRole as UserRole)
+      ) {
+        role = claimRole as UserRole;
+      }
+    } catch {
+      // Keep default viewer role
     }
-  } catch {
-    // Keep default viewer role
   }
 
   if (firebaseServices.db) {
+    const rolePath = `roles/${user.uid}`;
     try {
-      const roleSnap = await get(ref(firebaseServices.db, `roles/${user.uid}`));
+      const roleSnap = await getDoc(doc(firebaseServices.db, 'roles', user.uid));
       if (roleSnap.exists()) {
-        const val = roleSnap.val() as {
+        const val = roleSnap.data() as {
           role?: string;
           status?: AccountStatus;
           assignedTeamId?: string | null;
           assignedTournamentId?: string | null;
         };
-        if (val.role && VALID_ROLES.has(val.role as UserRole)) {
+        if (!isPrimaryOwner && val.role && VALID_ROLES.has(val.role as UserRole)) {
           role = val.role as UserRole;
         }
         if (val.status === 'suspended' || val.status === 'pending' || val.status === 'active') {
-          status = val.status;
+          status = isPrimaryOwner ? 'active' : val.status;
         }
         assignedTeamId = val.assignedTeamId ?? null;
         assignedTournamentId = val.assignedTournamentId ?? null;
+      } else if (isPrimaryOwner) {
+        // Seed the primary owner's role document so they appear in the Admin Roles panel
+        try {
+          await setDoc(doc(firebaseServices.db, 'roles', user.uid), {
+            role: 'super_admin',
+            email: user.email ?? '',
+            displayName: (user.displayName || user.email || 'Super Admin').slice(0, 160),
+            status: 'active',
+            assignedTeamId: null,
+            assignedTournamentId: null,
+            updatedAt: serverTimestamp(),
+            updatedBy: user.uid,
+          });
+        } catch {
+          // Non-fatal if rules have not synced yet
+        }
       }
-    } catch {
-      // If user cannot read /roles yet or rules restrict, stay viewer
+    } catch (err) {
+      if (err instanceof Error && err.message.includes('insufficient permissions')) {
+        handleFirestoreError(err, OperationType.GET, rolePath);
+      }
     }
   }
 
@@ -236,32 +381,36 @@ export async function resolveUserProfile(user: User): Promise<UserProfile> {
 }
 
 /**
- * Writes ONLY safe self-owned profile metadata to /users/{uid}.
+ * Writes ONLY safe self-owned profile metadata to Firestore /users/{uid}.
  * Role fields are intentionally excluded so clients cannot self-escalate.
  */
 export async function syncUserProfileOnLogin(user: User, provider: string): Promise<void> {
   if (!firebaseServices.db) return;
   try {
-    const userRef = ref(firebaseServices.db, `users/${user.uid}`);
-    await update(userRef, {
-      uid: user.uid,
-      email: user.email ?? null,
-      phoneNumber: user.phoneNumber ?? null,
-      displayName: user.displayName || user.email || user.phoneNumber || 'User',
-      photoURL: user.photoURL ?? null,
-      lastLoginAt: serverTimestamp(),
-      lastProvider: provider,
-    });
+    const userDocRef = doc(firebaseServices.db, 'users', user.uid);
+    await setDoc(
+      userDocRef,
+      {
+        uid: user.uid,
+        email: user.email ? user.email.slice(0, 320) : null,
+        phoneNumber: user.phoneNumber ? user.phoneNumber.slice(0, 32) : null,
+        displayName: (user.displayName || user.email || user.phoneNumber || 'User').slice(0, 160),
+        photoURL: user.photoURL ? user.photoURL.slice(0, 1000) : null,
+        lastLoginAt: serverTimestamp(),
+        lastProvider: provider.slice(0, 64),
+      },
+      { merge: true }
+    );
 
-    const activityRef = push(ref(firebaseServices.db, `loginActivity/${user.uid}`));
-    await set(activityRef, {
+    await addDoc(collection(firebaseServices.db, 'users', user.uid, 'loginActivity'), {
       uid: user.uid,
-      provider,
+      provider: provider.slice(0, 64),
       timestamp: serverTimestamp(),
       userAgent: typeof navigator !== 'undefined' ? navigator.userAgent.slice(0, 180) : 'unknown',
     });
-  } catch {
-    // Non-fatal if DB rules block uninitialized paths before deployment
+  } catch (err) {
+    // Non-fatal so login itself is never blocked by transient audit write issues
+    console.warn('Profile sync warning:', err instanceof Error ? err.message : String(err));
   }
 }
 
@@ -273,7 +422,7 @@ export async function callBootstrapSuperAdmin(user: User, setupSecret: string): 
   const baseUrl = firebaseServices.functionsBaseUrl;
   if (!baseUrl) {
     throw new Error(
-      'Cloud Functions URL is not configured (VITE_FUNCTIONS_BASE_URL). Follow docs/FIREBASE_SETUP_GUIDE.md to assign the initial Super Admin.'
+      'Cloud Functions URL is not configured (VITE_FUNCTIONS_BASE_URL). Sign in with the configured Super Admin Google account instead.'
     );
   }
   const idToken = await user.getIdToken();

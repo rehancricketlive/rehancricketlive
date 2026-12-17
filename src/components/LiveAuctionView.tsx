@@ -1,15 +1,27 @@
 import { useState } from 'react';
-import { Maximize2, Minimize2, Wifi, WifiOff } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
+import { Maximize2, Minimize2, Trophy, Tv, Wifi, WifiOff } from 'lucide-react';
 import { useServerCountdown, useTournamentData } from '../hooks/useTournamentData';
 import { formatCurrency } from '../types/auction';
 import { firebaseServices } from '../services/firebase';
 import { FirebaseConfigScreen } from './FirebaseConfigScreen';
+import { PublicMatchCenter } from './PublicMatchCenter';
 import { SafeImage } from './SafeImage';
 
 export function LiveAuctionView() {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [fullscreen, setFullscreen] = useState(false);
+  const [manualMode, setManualMode] = useState<'match' | 'auction' | null>(null);
   const data = useTournamentData();
   const countdown = useServerCountdown(data.liveAuction, data.serverOffsetMs);
+  const requestedView = searchParams.get('view');
+
+  const switchHub = (next: 'match' | 'auction') => {
+    setManualMode(next);
+    const params = new URLSearchParams(searchParams);
+    params.set('view', next);
+    setSearchParams(params, { replace: true });
+  };
 
   if (!firebaseServices.configured) {
     return <FirebaseConfigScreen />;
@@ -17,31 +29,84 @@ export function LiveAuctionView() {
 
   if (data.loading) {
     return (
-      <div className="space-y-6 animate-pulse">
-        <div className="h-24 rounded-xl bg-slate-200 dark:bg-slate-800" />
-        <div className="h-80 rounded-2xl bg-slate-200 dark:bg-slate-800" />
+      <div className="space-y-4 animate-pulse">
+        <div className="h-20 rounded-[22px] bg-black/[0.06] dark:bg-white/[0.08]" />
+        <div className="h-72 rounded-[26px] bg-black/[0.06] dark:bg-white/[0.08]" />
       </div>
     );
   }
 
   if (data.error) {
     return (
-      <div className="p-6 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 text-sm text-red-800 dark:text-red-200">
+      <div className="p-5 rounded-[22px] bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 text-sm text-red-800 dark:text-red-200">
         Unable to load live auction feed: {data.error}
+      </div>
+    );
+  }
+
+  const effectiveMode: 'match' | 'auction' =
+    requestedView === 'match' || requestedView === 'auction'
+      ? requestedView
+      : (manualMode ?? 'match');
+  const auctionIsLive = data.liveAuction?.status === 'live';
+
+  const modeSwitcher = (
+    <div className="grid grid-cols-2 p-1 bg-black/[0.06] dark:bg-white/[0.1] rounded-[13px] gap-1 max-w-sm">
+      <button
+        type="button"
+        onClick={() => switchHub('match')}
+        className={`min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-[10px] transition-all cursor-pointer ${
+          effectiveMode === 'match'
+            ? 'bg-white dark:bg-[#2C2C2E] text-[#007AFF] dark:text-[#0A84FF] shadow-xs'
+            : 'text-[#8E8E93] hover:text-[#0B1F3A] dark:hover:text-white'
+        }`}
+      >
+        <Trophy className="w-3.5 h-3.5" />
+        <span>Live Match &amp; OBS</span>
+      </button>
+      <button
+        type="button"
+        onClick={() => switchHub('auction')}
+        className={`min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-[10px] transition-all cursor-pointer ${
+          effectiveMode === 'auction'
+            ? 'bg-white dark:bg-[#2C2C2E] text-[#007AFF] dark:text-[#0A84FF] shadow-xs'
+            : 'text-[#8E8E93] hover:text-[#0B1F3A] dark:hover:text-white'
+        }`}
+      >
+        <Tv className="w-3.5 h-3.5" />
+        <span>Live Auction</span>
+        {auctionIsLive && (
+          <span
+            aria-label="Auction is live"
+            className="w-2 h-2 rounded-full bg-emerald-500 shrink-0"
+          />
+        )}
+      </button>
+    </div>
+  );
+
+  if (effectiveMode === 'match') {
+    return (
+      <div className="space-y-5">
+        {modeSwitcher}
+        <PublicMatchCenter />
       </div>
     );
   }
 
   if (!data.activeTournament) {
     return (
-      <div className="bg-white dark:bg-[#0F1D33] border border-slate-200 dark:border-slate-800 rounded-2xl p-12 text-center space-y-2">
-        <h1 className="text-xl font-display font-bold text-[#0B1F3A] dark:text-white">
-          No Active Tournaments Yet
-        </h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto">
-          Once an administrator creates a tournament in the Admin Panel, the real-time auction
-          stage, player pool, and team purses will appear here automatically.
-        </p>
+      <div className="space-y-5">
+        {modeSwitcher}
+        <div className="bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] rounded-[26px] p-10 sm:p-12 text-center space-y-2">
+          <h1 className="text-2xl font-display font-bold text-[#0B1F3A] dark:text-white">
+            No Active Tournaments Yet
+          </h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto">
+            Once an administrator creates a tournament in the Admin Panel, the real-time auction
+            stage, player pool, and team purses will appear here automatically.
+          </p>
+        </div>
       </div>
     );
   }
@@ -84,26 +149,27 @@ export function LiveAuctionView() {
         : 'text-slate-500 dark:text-slate-400';
 
   const content = (
-    <div className={`space-y-6 ${fullscreen ? 'p-6 sm:p-10 max-w-7xl mx-auto' : ''}`}>
-      {/* Tournament Header & Switcher */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className={`space-y-5 sm:space-y-6 ${fullscreen ? 'p-4 sm:p-10 max-w-7xl mx-auto' : ''}`}>
+      {!fullscreen && modeSwitcher}
+      {/* iOS Large Title Header & Tournament Picker */}
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex items-center gap-3.5 min-w-0">
           <SafeImage
             src={t.logoUrl}
             alt={t.name}
             fallbackText={t.name}
             accentColor="#0B1F3A"
-            className="w-11 h-11 rounded-xl"
+            className="w-12 h-12 rounded-[14px] shrink-0"
           />
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+            <div className="flex flex-wrap items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
               <span className={`font-semibold ${statusTextColor}`}>{statusLabel}</span>
               <span aria-hidden="true">·</span>
               <span>{t.season}</span>
               {t.venue && (
                 <>
                   <span aria-hidden="true">·</span>
-                  <span className="truncate">{t.venue}</span>
+                  <span className="truncate max-w-[160px] sm:max-w-none">{t.venue}</span>
                 </>
               )}
               <span aria-hidden="true">·</span>
@@ -121,19 +187,19 @@ export function LiveAuctionView() {
                 )}
               </span>
             </div>
-            <h1 className="text-xl sm:text-2xl font-display font-bold tracking-tight text-[#0B1F3A] dark:text-white truncate">
+            <h1 className="text-[26px] sm:text-[32px] leading-tight font-display font-bold tracking-tight text-[#0B1F3A] dark:text-white truncate">
               {t.name}
             </h1>
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2 w-full sm:w-auto">
           {data.tournaments.length > 1 && (
             <select
               aria-label="Select tournament"
               value={t.id}
               onChange={(e) => data.setSelectedTournamentId(e.target.value)}
-              className="px-3 py-2 text-xs font-medium bg-white dark:bg-[#0F1D33] text-[#0B1F3A] dark:text-white border border-slate-200 dark:border-slate-700 rounded-lg"
+              className="flex-1 sm:flex-initial min-h-[44px] px-3.5 py-2 text-xs font-medium bg-white dark:bg-[#1C1C1E] text-[#0B1F3A] dark:text-white border border-black/[0.08] dark:border-white/[0.1] rounded-xl"
             >
               {data.tournaments.map((item) => (
                 <option key={item.id} value={item.id}>
@@ -145,29 +211,29 @@ export function LiveAuctionView() {
           <button
             type="button"
             onClick={() => setFullscreen((v) => !v)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium bg-white dark:bg-[#0F1D33] text-[#0B1F3A] dark:text-white border border-slate-200 dark:border-slate-700 rounded-lg hover:border-[#1D4ED8] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold bg-white dark:bg-[#1C1C1E] text-[#007AFF] dark:text-[#0A84FF] border border-black/[0.08] dark:border-white/[0.1] rounded-xl active:scale-95 transition-transform whitespace-nowrap shrink-0 cursor-pointer"
           >
-            {fullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
-            {fullscreen ? 'Exit Full Screen' : 'Full Screen'}
+            {fullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+            <span>{fullscreen ? 'Done' : 'Full Screen'}</span>
           </button>
         </div>
       </div>
 
-      {/* Main Spotlight Stage */}
-      <section className="bg-white dark:bg-[#0F1D33] border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden">
+      {/* iPhone Live Activity Spotlight Card */}
+      <section className="bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] rounded-[26px] overflow-hidden shadow-xs">
         {player ? (
           <>
-            <div className="bg-[#0B1F3A] text-white px-6 sm:px-8 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-              <div className="lg:col-span-8 flex items-center gap-5 min-w-0">
+            <div className="bg-gradient-to-br from-[#0B1F3A] via-[#10294B] to-[#08172B] text-white px-5 sm:px-8 py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+              <div className="lg:col-span-8 flex items-center gap-4 sm:gap-5 min-w-0">
                 <SafeImage
                   src={player.photoUrl}
                   alt={player.fullName}
                   fallbackText={player.fullName}
-                  accentColor="#1D4ED8"
-                  className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl border border-white/15"
+                  accentColor="#0A84FF"
+                  className="w-20 h-20 sm:w-24 sm:h-24 rounded-[20px] border border-white/15 shrink-0"
                 />
                 <div className="min-w-0 space-y-1">
-                  <p className="text-xs font-medium text-[#E5B84B]">
+                  <p className="text-xs font-medium text-[#E5B84B] truncate">
                     {player.playerCode} · {player.categoryName || 'Open'} · {player.role}
                   </p>
                   <h2 className="text-2xl sm:text-4xl font-display font-bold tracking-tight truncate">
@@ -187,11 +253,11 @@ export function LiveAuctionView() {
                 </div>
               </div>
 
-              {/* Synchronized Countdown */}
+              {/* Synchronized Clock */}
               <div className="lg:col-span-4 lg:text-right flex lg:flex-col items-center lg:items-end justify-between border-t lg:border-t-0 border-white/10 pt-4 lg:pt-0">
-                <p className="text-xs text-slate-400">Synchronized Clock</p>
+                <p className="text-xs text-slate-300">Synchronized Clock</p>
                 <p
-                  className={`text-4xl font-mono font-semibold tabular-nums ${
+                  className={`text-3xl sm:text-4xl font-mono font-semibold tabular-nums ${
                     countdown > 0 && countdown <= 5
                       ? 'text-red-400'
                       : countdown > 0 && countdown <= 10
@@ -204,24 +270,24 @@ export function LiveAuctionView() {
               </div>
             </div>
 
-            <div className="px-6 sm:px-8 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div className="px-5 sm:px-8 py-5 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
               <div className="lg:col-span-5 grid grid-cols-2 gap-4">
-                <div>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Base Price</p>
-                  <p className="mt-1 text-xl font-mono font-semibold text-[#0B1F3A] dark:text-slate-200 tabular-nums">
+                <div className="bg-[#F2F2F7] dark:bg-[#2C2C2E] rounded-2xl p-3.5">
+                  <p className="text-[11px] font-medium text-[#8E8E93]">Base Price</p>
+                  <p className="mt-1 text-lg sm:text-xl font-mono font-semibold text-[#0B1F3A] dark:text-white tabular-nums">
                     {formatCurrency(player.basePrice, currency, unit)}
                   </p>
                 </div>
-                <div>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
-                    {leader ? 'Current Highest Bid' : 'Opening Bid'}
+                <div className="bg-[#EBF3FC] dark:bg-[#0A84FF]/15 rounded-2xl p-3.5">
+                  <p className="text-[11px] font-medium text-[#007AFF] dark:text-[#0A84FF]">
+                    {leader ? 'Highest Bid' : 'Opening Bid'}
                   </p>
-                  <p className="mt-1 text-3xl font-mono font-bold text-[#1D4ED8] dark:text-[#E5B84B] tabular-nums">
+                  <p className="mt-1 text-2xl sm:text-3xl font-mono font-bold text-[#007AFF] dark:text-[#0A84FF] tabular-nums">
                     {formatCurrency(live?.currentBid ?? player.basePrice, currency, unit)}
                   </p>
                 </div>
-                <div className="col-span-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Highest Bidding Team</p>
+                <div className="col-span-2 pt-2 border-t border-black/[0.06] dark:border-white/[0.08]">
+                  <p className="text-xs text-[#8E8E93]">Highest Bidding Team</p>
                   {leader ? (
                     <div className="mt-1.5 flex items-center gap-2.5">
                       <SafeImage
@@ -229,7 +295,7 @@ export function LiveAuctionView() {
                         alt={leader.name}
                         fallbackText={leader.shortCode}
                         accentColor={leader.color}
-                        className="w-7 h-7 rounded-md"
+                        className="w-8 h-8 rounded-lg"
                       />
                       <span className="text-base font-display font-semibold text-[#0B1F3A] dark:text-white">
                         {leader.name} ({leader.shortCode})
@@ -243,81 +309,63 @@ export function LiveAuctionView() {
                 </div>
               </div>
 
-              <div className="lg:col-span-7 grid grid-cols-3 sm:grid-cols-6 gap-4 pt-4 lg:pt-0 border-t lg:border-t-0 lg:border-l border-slate-200 dark:border-slate-800 lg:pl-6">
-                <div>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Matches</p>
-                  <p className="mt-1 text-lg font-mono font-semibold tabular-nums">
-                    {player.stats.matches}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Runs</p>
-                  <p className="mt-1 text-lg font-mono font-semibold tabular-nums">
-                    {player.stats.runs}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Wickets</p>
-                  <p className="mt-1 text-lg font-mono font-semibold tabular-nums">
-                    {player.stats.wickets}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Avg</p>
-                  <p className="mt-1 text-lg font-mono font-semibold tabular-nums">
-                    {player.stats.battingAverage.toFixed(1)}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Strike Rt</p>
-                  <p className="mt-1 text-lg font-mono font-semibold tabular-nums">
-                    {player.stats.strikeRate.toFixed(1)}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Econ</p>
-                  <p className="mt-1 text-lg font-mono font-semibold tabular-nums">
-                    {player.stats.economy > 0 ? player.stats.economy.toFixed(2) : '—'}
-                  </p>
-                </div>
+              <div className="lg:col-span-7 grid grid-cols-3 sm:grid-cols-6 gap-2.5 sm:gap-3 pt-4 lg:pt-0 border-t lg:border-t-0 lg:border-l border-black/[0.06] dark:border-white/[0.08] lg:pl-6">
+                {[
+                  ['Matches', player.stats.matches],
+                  ['Runs', player.stats.runs],
+                  ['Wickets', player.stats.wickets],
+                  ['Avg', player.stats.battingAverage.toFixed(1)],
+                  ['Strike Rt', player.stats.strikeRate.toFixed(1)],
+                  ['Econ', player.stats.economy > 0 ? player.stats.economy.toFixed(2) : '—'],
+                ].map(([label, val]) => (
+                  <div
+                    key={String(label)}
+                    className="bg-[#F2F2F7] dark:bg-[#2C2C2E] rounded-2xl px-3 py-2.5 text-center sm:text-left"
+                  >
+                    <p className="text-[11px] text-[#8E8E93]">{label}</p>
+                    <p className="mt-0.5 text-base sm:text-lg font-mono font-semibold tabular-nums text-[#0B1F3A] dark:text-white">
+                      {val}
+                    </p>
+                  </div>
+                ))}
               </div>
             </div>
           </>
         ) : (
-          <div className="px-6 py-14 text-center space-y-2 bg-[#0B1F3A] text-white">
-            <p className="text-xs font-medium text-[#E5B84B]">{statusLabel}</p>
+          <div className="px-6 py-12 sm:py-14 text-center space-y-2 bg-gradient-to-br from-[#0B1F3A] to-[#08172B] text-white">
+            <p className="text-xs font-semibold text-[#E5B84B]">{statusLabel}</p>
             <h2 className="text-2xl font-display font-bold">
               {live?.lastEventMessage || 'Waiting for next player lot'}
             </h2>
-            <p className="text-sm text-slate-300">
+            <p className="text-sm text-slate-300 max-w-md mx-auto">
               Updates automatically without refreshing when the auctioneer calls the next player.
             </p>
           </div>
         )}
       </section>
 
-      {/* Real-time Tournament KPIs */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 bg-white dark:bg-[#0F1D33] border border-slate-200 dark:border-slate-800 rounded-xl divide-y lg:divide-y-0 lg:divide-x divide-slate-200 dark:divide-slate-800">
-        <div className="px-5 py-4">
-          <p className="text-xs text-slate-500 dark:text-slate-400">Sold Players</p>
-          <p className="mt-1 text-lg font-mono font-semibold tabular-nums">
+      {/* Real-time Tournament KPIs (2x2 iOS Grouped Tiles on Mobile, 4-col on Desktop) */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] rounded-[22px] divide-y lg:divide-y-0 lg:divide-x divide-black/[0.06] dark:divide-white/[0.08] overflow-hidden">
+        <div className="px-4 sm:px-5 py-4 border-r lg:border-r-0 border-black/[0.06] dark:border-white/[0.08]">
+          <p className="text-xs text-[#8E8E93]">Sold Players</p>
+          <p className="mt-1 text-xl font-mono font-semibold tabular-nums">
             {soldPlayers.length} / {data.players.length}
           </p>
         </div>
-        <div className="px-5 py-4">
-          <p className="text-xs text-slate-500 dark:text-slate-400">Unsold Players</p>
-          <p className="mt-1 text-lg font-mono font-semibold tabular-nums">
+        <div className="px-4 sm:px-5 py-4">
+          <p className="text-xs text-[#8E8E93]">Unsold Players</p>
+          <p className="mt-1 text-xl font-mono font-semibold tabular-nums">
             {unsoldPlayers.length}
           </p>
         </div>
-        <div className="px-5 py-4">
-          <p className="text-xs text-slate-500 dark:text-slate-400">Total Spending</p>
-          <p className="mt-1 text-lg font-mono font-semibold tabular-nums">
+        <div className="px-4 sm:px-5 py-4 border-r lg:border-r-0 border-black/[0.06] dark:border-white/[0.08]">
+          <p className="text-xs text-[#8E8E93]">Total Spending</p>
+          <p className="mt-1 text-xl font-mono font-semibold tabular-nums text-[#007AFF] dark:text-[#0A84FF]">
             {formatCurrency(totalSpent, currency, unit)}
           </p>
         </div>
-        <div className="px-5 py-4">
-          <p className="text-xs text-slate-500 dark:text-slate-400">Highest Purchase</p>
+        <div className="px-4 sm:px-5 py-4">
+          <p className="text-xs text-[#8E8E93]">Highest Purchase</p>
           <p className="mt-1 text-sm font-semibold truncate">
             {highestBuy
               ? `${highestBuy.fullName} · ${formatCurrency(highestBuy.soldPrice ?? 0, currency, unit)}`
@@ -327,94 +375,140 @@ export function LiveAuctionView() {
       </div>
 
       {/* Lower Split: Team Purse Summary + Live Activity & Sold Lists */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <section className="lg:col-span-7 bg-white dark:bg-[#0F1D33] border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
-          <div className="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
+        <section className="lg:col-span-7 bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] rounded-[22px] overflow-hidden">
+          <div className="px-5 py-3.5 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between">
             <h3 className="text-sm font-semibold text-[#0B1F3A] dark:text-white">
               Team Purse Summary
             </h3>
-            <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+            <span className="text-xs text-[#8E8E93] tabular-nums">
               {data.teams.length} teams
             </span>
           </div>
           {data.teams.length === 0 ? (
-            <p className="px-5 py-8 text-xs text-slate-500 text-center">No teams registered yet.</p>
+            <p className="px-5 py-8 text-xs text-[#8E8E93] text-center">No teams registered yet.</p>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse text-sm">
-                <thead>
-                  <tr className="border-b border-slate-200 dark:border-slate-800 bg-[#F4F7FB] dark:bg-[#081222] text-xs text-slate-500 dark:text-slate-400">
-                    <th className="py-2.5 px-5">Team</th>
-                    <th className="py-2.5 px-3 text-right">Squad</th>
-                    <th className="py-2.5 px-3 text-right">Spent</th>
-                    <th className="py-2.5 px-5 text-right">Remaining</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                  {data.teams.map((team) => (
-                    <tr key={team.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                      <td className="py-3 px-5">
-                        <div className="flex items-center gap-2.5">
-                          <SafeImage
-                            src={team.logoUrl}
-                            alt={team.name}
-                            fallbackText={team.shortCode}
-                            accentColor={team.color}
-                            className="w-7 h-7 rounded-md"
-                          />
-                          <span className="font-medium text-[#0B1F3A] dark:text-white">
+            <>
+              {/* Mobile iPhone Inset Grouped List */}
+              <ul className="sm:hidden divide-y divide-black/[0.06] dark:divide-white/[0.08]">
+                {data.teams.map((team) => {
+                  const pct =
+                    team.initialPurse > 0
+                      ? Math.min(100, (team.totalSpent / team.initialPurse) * 100)
+                      : 0;
+                  return (
+                    <li key={team.id} className="px-4 py-3.5 flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <SafeImage
+                          src={team.logoUrl}
+                          alt={team.name}
+                          fallbackText={team.shortCode}
+                          accentColor={team.color}
+                          className="w-10 h-10 rounded-xl shrink-0"
+                        />
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold text-[#0B1F3A] dark:text-white truncate">
                             {team.name}
-                          </span>
+                          </p>
+                          <p className="text-xs text-[#8E8E93] tabular-nums">
+                            {team.totalPlayers}/{team.maxSquadSize} players · Spent{' '}
+                            {formatCurrency(team.totalSpent, currency, unit)}
+                          </p>
                         </div>
-                      </td>
-                      <td className="py-3 px-3 text-right font-mono text-xs tabular-nums">
-                        {team.totalPlayers}/{team.maxSquadSize}
-                      </td>
-                      <td className="py-3 px-3 text-right font-mono text-xs text-slate-600 dark:text-slate-300 tabular-nums">
-                        {formatCurrency(team.totalSpent, currency, unit)}
-                      </td>
-                      <td className="py-3 px-5 text-right font-mono text-xs font-semibold text-[#1D4ED8] dark:text-[#E5B84B] tabular-nums">
-                        {formatCurrency(team.remainingPurse, currency, unit)}
-                      </td>
+                      </div>
+                      <div className="text-right shrink-0">
+                        <p className="font-mono text-sm font-semibold text-[#007AFF] dark:text-[#0A84FF] tabular-nums">
+                          {formatCurrency(team.remainingPurse, currency, unit)}
+                        </p>
+                        <div className="mt-1 h-1 w-16 ml-auto bg-black/[0.08] dark:bg-white/[0.12] rounded-full overflow-hidden">
+                          <div
+                            className="h-full rounded-full"
+                            style={{ width: `${pct}%`, backgroundColor: team.color }}
+                          />
+                        </div>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+
+              {/* Desktop / Tablet Table */}
+              <div className="hidden sm:block overflow-x-auto">
+                <table className="w-full text-left border-collapse text-sm">
+                  <thead>
+                    <tr className="border-b border-black/[0.06] dark:border-white/[0.08] bg-[#F2F2F7]/70 dark:bg-black/40 text-xs text-[#8E8E93]">
+                      <th className="py-2.5 px-5">Team</th>
+                      <th className="py-2.5 px-3 text-right">Squad</th>
+                      <th className="py-2.5 px-3 text-right">Spent</th>
+                      <th className="py-2.5 px-5 text-right">Remaining</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody className="divide-y divide-black/[0.06] dark:divide-white/[0.08]">
+                    {data.teams.map((team) => (
+                      <tr key={team.id} className="hover:bg-black/[0.02] dark:hover:bg-white/[0.03]">
+                        <td className="py-3 px-5">
+                          <div className="flex items-center gap-2.5">
+                            <SafeImage
+                              src={team.logoUrl}
+                              alt={team.name}
+                              fallbackText={team.shortCode}
+                              accentColor={team.color}
+                              className="w-8 h-8 rounded-lg"
+                            />
+                            <span className="font-medium text-[#0B1F3A] dark:text-white">
+                              {team.name}
+                            </span>
+                          </div>
+                        </td>
+                        <td className="py-3 px-3 text-right font-mono text-xs tabular-nums">
+                          {team.totalPlayers}/{team.maxSquadSize}
+                        </td>
+                        <td className="py-3 px-3 text-right font-mono text-xs text-slate-600 dark:text-slate-300 tabular-nums">
+                          {formatCurrency(team.totalSpent, currency, unit)}
+                        </td>
+                        <td className="py-3 px-5 text-right font-mono text-xs font-semibold text-[#007AFF] dark:text-[#0A84FF] tabular-nums">
+                          {formatCurrency(team.remainingPurse, currency, unit)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
         </section>
 
-        <div className="lg:col-span-5 space-y-6">
+        <div className="lg:col-span-5 space-y-5">
           {/* Current Lot Bids */}
-          <section className="bg-white dark:bg-[#0F1D33] border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
-            <div className="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+          <section className="bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] rounded-[22px] overflow-hidden">
+            <div className="px-5 py-3.5 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between">
               <h3 className="text-sm font-semibold text-[#0B1F3A] dark:text-white">
                 Live Bid Feed
               </h3>
-              <span className="text-xs font-mono text-slate-500 tabular-nums">
+              <span className="text-xs font-mono text-[#8E8E93] tabular-nums">
                 {currentPlayerBids.length} bids
               </span>
             </div>
             {currentPlayerBids.length === 0 ? (
-              <p className="px-5 py-6 text-xs text-slate-500 text-center">
+              <p className="px-5 py-6 text-xs text-[#8E8E93] text-center">
                 No bids recorded for the active player yet.
               </p>
             ) : (
-              <ul className="divide-y divide-slate-100 dark:divide-slate-800 max-h-52 overflow-y-auto text-xs">
+              <ul className="divide-y divide-black/[0.06] dark:divide-white/[0.08] max-h-52 overflow-y-auto text-xs">
                 {currentPlayerBids.map((b, idx) => (
                   <li
                     key={b.id}
-                    className={`px-5 py-2.5 flex items-center justify-between ${
-                      idx === 0 ? 'bg-[#EBF3FC] dark:bg-[#132C4E]/70 font-semibold' : ''
+                    className={`px-5 py-3 flex items-center justify-between ${
+                      idx === 0 ? 'bg-[#EBF3FC] dark:bg-[#0A84FF]/15 font-semibold' : ''
                     }`}
                   >
-                    <span>
+                    <span className="truncate">
                       {b.teamName}{' '}
-                      <span className="text-slate-400 font-mono tabular-nums">
+                      <span className="text-[#8E8E93] font-mono tabular-nums">
                         · {new Date(b.placedAt).toLocaleTimeString()}
                       </span>
                     </span>
-                    <span className="font-mono tabular-nums text-[#1D4ED8] dark:text-[#E5B84B]">
+                    <span className="font-mono tabular-nums text-[#007AFF] dark:text-[#0A84FF] shrink-0">
                       {formatCurrency(b.amount, currency, unit)}
                     </span>
                   </li>
@@ -424,28 +518,28 @@ export function LiveAuctionView() {
           </section>
 
           {/* Latest Sold Players */}
-          <section className="bg-white dark:bg-[#0F1D33] border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
-            <div className="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+          <section className="bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] rounded-[22px] overflow-hidden">
+            <div className="px-5 py-3.5 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between">
               <h3 className="text-sm font-semibold text-[#0B1F3A] dark:text-white">
                 Latest Sold Players
               </h3>
-              <span className="text-xs font-mono text-slate-500 tabular-nums">
+              <span className="text-xs font-mono text-[#8E8E93] tabular-nums">
                 {soldPlayers.length}
               </span>
             </div>
             {soldPlayers.length === 0 ? (
-              <p className="px-5 py-6 text-xs text-slate-500 text-center">No players sold yet.</p>
+              <p className="px-5 py-6 text-xs text-[#8E8E93] text-center">No players sold yet.</p>
             ) : (
-              <ul className="divide-y divide-slate-100 dark:divide-slate-800 max-h-60 overflow-y-auto text-xs">
+              <ul className="divide-y divide-black/[0.06] dark:divide-white/[0.08] max-h-60 overflow-y-auto text-xs">
                 {soldPlayers.slice(0, 10).map((p) => {
                   const buyer = p.soldToTeamId ? teamMap.get(p.soldToTeamId) : null;
                   return (
-                    <li key={p.id} className="px-5 py-2.5 flex items-center justify-between gap-2">
+                    <li key={p.id} className="px-5 py-3 flex items-center justify-between gap-2">
                       <div className="min-w-0 truncate">
                         <span className="font-semibold text-[#0B1F3A] dark:text-white">
                           {p.fullName}
                         </span>
-                        <span className="text-slate-500 dark:text-slate-400">
+                        <span className="text-[#8E8E93]">
                           {' '}· {buyer?.shortCode ?? '—'} · {p.role}
                         </span>
                       </div>
@@ -465,7 +559,7 @@ export function LiveAuctionView() {
 
   if (fullscreen) {
     return (
-      <div className="fixed inset-0 z-50 bg-[#F4F7FB] dark:bg-[#081222] overflow-y-auto">
+      <div className="fixed inset-0 z-50 bg-[#F2F2F7] dark:bg-black overflow-y-auto pt-safe pb-safe">
         {content}
       </div>
     );

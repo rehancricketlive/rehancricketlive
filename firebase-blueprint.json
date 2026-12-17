@@ -1,0 +1,328 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Self-owned user profile metadata stored in Firestore without privileged role fields.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": ["string", "null"], "maxLength": 320 },
+        "phoneNumber": { "type": ["string", "null"], "maxLength": 32 },
+        "displayName": { "type": "string", "maxLength": 160 },
+        "photoURL": { "type": ["string", "null"], "maxLength": 1000 },
+        "lastProvider": { "type": "string", "maxLength": 64 },
+        "lastLoginAt": { "type": ["string", "number", "object"] }
+      },
+      "required": ["uid", "displayName"]
+    },
+    "LoginActivity": {
+      "title": "LoginActivity",
+      "description": "Append-only sign-in audit entry scoped to the authenticated user.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "provider": { "type": "string", "maxLength": 64 },
+        "userAgent": { "type": "string", "maxLength": 200 },
+        "timestamp": { "type": ["string", "number", "object"] }
+      },
+      "required": ["uid", "provider"]
+    },
+    "UserRoleRecord": {
+      "title": "UserRoleRecord",
+      "description": "Privileged RBAC assignment controlled strictly by Super Admins.",
+      "type": "object",
+      "properties": {
+        "role": { "type": "string", "enum": ["super_admin", "auction_admin", "team_manager", "viewer"] },
+        "email": { "type": "string", "maxLength": 320 },
+        "displayName": { "type": "string", "maxLength": 160 },
+        "status": { "type": "string", "enum": ["active", "suspended", "pending"] },
+        "assignedTeamId": { "type": ["string", "null"], "maxLength": 128 },
+        "assignedTournamentId": { "type": ["string", "null"], "maxLength": 128 },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": ["string", "number", "object"] }
+      },
+      "required": ["role", "status"]
+    },
+    "AppSettings": {
+      "title": "AppSettings",
+      "description": "Global platform configuration and active default tournament pointer.",
+      "type": "object",
+      "properties": {
+        "platformName": { "type": "string", "maxLength": 120 },
+        "activeTournamentId": { "type": ["string", "null"], "maxLength": 128 },
+        "updatedAt": { "type": ["string", "number", "object"] }
+      }
+    },
+    "Tournament": {
+      "title": "Tournament",
+      "description": "Cricket auction tournament container with rules and schedule.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 160 },
+        "season": { "type": "string", "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "venue": { "type": "string", "maxLength": 200 },
+        "startDate": { "type": "string", "maxLength": 40 },
+        "endDate": { "type": "string", "maxLength": 40 },
+        "logoUrl": { "type": "string", "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["draft", "upcoming", "live", "paused", "completed"] },
+        "rules": { "type": "object" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": ["string", "number", "object"] },
+        "updatedAt": { "type": ["string", "number", "object"] }
+      },
+      "required": ["name", "status", "rules"]
+    },
+    "PlayerCategory": {
+      "title": "PlayerCategory",
+      "description": "Configurable auction player category (e.g. Marquee, Platinum, Gold, Silver).",
+      "type": "object",
+      "properties": {
+        "tournamentId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 80 },
+        "defaultBasePrice": { "type": "number", "minimum": 0 },
+        "minBidIncrement": { "type": "number", "minimum": 1 },
+        "maxPerTeam": { "type": "number", "minimum": 0 },
+        "sortOrder": { "type": "number" },
+        "color": { "type": "string", "maxLength": 32 }
+      },
+      "required": ["tournamentId", "name", "defaultBasePrice"]
+    },
+    "Team": {
+      "title": "Team",
+      "description": "Franchise team with live purse, total spent, and squad limits.",
+      "type": "object",
+      "properties": {
+        "tournamentId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 120 },
+        "shortCode": { "type": "string", "maxLength": 8 },
+        "logoUrl": { "type": "string", "maxLength": 1000 },
+        "ownerName": { "type": "string", "maxLength": 120 },
+        "managerName": { "type": "string", "maxLength": 120 },
+        "managerUid": { "type": ["string", "null"], "maxLength": 128 },
+        "color": { "type": "string", "maxLength": 32 },
+        "initialPurse": { "type": "number", "minimum": 0 },
+        "totalSpent": { "type": "number", "minimum": 0 },
+        "remainingPurse": { "type": "number", "minimum": 0 },
+        "totalPlayers": { "type": "number", "minimum": 0 },
+        "maxSquadSize": { "type": "number", "minimum": 1 }
+      },
+      "required": ["tournamentId", "name", "shortCode", "initialPurse", "totalSpent", "remainingPurse", "totalPlayers", "maxSquadSize"]
+    },
+    "Player": {
+      "title": "Player",
+      "description": "Registered cricket player in a tournament auction pool.",
+      "type": "object",
+      "properties": {
+        "tournamentId": { "type": "string", "maxLength": 128 },
+        "fullName": { "type": "string", "maxLength": 140 },
+        "nickname": { "type": "string", "maxLength": 80 },
+        "playerCode": { "type": "string", "maxLength": 40 },
+        "city": { "type": "string", "maxLength": 100 },
+        "role": { "type": "string", "maxLength": 60 },
+        "categoryId": { "type": "string", "maxLength": 128 },
+        "categoryName": { "type": "string", "maxLength": 80 },
+        "basePrice": { "type": "number", "minimum": 0 },
+        "lotOrder": { "type": "number" },
+        "registrationStatus": { "type": "string", "maxLength": 40 },
+        "inAuctionPool": { "type": "boolean" },
+        "auctionStatus": { "type": "string", "enum": ["pool", "live", "sold", "unsold"] },
+        "soldPrice": { "type": ["number", "null"] },
+        "soldToTeamId": { "type": ["string", "null"], "maxLength": 128 }
+      },
+      "required": ["tournamentId", "fullName", "basePrice", "auctionStatus"]
+    },
+    "LiveAuction": {
+      "title": "LiveAuction",
+      "description": "Authoritative live bidding state for a tournament.",
+      "type": "object",
+      "properties": {
+        "tournamentId": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["idle", "live", "paused", "completed"] },
+        "currentPlayerId": { "type": ["string", "null"], "maxLength": 128 },
+        "basePrice": { "type": "number", "minimum": 0 },
+        "currentBid": { "type": "number", "minimum": 0 },
+        "highestBidderTeamId": { "type": ["string", "null"], "maxLength": 128 },
+        "bidIncrement": { "type": "number", "minimum": 0.01 },
+        "bidCount": { "type": "number", "minimum": 0 },
+        "timerEndsAt": { "type": ["number", "null"] },
+        "pausedRemainingMs": { "type": ["number", "null"] },
+        "roundNumber": { "type": "number", "minimum": 1 },
+        "lastEventType": { "type": "string", "maxLength": 40 },
+        "lastEventMessage": { "type": "string", "maxLength": 300 },
+        "updatedBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["tournamentId", "status", "currentBid", "bidIncrement"]
+    },
+    "BidRecord": {
+      "title": "BidRecord",
+      "description": "Immutable bid log entry inside a tournament.",
+      "type": "object",
+      "properties": {
+        "tournamentId": { "type": "string", "maxLength": 128 },
+        "playerId": { "type": "string", "maxLength": 128 },
+        "playerName": { "type": "string", "maxLength": 140 },
+        "teamId": { "type": "string", "maxLength": 128 },
+        "teamName": { "type": "string", "maxLength": 120 },
+        "teamShortCode": { "type": "string", "maxLength": 8 },
+        "amount": { "type": "number", "minimum": 0 },
+        "previousAmount": { "type": "number", "minimum": 0 },
+        "placedByUid": { "type": "string", "maxLength": 128 },
+        "source": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["tournamentId", "playerId", "teamId", "amount", "placedByUid"]
+    },
+    "AuctionHistory": {
+      "title": "AuctionHistory",
+      "description": "Immutable finalized outcome log (sold, unsold, reverted) for a tournament.",
+      "type": "object",
+      "properties": {
+        "tournamentId": { "type": "string", "maxLength": 128 },
+        "playerId": { "type": "string", "maxLength": 128 },
+        "playerName": { "type": "string", "maxLength": 140 },
+        "outcome": { "type": "string", "enum": ["sold", "unsold", "reverted"] },
+        "teamId": { "type": ["string", "null"], "maxLength": 128 },
+        "basePrice": { "type": "number", "minimum": 0 },
+        "finalPrice": { "type": ["number", "null"] },
+        "finalizedByUid": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["tournamentId", "playerId", "outcome", "finalizedByUid"]
+    },
+    "Sponsor": {
+      "title": "Sponsor",
+      "description": "Tournament broadcast sponsor asset.",
+      "type": "object",
+      "properties": {
+        "tournamentId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 120 },
+        "tier": { "type": "string", "maxLength": 60 },
+        "logoUrl": { "type": "string", "maxLength": 1000 },
+        "sortOrder": { "type": "number" }
+      },
+      "required": ["tournamentId", "name"]
+    },
+    "BroadcastConfig": {
+      "title": "BroadcastConfig",
+      "description": "Live OBS overlay scene, theme, and ticker configuration for a tournament.",
+      "type": "object",
+      "properties": {
+        "tournamentId": { "type": "string", "maxLength": 128 },
+        "scene": { "type": "string", "maxLength": 60 },
+        "theme": { "type": "string", "maxLength": 60 },
+        "chromaKeyEnabled": { "type": "boolean" }
+      },
+      "required": ["tournamentId"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Public auction event notification feed item.",
+      "type": "object",
+      "properties": {
+        "tournamentId": { "type": ["string", "null"], "maxLength": 128 },
+        "type": { "type": "string", "maxLength": 60 },
+        "title": { "type": "string", "maxLength": 160 },
+        "message": { "type": "string", "maxLength": 500 },
+        "createdBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["type", "title", "message", "createdBy"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Append-only administrative security audit trail readable only by Super Admins.",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "actorEmail": { "type": "string", "maxLength": 320 },
+        "actorRole": { "type": "string", "maxLength": 40 },
+        "action": { "type": "string", "maxLength": 80 },
+        "targetPath": { "type": "string", "maxLength": 300 },
+        "summary": { "type": "string", "maxLength": 500 },
+        "tournamentId": { "type": ["string", "null"], "maxLength": 128 }
+      },
+      "required": ["actorUid", "action", "targetPath", "summary"]
+    },
+    "CricketMatch": {
+      "title": "CricketMatch",
+      "description": "Live cricket match score, ball-by-ball state, scorecards, playing XI, and OBS broadcast overlay settings.",
+      "type": "object",
+      "properties": {
+        "matchId": { "type": "string", "maxLength": 128 },
+        "matchTitle": { "type": "string", "maxLength": 160 },
+        "seriesName": { "type": "string", "maxLength": 160 },
+        "venue": { "type": "string", "maxLength": 200 },
+        "scene": { "type": "string", "maxLength": 60 },
+        "theme": { "type": "string", "maxLength": 60 },
+        "innings": { "type": "number", "minimum": 1, "maximum": 2 },
+        "totalOvers": { "type": "number", "minimum": 1 },
+        "updatedBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["matchId", "scene", "theme"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": "UserProfile",
+      "description": "Self-owned user profile metadata (no role/status escalation fields)."
+    },
+    "/users/{uid}/loginActivity/{entryId}": {
+      "schema": "LoginActivity",
+      "description": "Per-user sign-in audit trail."
+    },
+    "/roles/{uid}": {
+      "schema": "UserRoleRecord",
+      "description": "Super-Admin-managed RBAC role assignments."
+    },
+    "/settings/{docId}": {
+      "schema": "AppSettings",
+      "description": "Publicly readable platform settings (active tournament)."
+    },
+    "/tournaments/{tournamentId}": {
+      "schema": "Tournament",
+      "description": "Multi-tournament auction records."
+    },
+    "/tournaments/{tournamentId}/categories/{catId}": {
+      "schema": "PlayerCategory",
+      "description": "Tournament player categories."
+    },
+    "/tournaments/{tournamentId}/teams/{teamId}": {
+      "schema": "Team",
+      "description": "Tournament franchise teams and real-time purse balances."
+    },
+    "/tournaments/{tournamentId}/players/{playerId}": {
+      "schema": "Player",
+      "description": "Tournament player auction pool."
+    },
+    "/tournaments/{tournamentId}/bids/{bidId}": {
+      "schema": "BidRecord",
+      "description": "Append-only bid history for a tournament."
+    },
+    "/tournaments/{tournamentId}/history/{entryId}": {
+      "schema": "AuctionHistory",
+      "description": "Append-only finalized auction lot outcomes."
+    },
+    "/tournaments/{tournamentId}/sponsors/{sponsorId}": {
+      "schema": "Sponsor",
+      "description": "Tournament sponsor banners."
+    },
+    "/auctions/{tournamentId}": {
+      "schema": "LiveAuction",
+      "description": "Authoritative real-time auction state per tournament."
+    },
+    "/broadcast/{tournamentId}": {
+      "schema": "BroadcastConfig",
+      "description": "Live OBS broadcast overlay state per tournament."
+    },
+    "/cricketMatches/{matchId}": {
+      "schema": "CricketMatch",
+      "description": "Real-time live cricket match scoring & OBS overlay state."
+    },
+    "/notifications/{notifId}": {
+      "schema": "Notification",
+      "description": "Real-time public auction notifications."
+    },
+    "/auditLogs/{logId}": {
+      "schema": "AuditLog",
+      "description": "Append-only admin audit logs (Super Admin read only)."
+    }
+  }
+}

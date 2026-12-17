@@ -1,30 +1,45 @@
 rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
-    function isAdmin() {
-      return request.auth != null && (
-        request.auth.token.role == 'super_admin' ||
-        request.auth.token.role == 'auction_admin'
-      );
+    function isPrimaryOwner() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in [
+          'rehanakhtar0746@gmail.com',
+          'rehanalam7124517@gmail.com'
+        ];
+    }
+
+    function hasActiveFirestoreAdminRole() {
+      return request.auth != null
+        && firestore.exists(/databases/ai-studio-rehancricketlive-f910e698-670a-4748-af5d-9798010c891f/documents/roles/$(request.auth.uid))
+        && firestore.get(/databases/ai-studio-rehancricketlive-f910e698-670a-4748-af5d-9798010c891f/documents/roles/$(request.auth.uid)).data.status == 'active'
+        && firestore.get(/databases/ai-studio-rehancricketlive-f910e698-670a-4748-af5d-9798010c891f/documents/roles/$(request.auth.uid)).data.role in ['super_admin', 'auction_admin'];
+    }
+
+    function hasActiveTokenAdminRole() {
+      return request.auth != null
+        && request.auth.token.status == 'active'
+        && request.auth.token.role in ['super_admin', 'auction_admin'];
+    }
+
+    function isActiveAdmin() {
+      return isPrimaryOwner() || hasActiveFirestoreAdminRole() || hasActiveTokenAdminRole();
     }
 
     function isValidImage() {
       return request.resource != null
         && request.resource.size <= 5 * 1024 * 1024
-        && (
-          request.resource.contentType == 'image/jpeg' ||
-          request.resource.contentType == 'image/png' ||
-          request.resource.contentType == 'image/webp'
-        );
+        && request.resource.contentType in ['image/jpeg', 'image/png', 'image/webp'];
     }
 
     match /{folder}/{tournamentId}/{fileName} {
       allow read: if folder in ['players', 'teams', 'tournaments', 'sponsors', 'broadcast'];
-      allow write: if folder in ['players', 'teams', 'tournaments', 'sponsors', 'broadcast']
-        && isAdmin()
+      allow create, update: if folder in ['players', 'teams', 'tournaments', 'sponsors', 'broadcast']
+        && isActiveAdmin()
         && isValidImage();
       allow delete: if folder in ['players', 'teams', 'tournaments', 'sponsors', 'broadcast']
-        && isAdmin();
+        && isActiveAdmin();
     }
 
     match /{allPaths=**} {

@@ -435,27 +435,36 @@ export function AdminDashboardView() {
       : data.teams;
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      {/* Sidebar */}
-      <aside className="lg:col-span-3 xl:col-span-2 bg-white dark:bg-[#0F1D33] border border-slate-200 dark:border-slate-800 rounded-xl p-3 space-y-3 no-print">
-        <div className="px-2 py-2 border-b border-slate-100 dark:border-slate-800">
-          <p className="text-xs font-semibold text-[#0B1F3A] dark:text-white truncate">
-            {profile.displayName}
-          </p>
-          <p className="text-[11px] font-mono text-[#C69320] dark:text-[#E5B84B] uppercase">
-            {profile.role.replace('_', ' ')}
-          </p>
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
+      {/* iOS Grouped Sidebar / Mobile Module Bar */}
+      <aside className="lg:col-span-3 xl:col-span-2 bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] rounded-[22px] p-3.5 space-y-3 no-print">
+        <div className="px-2 py-2 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between lg:block">
+          <div className="min-w-0">
+            <p className="text-sm font-semibold text-[#0B1F3A] dark:text-white truncate">
+              {profile.displayName}
+            </p>
+            <p className="text-[11px] font-mono text-[#007AFF] dark:text-[#0A84FF] uppercase">
+              {profile.role.replace('_', ' ')}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={signOut}
+            className="lg:hidden min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-semibold text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/30 cursor-pointer"
+          >
+            Sign Out
+          </button>
         </div>
 
         {data.tournaments.length > 0 && (
           <div className="px-1">
-            <label className="block text-[10px] font-medium text-slate-500 mb-1">
+            <label className="block text-[11px] font-medium text-[#8E8E93] mb-1">
               Active Tournament
             </label>
             <select
               value={data.activeTournamentId}
               onChange={(e) => data.setSelectedTournamentId(e.target.value)}
-              className="w-full px-2.5 py-1.5 text-xs bg-[#F4F7FB] dark:bg-[#081222] border border-slate-200 dark:border-slate-700 rounded-lg"
+              className="w-full min-h-[44px] px-3 py-2 text-xs font-medium bg-[#F2F2F7] dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/[0.1] rounded-xl"
             >
               {data.tournaments.map((item) => (
                 <option key={item.id} value={item.id}>
@@ -466,7 +475,7 @@ export function AdminDashboardView() {
           </div>
         )}
 
-        <nav className="flex lg:flex-col gap-1 overflow-x-auto pb-1 lg:pb-0">
+        <nav className="flex lg:flex-col gap-1.5 overflow-x-auto no-scrollbar pb-1 lg:pb-0">
           {navItems
             .filter((item) => item.allowed)
             .map((item) => {
@@ -477,10 +486,10 @@ export function AdminDashboardView() {
                   key={item.id}
                   type="button"
                   onClick={() => setModule(item.id)}
-                  className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                  className={`min-h-[42px] flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs font-medium whitespace-nowrap shrink-0 transition-all active:scale-95 cursor-pointer ${
                     active
-                      ? 'bg-[#EBF3FC] dark:bg-[#132C4E] text-[#1D4ED8] dark:text-[#E5B84B] font-semibold'
-                      : 'text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/60'
+                      ? 'bg-[#007AFF] dark:bg-[#0A84FF] text-white font-semibold'
+                      : 'bg-[#F2F2F7] lg:bg-transparent dark:bg-[#2C2C2E] lg:dark:bg-transparent text-slate-700 dark:text-slate-300 hover:bg-black/[0.04] dark:hover:bg-white/[0.06]'
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5 shrink-0" />
@@ -492,7 +501,7 @@ export function AdminDashboardView() {
           {isAuctionAdmin && (
             <Link
               to="/broadcast"
-              className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/60"
+              className="min-h-[42px] flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs font-medium whitespace-nowrap shrink-0 bg-[#F2F2F7] lg:bg-transparent dark:bg-[#2C2C2E] lg:dark:bg-transparent text-slate-700 dark:text-slate-300 hover:bg-black/[0.04] dark:hover:bg-white/[0.06]"
             >
               <Radio className="w-3.5 h-3.5 shrink-0" />
               <span>Broadcast Studio</span>
@@ -500,11 +509,11 @@ export function AdminDashboardView() {
           )}
         </nav>
 
-        <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
+        <div className="hidden lg:block pt-2 border-t border-black/[0.06] dark:border-white/[0.08]">
           <button
             type="button"
             onClick={signOut}
-            className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-red-700 dark:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
+            className="w-full min-h-[42px] flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-red-700 dark:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
           >
             <LogOut className="w-3.5 h-3.5" />
             <span>Sign Out</span>
@@ -513,10 +522,10 @@ export function AdminDashboardView() {
       </aside>
 
       {/* Main Panel */}
-      <div className="lg:col-span-9 xl:col-span-10 space-y-6 min-w-0">
+      <div className="lg:col-span-9 xl:col-span-10 space-y-5 sm:space-y-6 min-w-0">
         {message && (
           <div
-            className={`px-4 py-3 rounded-xl border text-xs font-medium ${
+            className={`px-4 py-3 rounded-2xl border text-xs font-medium ${
               message.type === 'ok'
                 ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-900 text-emerald-800 dark:text-emerald-200'
                 : 'bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-900 text-red-700 dark:text-red-200'
@@ -528,44 +537,44 @@ export function AdminDashboardView() {
 
         {/* OVERVIEW */}
         {module === 'overview' && (
-          <div className="space-y-6">
+          <div className="space-y-5 sm:space-y-6">
             <div>
-              <h1 className="text-2xl font-display font-bold text-[#0B1F3A] dark:text-white">
+              <h1 className="text-[28px] sm:text-[32px] leading-tight font-display font-bold tracking-tight text-[#0B1F3A] dark:text-white">
                 Dashboard Overview
               </h1>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-[#8E8E93] mt-0.5">
                 {t ? `${t.name} · ${t.season} · Status: ${t.status.toUpperCase()}` : 'No active tournament selected'}
               </p>
             </div>
 
-            <div className="grid grid-cols-2 lg:grid-cols-4 bg-white dark:bg-[#0F1D33] border border-slate-200 dark:border-slate-800 rounded-xl divide-y lg:divide-y-0 lg:divide-x divide-slate-200 dark:divide-slate-800">
-              <div className="p-5">
-                <p className="text-xs text-slate-500">Total Tournaments</p>
+            <div className="grid grid-cols-2 lg:grid-cols-4 bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] rounded-[22px] divide-y lg:divide-y-0 lg:divide-x divide-black/[0.06] dark:divide-white/[0.08] overflow-hidden">
+              <div className="p-4 sm:p-5 border-r lg:border-r-0 border-black/[0.06] dark:border-white/[0.08]">
+                <p className="text-xs text-[#8E8E93]">Total Tournaments</p>
                 <p className="mt-1 text-2xl font-mono font-bold tabular-nums">{data.tournaments.length}</p>
-                <p className="text-[11px] text-slate-400">
+                <p className="text-[11px] text-[#8E8E93]">
                   {data.tournaments.filter((x) => x.status === 'live').length} active live
                 </p>
               </div>
-              <div className="p-5">
-                <p className="text-xs text-slate-500">Registered Players</p>
+              <div className="p-4 sm:p-5">
+                <p className="text-xs text-[#8E8E93]">Registered Players</p>
                 <p className="mt-1 text-2xl font-mono font-bold tabular-nums">{data.players.length}</p>
-                <p className="text-[11px] text-slate-400">
+                <p className="text-[11px] text-[#8E8E93]">
                   {soldPlayers.length} sold · {unsoldPlayers.length} unsold
                 </p>
               </div>
-              <div className="p-5">
-                <p className="text-xs text-slate-500">Registered Teams</p>
+              <div className="p-4 sm:p-5 border-r lg:border-r-0 border-black/[0.06] dark:border-white/[0.08]">
+                <p className="text-xs text-[#8E8E93]">Registered Teams</p>
                 <p className="mt-1 text-2xl font-mono font-bold tabular-nums">{data.teams.length}</p>
-                <p className="text-[11px] text-slate-400">
+                <p className="text-[11px] text-[#8E8E93]">
                   {formatCurrency(totalRemainingPurse, currency, unit)} purse left
                 </p>
               </div>
-              <div className="p-5">
-                <p className="text-xs text-slate-500">Total Auction Spending</p>
-                <p className="mt-1 text-2xl font-mono font-bold tabular-nums text-[#1D4ED8] dark:text-[#E5B84B]">
+              <div className="p-4 sm:p-5">
+                <p className="text-xs text-[#8E8E93]">Total Auction Spending</p>
+                <p className="mt-1 text-2xl font-mono font-bold tabular-nums text-[#007AFF] dark:text-[#0A84FF]">
                   {formatCurrency(totalSpent, currency, unit)}
                 </p>
-                <p className="text-[11px] text-slate-400 truncate">
+                <p className="text-[11px] text-[#8E8E93] truncate">
                   {highestBuy
                     ? `Top: ${highestBuy.fullName} (${formatCurrency(highestBuy.soldPrice ?? 0, currency, unit)})`
                     : 'No purchases yet'}
@@ -573,21 +582,21 @@ export function AdminDashboardView() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <section className="bg-white dark:bg-[#0F1D33] border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
-                <div className="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6">
+              <section className="bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] rounded-[22px] overflow-hidden">
+                <div className="px-5 py-3.5 border-b border-black/[0.06] dark:border-white/[0.08]">
                   <h2 className="text-sm font-semibold">Remaining Team Budgets</h2>
                 </div>
                 {data.teams.length === 0 ? (
-                  <p className="p-6 text-xs text-slate-500 text-center">No teams yet.</p>
+                  <p className="p-6 text-xs text-[#8E8E93] text-center">No teams yet.</p>
                 ) : (
-                  <ul className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+                  <ul className="divide-y divide-black/[0.06] dark:divide-white/[0.08] text-xs">
                     {data.teams.map((tm) => (
-                      <li key={tm.id} className="px-5 py-3 flex items-center justify-between">
+                      <li key={tm.id} className="px-5 py-3.5 flex items-center justify-between">
                         <span className="font-medium">
                           {tm.name} ({tm.totalPlayers}/{tm.maxSquadSize})
                         </span>
-                        <span className="font-mono font-semibold tabular-nums">
+                        <span className="font-mono font-semibold tabular-nums text-[#007AFF] dark:text-[#0A84FF]">
                           {formatCurrency(tm.remainingPurse, currency, unit)}
                         </span>
                       </li>
@@ -596,8 +605,8 @@ export function AdminDashboardView() {
                 )}
               </section>
 
-              <section className="bg-white dark:bg-[#0F1D33] border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
-                <div className="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800">
+              <section className="bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] rounded-[22px] overflow-hidden">
+                <div className="px-5 py-3.5 border-b border-black/[0.06] dark:border-white/[0.08]">
                   <h2 className="text-sm font-semibold">Recent Auction History</h2>
                 </div>
                 {data.history.length === 0 ? (
@@ -1849,9 +1858,9 @@ export function AdminDashboardView() {
                 </select>
               </label>
               <p className="text-slate-500 leading-relaxed">
-                Target Firebase Project: <code className="font-mono">rehan-cricket-live</code> ·
-                Region: <code className="font-mono">asia-southeast1</code>. Security rules are
-                managed explicitly via <code className="font-mono">firebase deploy --only database,storage</code>.
+                Active Firebase Project: <code className="font-mono">gen-lang-client-0037135202</code> ·
+                Cloud Firestore (<code className="font-mono">asia-southeast1</code>). Security rules
+                are deployed via <code className="font-mono">firestore.rules</code>.
               </p>
             </div>
           </div>

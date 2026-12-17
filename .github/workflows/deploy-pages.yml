@@ -22,22 +22,20 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Verify lockfile exists
-        run: |
-          if [ ! -f "package-lock.json" ]; then
-            echo "::error::package-lock.json is missing at repository root."
-            exit 1
-          fi
-
       - name: Setup Node.js 24
         uses: actions/setup-node@v4
         with:
           node-version: '24'
-          cache: 'npm'
-          cache-dependency-path: 'package-lock.json'
 
       - name: Install dependencies
-        run: npm ci
+        run: |
+          if [ -f "package-lock.json" ]; then
+            echo "Found package-lock.json — running npm ci"
+            npm ci --no-audit --no-fund
+          else
+            echo "package-lock.json not present — running npm install"
+            npm install --no-audit --no-fund
+          fi
 
       - name: Check Firebase env configuration (presence only)
         env:

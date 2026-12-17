@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Copy, Check, ExternalLink, Upload } from 'lucide-react';
+import { Copy, Check, ExternalLink, Gavel, Trophy, Upload } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTournamentData } from '../hooks/useTournamentData';
 import { updateBroadcastConfig, uploadImageAsset } from '../services/auctionService';
 import type { BroadcastScene, BroadcastTheme } from '../types/auction';
 import { BroadcastOverlayView } from './BroadcastOverlayView';
+import { CricketControlPanel } from './CricketControlPanel';
 
 const SCENES: Array<{ id: BroadcastScene; label: string }> = [
   { id: 'full_auction', label: 'Full Auction' },
@@ -28,6 +29,7 @@ export function BroadcastStudioView() {
   const { profile, isAuctionAdmin } = useAuth();
   const data = useTournamentData();
 
+  const [studioMode, setStudioMode] = useState<'cricket' | 'auction'>('cricket');
   const [lowerTitle, setLowerTitle] = useState('');
   const [lowerSubtitle, setLowerSubtitle] = useState('');
   const [annHeadline, setAnnHeadline] = useState('');
@@ -59,17 +61,16 @@ export function BroadcastStudioView() {
     );
   }
 
-  if (!t || !profile) {
-    return (
-      <div className="bg-white dark:bg-[#0F1D33] border border-slate-200 dark:border-slate-800 rounded-xl p-8 text-center text-sm text-slate-500">
-        Create a tournament in the Admin Dashboard to activate Broadcast Studio.
-      </div>
-    );
+  if (!profile) {
+    return null;
   }
 
-  const overlayUrl = `${window.location.origin}${window.location.pathname}#/overlay?tournament=${encodeURIComponent(t.id)}${cfg?.chromaKeyEnabled ? '&chroma=1' : ''}`;
+  const overlayUrl = t
+    ? `${window.location.origin}${window.location.pathname}#/overlay?mode=auction&tournament=${encodeURIComponent(t.id)}${cfg?.chromaKeyEnabled ? '&chroma=1' : ''}`
+    : '';
 
   const pushPatch = async (patch: Parameters<typeof updateBroadcastConfig>[2], message?: string) => {
+    if (!t) return;
     try {
       await updateBroadcastConfig(profile, t.id, patch);
       if (message) {
@@ -82,12 +83,14 @@ export function BroadcastStudioView() {
   };
 
   const handleCopyUrl = () => {
+    if (!overlayUrl) return;
     navigator.clipboard?.writeText(overlayUrl).catch(() => {});
     setCopied(true);
     window.setTimeout(() => setCopied(false), 2000);
   };
 
   const handleBgUpload = async (file: File) => {
+    if (!t) return;
     setUploading(true);
     try {
       const url = await uploadImageAsset('broadcast', t.id, file);
@@ -101,23 +104,50 @@ export function BroadcastStudioView() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 sm:space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs text-[#C69320] dark:text-[#E5B84B] font-semibold">
-            Private Control Room · {t.name}
+          <p className="text-xs text-[#007AFF] dark:text-[#0A84FF] font-semibold">
+            Broadcast Control Room · {t ? t.name : 'REHAN CRICKET LIVE'}
           </p>
-          <h1 className="text-2xl font-display font-bold text-[#0B1F3A] dark:text-white">
-            Broadcast Control Studio
+          <h1 className="text-[28px] sm:text-[32px] leading-tight font-display font-bold tracking-tight text-[#0B1F3A] dark:text-white">
+            Cricket &amp; Auction Studio
           </h1>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          {data.tournaments.length > 1 && (
+        <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
+          <div className="flex-1 sm:flex-initial grid grid-cols-2 p-1 rounded-[13px] bg-black/[0.06] dark:bg-white/[0.1] gap-1 text-xs font-semibold">
+            <button
+              type="button"
+              onClick={() => setStudioMode('cricket')}
+              className={`min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-[10px] transition-all whitespace-nowrap cursor-pointer ${
+                studioMode === 'cricket'
+                  ? 'bg-white dark:bg-[#2C2C2E] text-[#007AFF] dark:text-[#0A84FF] shadow-xs'
+                  : 'text-[#8E8E93] hover:text-[#0B1F3A] dark:hover:text-white'
+              }`}
+            >
+              <Trophy className="w-3.5 h-3.5" />
+              Cricket Overlay
+            </button>
+            <button
+              type="button"
+              onClick={() => setStudioMode('auction')}
+              className={`min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-[10px] transition-all whitespace-nowrap cursor-pointer ${
+                studioMode === 'auction'
+                  ? 'bg-white dark:bg-[#2C2C2E] text-[#C69320] dark:text-[#E5B84B] shadow-xs'
+                  : 'text-[#8E8E93] hover:text-[#0B1F3A] dark:hover:text-white'
+              }`}
+            >
+              <Gavel className="w-3.5 h-3.5" />
+              Auction Overlay
+            </button>
+          </div>
+
+          {data.tournaments.length > 1 && t && (
             <select
               value={t.id}
               onChange={(e) => data.setSelectedTournamentId(e.target.value)}
-              className="px-3 py-2 text-xs bg-white dark:bg-[#0F1D33] border border-slate-200 dark:border-slate-700 rounded-lg"
+              className="min-h-[44px] px-3.5 py-2 text-xs font-medium bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.1] rounded-xl"
             >
               {data.tournaments.map((item) => (
                 <option key={item.id} value={item.id}>
@@ -126,10 +156,29 @@ export function BroadcastStudioView() {
               ))}
             </select>
           )}
+        </div>
+      </div>
+
+      {studioMode === 'cricket' ? (
+        <CricketControlPanel
+          matchId={t?.id || 'live-main'}
+          defaultSeries={t?.name || 'REHAN CRICKET LIVE'}
+          profile={profile}
+          auctionTeams={data.teams}
+          auctionPlayers={data.players}
+        />
+      ) : !t ? (
+        <div className="bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] rounded-[24px] p-8 text-center text-sm text-[#8E8E93]">
+          Create a tournament in the <strong>Admin</strong> tab to activate the Auction Overlay.
+          (Cricket Live Match Overlay works immediately without a tournament!)
+        </div>
+      ) : (
+        <>
+          <div className="flex flex-wrap items-center justify-end gap-2">
           <button
             type="button"
             onClick={handleCopyUrl}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium bg-white dark:bg-[#0F1D33] border border-slate-200 dark:border-slate-700 rounded-lg hover:border-[#1D4ED8] cursor-pointer"
+            className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.1] rounded-xl hover:border-[#007AFF] cursor-pointer"
           >
             {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
             {copied ? 'OBS URL Copied' : 'Copy OBS Overlay URL'}
@@ -138,16 +187,15 @@ export function BroadcastStudioView() {
             href={overlayUrl}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#1D4ED8] hover:bg-[#1E40AF] rounded-lg"
+            className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#007AFF] dark:bg-[#0A84FF] hover:opacity-90 rounded-xl"
           >
             Open Overlay
             <ExternalLink className="w-3.5 h-3.5" />
           </a>
-        </div>
-      </div>
+          </div>
 
       {statusMsg && (
-        <div className="px-4 py-2.5 rounded-lg bg-[#EBF3FC] dark:bg-[#132C4E] text-xs font-medium text-[#0B1F3A] dark:text-slate-100">
+        <div className="px-4 py-3 rounded-2xl bg-[#EBF3FC] dark:bg-[#0A84FF]/15 text-xs font-medium text-[#0B1F3A] dark:text-slate-100">
           {statusMsg}
         </div>
       )}
@@ -156,8 +204,8 @@ export function BroadcastStudioView() {
       <BroadcastOverlayView tournamentId={t.id} previewMode />
 
       {/* Control Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <section className="lg:col-span-6 bg-white dark:bg-[#0F1D33] border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
+        <section className="lg:col-span-6 bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] rounded-[24px] p-5 space-y-4">
           <h2 className="text-sm font-semibold text-[#0B1F3A] dark:text-white">Scene Switcher</h2>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             {SCENES.map((s) => (
@@ -165,10 +213,10 @@ export function BroadcastStudioView() {
                 key={s.id}
                 type="button"
                 onClick={() => pushPatch({ scene: s.id }, `Switched to ${s.label}`)}
-                className={`px-3 py-2.5 text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
+                className={`min-h-[44px] px-3 py-2 text-xs font-medium rounded-xl border transition-all active:scale-95 cursor-pointer ${
                   (cfg?.scene ?? 'full_auction') === s.id
-                    ? 'bg-[#1D4ED8] border-[#1D4ED8] text-white'
-                    : 'bg-[#F4F7FB] dark:bg-[#081222] border-slate-200 dark:border-slate-700 hover:border-[#1D4ED8]'
+                    ? 'bg-[#007AFF] dark:bg-[#0A84FF] border-transparent text-white'
+                    : 'bg-[#F2F2F7] dark:bg-[#2C2C2E] border-transparent hover:border-[#007AFF]'
                 }`}
               >
                 {s.label}
@@ -176,18 +224,18 @@ export function BroadcastStudioView() {
             ))}
           </div>
 
-          <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
-            <h3 className="text-xs font-semibold text-slate-500">Overlay Theme</h3>
+          <div className="pt-3 border-t border-black/[0.06] dark:border-white/[0.08] space-y-2">
+            <h3 className="text-xs font-semibold text-[#8E8E93]">Overlay Theme</h3>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {THEMES.map((th) => (
                 <button
                   key={th.id}
                   type="button"
                   onClick={() => pushPatch({ theme: th.id }, `Theme set to ${th.label}`)}
-                  className={`px-3 py-2 text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
+                  className={`min-h-[44px] px-3 py-2 text-xs font-medium rounded-xl border transition-all active:scale-95 cursor-pointer ${
                     (cfg?.theme ?? 'royal_gold') === th.id
                       ? 'bg-[#0B1F3A] dark:bg-[#E5B84B] text-white dark:text-[#0B1F3A] border-transparent'
-                      : 'border-slate-200 dark:border-slate-700'
+                      : 'bg-[#F2F2F7] dark:bg-[#2C2C2E] border-transparent'
                   }`}
                 >
                   {th.label}
@@ -358,6 +406,8 @@ export function BroadcastStudioView() {
           </div>
         </section>
       </div>
+        </>
+      )}
     </div>
   );
 }
