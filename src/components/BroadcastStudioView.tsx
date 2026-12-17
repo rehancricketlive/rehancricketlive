@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Copy, Check, ExternalLink, Gavel, Lock, Radio, Trophy, Upload, X } from 'lucide-react';
+import { usePlatformStyle } from '../context/PlatformStyleContext';
 import { useAuth } from '../context/AuthContext';
 import { useTournamentData } from '../hooks/useTournamentData';
 import { updateBroadcastConfig, uploadImageAsset } from '../services/auctionService';
@@ -28,6 +29,8 @@ const THEMES: Array<{ id: BroadcastTheme; label: string }> = [
 ];
 
 export function BroadcastStudioView() {
+  const { uiMode } = usePlatformStyle();
+  const isApk = uiMode === 'apk';
   const { profile, isAuctionAdmin } = useAuth();
   const data = useTournamentData();
 
@@ -121,9 +124,11 @@ export function BroadcastStudioView() {
           <p className="text-xs text-[#007AFF] dark:text-[#0A84FF] font-semibold">
             Broadcast Control Room · {t ? t.name : 'REHAN CRICKET LIVE'}
           </p>
-          <h1 className="text-[28px] sm:text-[32px] leading-tight font-display font-bold tracking-tight text-[#0B1F3A] dark:text-white">
-            Cricket &amp; Auction Studio
-          </h1>
+          {!isApk && (
+            <h1 className="text-[28px] sm:text-[32px] leading-tight font-display font-bold tracking-tight text-[#0B1F3A] dark:text-white">
+              Cricket &amp; Auction Studio
+            </h1>
+          )}
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
@@ -171,7 +176,13 @@ export function BroadcastStudioView() {
       </div>
 
       {!canControl && (
-        <div className="bg-white dark:bg-[#1C1C1E] border border-[#007AFF]/25 dark:border-[#0A84FF]/30 rounded-[22px] p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 shadow-xs">
+        <div
+          className={`bg-white border border-[#007AFF]/25 dark:border-[#0A84FF]/30 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 ${
+            isApk
+              ? 'dark:bg-[#1C1C1E] rounded-[22px] shadow-xs'
+              : 'dark:bg-[#171A21] rounded-2xl apple-web-window'
+          }`}
+        >
           <div className="flex items-start gap-3 min-w-0">
             <div className="w-10 h-10 rounded-xl bg-[#EBF3FC] dark:bg-[#0A84FF]/15 text-[#007AFF] dark:text-[#0A84FF] flex items-center justify-center shrink-0">
               <Radio className="w-5 h-5" />

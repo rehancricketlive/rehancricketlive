@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Check, Copy, ExternalLink, Radio, Share2, Tv, Wifi, WifiOff } from 'lucide-react';
+import { usePlatformStyle } from '../context/PlatformStyleContext';
 import { useTournamentData } from '../hooks/useTournamentData';
 import { subscribeCricketMatch } from '../services/cricketService';
 import { firebaseServices } from '../services/firebase';
@@ -17,6 +18,7 @@ import {
 import { CricketOverlayView } from './CricketOverlayView';
 import { FirebaseConfigScreen } from './FirebaseConfigScreen';
 import { SafeImage } from './SafeImage';
+import stadiumBackdropUrl from '../assets/images/stadium_night_backdrop_1797479046703.jpg';
 
 type MatchTab = 'live' | 'scorecard' | 'xi' | 'standings' | 'obs';
 
@@ -45,6 +47,8 @@ function ballStyle(token: string): string {
 
 export function PublicMatchCenter({ embedded = false }: { embedded?: boolean }) {
   const [searchParams] = useSearchParams();
+  const { uiMode } = usePlatformStyle();
+  const isApk = uiMode === 'apk';
   const data = useTournamentData();
   const activeTournament = data.activeTournament;
   const matchId = searchParams.get('match') || activeTournament?.id || 'live-main';
@@ -155,9 +159,16 @@ export function PublicMatchCenter({ embedded = false }: { embedded?: boolean }) 
                 )}
               </span>
             </div>
-            <h1 className="text-[26px] sm:text-[32px] leading-tight font-display font-bold tracking-tight text-[#0B1F3A] dark:text-white truncate">
-              {match.battingTeam.name} vs {match.bowlingTeam.name}
-            </h1>
+            {!isApk && (
+              <h1 className="text-[28px] sm:text-[32px] leading-tight font-display font-bold tracking-tight text-[#0B1F3A] dark:text-white truncate">
+                {match.battingTeam.name} vs {match.bowlingTeam.name}
+              </h1>
+            )}
+            {isApk && (
+              <p className="text-base font-display font-bold text-[#0B1F3A] dark:text-white truncate">
+                {match.battingTeam.name} vs {match.bowlingTeam.name}
+              </p>
+            )}
           </div>
 
           <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
@@ -194,11 +205,32 @@ export function PublicMatchCenter({ embedded = false }: { embedded?: boolean }) 
         </div>
       )}
 
-      {/* CricScorer Hero Live Scoreboard Card */}
-      <section className="bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] rounded-[26px] overflow-hidden shadow-xs">
-        <div className="bg-gradient-to-br from-[#0B1F3A] via-[#10294B] to-[#08172B] text-white px-5 sm:px-8 py-6 space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
-            <span className="font-medium text-[#E5B84B]">
+      {/* Hero Live Scoreboard Card */}
+      <section
+        className={`bg-white border border-black/[0.06] dark:border-white/[0.08] overflow-hidden ${
+          isApk
+            ? 'dark:bg-[#1C1C1E] rounded-[26px] apple-apk-card'
+            : 'dark:bg-[#171A21] rounded-2xl apple-web-window'
+        }`}
+      >
+        <div className="relative overflow-hidden bg-[#061224] text-white px-5 sm:px-8 py-6 space-y-5">
+          <img
+            src={stadiumBackdropUrl}
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-0 w-full h-full object-cover object-center opacity-40 pointer-events-none select-none"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-br from-[#061224]/92 via-[#0A1D3B]/80 to-[#050E1C]/95 pointer-events-none"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#E5B84B]/60 to-transparent pointer-events-none"
+          />
+
+          <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-200">
+            <span className="font-semibold text-[#E5B84B]">
               {match.matchTitle} · {match.format} ({match.totalOvers} Ov) ·{' '}
               {match.innings === 1 ? '1st Innings' : '2nd Innings'}
               {match.powerplayActive ? ` · ${match.powerplayLabel || 'PP'}` : ''}
@@ -208,7 +240,7 @@ export function PublicMatchCenter({ embedded = false }: { embedded?: boolean }) 
               <button
                 type="button"
                 onClick={handleShare}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-white transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/12 hover:bg-white/20 backdrop-blur-md text-xs font-semibold text-white transition-colors cursor-pointer"
               >
                 {copiedShare ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Share2 className="w-3.5 h-3.5" />}
                 <span>{copiedShare ? 'Link Copied' : 'Share Score'}</span>
@@ -216,7 +248,7 @@ export function PublicMatchCenter({ embedded = false }: { embedded?: boolean }) 
             )}
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+          <div className="relative z-10 grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
             <div className="md:col-span-7 flex items-center gap-4 min-w-0">
               <SafeImage
                 src={match.battingTeam.logoUrl}
@@ -269,7 +301,7 @@ export function PublicMatchCenter({ embedded = false }: { embedded?: boolean }) 
           </div>
 
           {match.firstInningsSummary && (
-            <p className="text-xs text-slate-300 border-t border-white/10 pt-3">
+            <p className="relative z-10 text-xs text-slate-200 border-t border-white/10 pt-3">
               1st Innings: <strong className="text-white">{match.firstInningsSummary}</strong>
             </p>
           )}
@@ -332,8 +364,10 @@ export function PublicMatchCenter({ embedded = false }: { embedded?: boolean }) 
 
       {/* TAB 1: LIVE BATTERS & BOWLER */}
       {tab === 'live' && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <section className="lg:col-span-7 bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] rounded-[22px] overflow-hidden">
+        <div className={isApk ? 'grid grid-cols-1 gap-4' : 'grid grid-cols-1 lg:grid-cols-12 gap-5'}>
+          <section
+            className={`${isApk ? 'rounded-[22px] dark:bg-[#1C1C1E]' : 'lg:col-span-7 rounded-2xl dark:bg-[#171A21] apple-web-window'} bg-white border border-black/[0.06] dark:border-white/[0.08] overflow-hidden`}
+          >
             <div className="px-5 py-3.5 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between">
               <h2 className="text-sm font-semibold">Batters on Crease</h2>
               <span className="text-xs text-[#8E8E93]">R (B) · 4s · 6s · SR</span>
@@ -439,63 +473,62 @@ export function PublicMatchCenter({ embedded = false }: { embedded?: boolean }) 
             </div>
             {match.battingCard.length === 0 ? (
               <p className="p-8 text-xs text-[#8E8E93] text-center">No batting entries yet.</p>
+            ) : isApk ? (
+              <ul className="divide-y divide-black/[0.06] dark:divide-white/[0.08]">
+                {match.battingCard.map((row, idx) => (
+                  <li key={`${row.name}-${idx}`} className="px-4 py-3 flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold truncate">
+                        {row.name}
+                        {row.isNotOut ? ' *' : ''}
+                      </p>
+                      <p className="text-xs text-[#8E8E93] truncate">{row.dismissal}</p>
+                    </div>
+                    <div className="text-right shrink-0 font-mono tabular-nums">
+                      <p className="text-sm font-bold">
+                        {row.runs} <span className="text-xs font-normal text-[#8E8E93]">({row.balls})</span>
+                      </p>
+                      <p className="text-[11px] text-[#8E8E93]">
+                        {row.fours}×4 · {row.sixes}×6
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
             ) : (
-              <>
-                <ul className="sm:hidden divide-y divide-black/[0.06] dark:divide-white/[0.08]">
-                  {match.battingCard.map((row, idx) => (
-                    <li key={`${row.name}-${idx}`} className="px-4 py-3 flex items-center justify-between gap-3">
-                      <div className="min-w-0">
-                        <p className="text-sm font-semibold truncate">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse text-sm">
+                  <thead>
+                    <tr className="border-b border-black/[0.06] dark:border-white/[0.08] bg-[#F2F2F7]/70 dark:bg-black/40 text-xs text-[#8E8E93]">
+                      <th className="py-2.5 px-5">Batter</th>
+                      <th className="py-2.5 px-4">Dismissal</th>
+                      <th className="py-2.5 px-3 text-right">R</th>
+                      <th className="py-2.5 px-3 text-right">B</th>
+                      <th className="py-2.5 px-3 text-right">4s</th>
+                      <th className="py-2.5 px-3 text-right">6s</th>
+                      <th className="py-2.5 px-5 text-right">SR</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-black/[0.06] dark:divide-white/[0.08]">
+                    {match.battingCard.map((row, idx) => (
+                      <tr key={`${row.name}-${idx}`}>
+                        <td className="py-3 px-5 font-semibold">
                           {row.name}
                           {row.isNotOut ? ' *' : ''}
-                        </p>
-                        <p className="text-xs text-[#8E8E93] truncate">{row.dismissal}</p>
-                      </div>
-                      <div className="text-right shrink-0 font-mono tabular-nums">
-                        <p className="text-sm font-bold">
-                          {row.runs} <span className="text-xs font-normal text-[#8E8E93]">({row.balls})</span>
-                        </p>
-                        <p className="text-[11px] text-[#8E8E93]">
-                          {row.fours}×4 · {row.sixes}×6
-                        </p>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-                <div className="hidden sm:block overflow-x-auto">
-                  <table className="w-full text-left border-collapse text-sm">
-                    <thead>
-                      <tr className="border-b border-black/[0.06] dark:border-white/[0.08] bg-[#F2F2F7]/70 dark:bg-black/40 text-xs text-[#8E8E93]">
-                        <th className="py-2.5 px-5">Batter</th>
-                        <th className="py-2.5 px-4">Dismissal</th>
-                        <th className="py-2.5 px-3 text-right">R</th>
-                        <th className="py-2.5 px-3 text-right">B</th>
-                        <th className="py-2.5 px-3 text-right">4s</th>
-                        <th className="py-2.5 px-3 text-right">6s</th>
-                        <th className="py-2.5 px-5 text-right">SR</th>
+                        </td>
+                        <td className="py-3 px-4 text-xs text-[#8E8E93]">{row.dismissal}</td>
+                        <td className="py-3 px-3 text-right font-mono font-bold tabular-nums">{row.runs}</td>
+                        <td className="py-3 px-3 text-right font-mono text-xs tabular-nums">{row.balls}</td>
+                        <td className="py-3 px-3 text-right font-mono text-xs tabular-nums">{row.fours}</td>
+                        <td className="py-3 px-3 text-right font-mono text-xs tabular-nums">{row.sixes}</td>
+                        <td className="py-3 px-5 text-right font-mono text-xs text-[#8E8E93] tabular-nums">
+                          {calcStrikeRate(row.runs, row.balls)}
+                        </td>
                       </tr>
-                    </thead>
-                    <tbody className="divide-y divide-black/[0.06] dark:divide-white/[0.08]">
-                      {match.battingCard.map((row, idx) => (
-                        <tr key={`${row.name}-${idx}`}>
-                          <td className="py-3 px-5 font-semibold">
-                            {row.name}
-                            {row.isNotOut ? ' *' : ''}
-                          </td>
-                          <td className="py-3 px-4 text-xs text-[#8E8E93]">{row.dismissal}</td>
-                          <td className="py-3 px-3 text-right font-mono font-bold tabular-nums">{row.runs}</td>
-                          <td className="py-3 px-3 text-right font-mono text-xs tabular-nums">{row.balls}</td>
-                          <td className="py-3 px-3 text-right font-mono text-xs tabular-nums">{row.fours}</td>
-                          <td className="py-3 px-3 text-right font-mono text-xs tabular-nums">{row.sixes}</td>
-                          <td className="py-3 px-5 text-right font-mono text-xs text-[#8E8E93] tabular-nums">
-                            {calcStrikeRate(row.runs, row.balls)}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             )}
             {match.fallOfWickets.length > 0 && (
               <div className="px-5 py-3 border-t border-black/[0.06] dark:border-white/[0.08] text-xs text-[#8E8E93]">

@@ -1,15 +1,19 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Maximize2, Minimize2, Trophy, Tv, Wifi, WifiOff } from 'lucide-react';
+import { usePlatformStyle } from '../context/PlatformStyleContext';
 import { useServerCountdown, useTournamentData } from '../hooks/useTournamentData';
 import { formatCurrency } from '../types/auction';
 import { firebaseServices } from '../services/firebase';
 import { FirebaseConfigScreen } from './FirebaseConfigScreen';
 import { PublicMatchCenter } from './PublicMatchCenter';
 import { SafeImage } from './SafeImage';
+import stadiumBackdropUrl from '../assets/images/stadium_night_backdrop_1797479046703.jpg';
 
 export function LiveAuctionView() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const { uiMode } = usePlatformStyle();
+  const isApk = uiMode === 'apk';
   const [fullscreen, setFullscreen] = useState(false);
   const [manualMode, setManualMode] = useState<'match' | 'auction' | null>(null);
   const data = useTournamentData();
@@ -219,27 +223,48 @@ export function LiveAuctionView() {
         </div>
       </div>
 
-      {/* iPhone Live Activity Spotlight Card */}
-      <section className="bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] rounded-[26px] overflow-hidden shadow-xs">
+      {/* Apple Stadium Spotlight Card */}
+      <section
+        className={`bg-white border border-black/[0.06] dark:border-white/[0.08] overflow-hidden ${
+          isApk
+            ? 'dark:bg-[#1C1C1E] rounded-[26px] apple-apk-card'
+            : 'dark:bg-[#171A21] rounded-2xl apple-web-window'
+        }`}
+      >
         {player ? (
           <>
-            <div className="bg-gradient-to-br from-[#0B1F3A] via-[#10294B] to-[#08172B] text-white px-5 sm:px-8 py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
-              <div className="lg:col-span-8 flex items-center gap-4 sm:gap-5 min-w-0">
+            <div className="relative overflow-hidden bg-[#061224] text-white px-5 sm:px-8 py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+              <img
+                src={stadiumBackdropUrl}
+                alt=""
+                aria-hidden="true"
+                className="absolute inset-0 w-full h-full object-cover object-center opacity-40 pointer-events-none select-none"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-gradient-to-br from-[#061224]/92 via-[#0A1D3B]/80 to-[#050E1C]/95 pointer-events-none"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#E5B84B]/60 to-transparent pointer-events-none"
+              />
+
+              <div className="relative z-10 lg:col-span-8 flex items-center gap-4 sm:gap-5 min-w-0">
                 <SafeImage
                   src={player.photoUrl}
                   alt={player.fullName}
                   fallbackText={player.fullName}
                   accentColor="#0A84FF"
-                  className="w-20 h-20 sm:w-24 sm:h-24 rounded-[20px] border border-white/15 shrink-0"
+                  className="w-20 h-20 sm:w-24 sm:h-24 rounded-[20px] border border-white/20 shrink-0"
                 />
                 <div className="min-w-0 space-y-1">
-                  <p className="text-xs font-medium text-[#E5B84B] truncate">
+                  <p className="text-xs font-semibold text-[#E5B84B] truncate">
                     {player.playerCode} · {player.categoryName || 'Open'} · {player.role}
                   </p>
                   <h2 className="text-2xl sm:text-4xl font-display font-bold tracking-tight truncate">
                     {player.fullName}
                   </h2>
-                  <p className="text-xs sm:text-sm text-slate-300 truncate">
+                  <p className="text-xs sm:text-sm text-slate-200 truncate">
                     {[
                       player.nickname ? `"${player.nickname}"` : null,
                       player.battingStyle,
@@ -254,8 +279,8 @@ export function LiveAuctionView() {
               </div>
 
               {/* Synchronized Clock */}
-              <div className="lg:col-span-4 lg:text-right flex lg:flex-col items-center lg:items-end justify-between border-t lg:border-t-0 border-white/10 pt-4 lg:pt-0">
-                <p className="text-xs text-slate-300">Synchronized Clock</p>
+              <div className="relative z-10 lg:col-span-4 lg:text-right flex lg:flex-col items-center lg:items-end justify-between border-t lg:border-t-0 border-white/15 pt-4 lg:pt-0">
+                <p className="text-xs text-slate-200">Synchronized Clock</p>
                 <p
                   className={`text-3xl sm:text-4xl font-mono font-semibold tabular-nums ${
                     countdown > 0 && countdown <= 5
@@ -332,21 +357,41 @@ export function LiveAuctionView() {
             </div>
           </>
         ) : (
-          <div className="px-6 py-12 sm:py-14 text-center space-y-2 bg-gradient-to-br from-[#0B1F3A] to-[#08172B] text-white">
-            <p className="text-xs font-semibold text-[#E5B84B]">{statusLabel}</p>
-            <h2 className="text-2xl font-display font-bold">
-              {live?.lastEventMessage || 'Waiting for next player lot'}
-            </h2>
-            <p className="text-sm text-slate-300 max-w-md mx-auto">
-              Updates automatically without refreshing when the auctioneer calls the next player.
-            </p>
+          <div className="relative overflow-hidden px-6 py-12 sm:py-16 text-center space-y-2 bg-[#061224] text-white">
+            <img
+              src={stadiumBackdropUrl}
+              alt=""
+              aria-hidden="true"
+              className="absolute inset-0 w-full h-full object-cover object-center opacity-35 pointer-events-none select-none"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-gradient-to-br from-[#061224]/92 via-[#0A1D3B]/84 to-[#050E1C]/95 pointer-events-none"
+            />
+            <div className="relative z-10 space-y-2">
+              <p className="text-xs font-semibold text-[#E5B84B]">{statusLabel}</p>
+              <h2 className="text-2xl font-display font-bold">
+                {live?.lastEventMessage || 'Waiting for next player lot'}
+              </h2>
+              <p className="text-sm text-slate-200 max-w-md mx-auto">
+                Updates automatically without refreshing when the auctioneer calls the next player.
+              </p>
+            </div>
           </div>
         )}
       </section>
 
-      {/* Real-time Tournament KPIs (2x2 iOS Grouped Tiles on Mobile, 4-col on Desktop) */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] rounded-[22px] divide-y lg:divide-y-0 lg:divide-x divide-black/[0.06] dark:divide-white/[0.08] overflow-hidden">
-        <div className="px-4 sm:px-5 py-4 border-r lg:border-r-0 border-black/[0.06] dark:border-white/[0.08]">
+      {/* Real-time Tournament KPIs (2x2 iOS Grouped Tiles on APK, 4-col on Web) */}
+      <div
+        className={`grid ${
+          isApk
+            ? 'grid-cols-2 rounded-[22px] dark:bg-[#1C1C1E] divide-y'
+            : 'grid-cols-2 lg:grid-cols-4 rounded-2xl dark:bg-[#171A21] apple-web-window divide-y lg:divide-y-0 lg:divide-x'
+        } bg-white border border-black/[0.06] dark:border-white/[0.08] divide-black/[0.06] dark:divide-white/[0.08] overflow-hidden`}
+      >
+        <div
+          className={`px-4 sm:px-5 py-4 border-r ${isApk ? '' : 'lg:border-r-0'} border-black/[0.06] dark:border-white/[0.08]`}
+        >
           <p className="text-xs text-[#8E8E93]">Sold Players</p>
           <p className="mt-1 text-xl font-mono font-semibold tabular-nums">
             {soldPlayers.length} / {data.players.length}
@@ -358,7 +403,9 @@ export function LiveAuctionView() {
             {unsoldPlayers.length}
           </p>
         </div>
-        <div className="px-4 sm:px-5 py-4 border-r lg:border-r-0 border-black/[0.06] dark:border-white/[0.08]">
+        <div
+          className={`px-4 sm:px-5 py-4 border-r ${isApk ? '' : 'lg:border-r-0'} border-black/[0.06] dark:border-white/[0.08]`}
+        >
           <p className="text-xs text-[#8E8E93]">Total Spending</p>
           <p className="mt-1 text-xl font-mono font-semibold tabular-nums text-[#007AFF] dark:text-[#0A84FF]">
             {formatCurrency(totalSpent, currency, unit)}
@@ -375,8 +422,14 @@ export function LiveAuctionView() {
       </div>
 
       {/* Lower Split: Team Purse Summary + Live Activity & Sold Lists */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
-        <section className="lg:col-span-7 bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] rounded-[22px] overflow-hidden">
+      <div className={isApk ? 'grid grid-cols-1 gap-5' : 'grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start'}>
+        <section
+          className={`${
+            isApk
+              ? 'rounded-[22px] dark:bg-[#1C1C1E]'
+              : 'lg:col-span-7 rounded-2xl dark:bg-[#171A21] apple-web-window'
+          } bg-white border border-black/[0.06] dark:border-white/[0.08] overflow-hidden`}
+        >
           <div className="px-5 py-3.5 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between">
             <h3 className="text-sm font-semibold text-[#0B1F3A] dark:text-white">
               Team Purse Summary
@@ -387,10 +440,8 @@ export function LiveAuctionView() {
           </div>
           {data.teams.length === 0 ? (
             <p className="px-5 py-8 text-xs text-[#8E8E93] text-center">No teams registered yet.</p>
-          ) : (
-            <>
-              {/* Mobile iPhone Inset Grouped List */}
-              <ul className="sm:hidden divide-y divide-black/[0.06] dark:divide-white/[0.08]">
+          ) : isApk ? (
+              <ul className="divide-y divide-black/[0.06] dark:divide-white/[0.08]">
                 {data.teams.map((team) => {
                   const pct =
                     team.initialPurse > 0
@@ -431,9 +482,8 @@ export function LiveAuctionView() {
                   );
                 })}
               </ul>
-
-              {/* Desktop / Tablet Table */}
-              <div className="hidden sm:block overflow-x-auto">
+          ) : (
+              <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-sm">
                   <thead>
                     <tr className="border-b border-black/[0.06] dark:border-white/[0.08] bg-[#F2F2F7]/70 dark:bg-black/40 text-xs text-[#8E8E93]">
@@ -474,13 +524,18 @@ export function LiveAuctionView() {
                   </tbody>
                 </table>
               </div>
-            </>
           )}
         </section>
 
-        <div className="lg:col-span-5 space-y-5">
+        <div className={isApk ? 'space-y-5' : 'lg:col-span-5 space-y-5'}>
           {/* Current Lot Bids */}
-          <section className="bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] rounded-[22px] overflow-hidden">
+          <section
+            className={`bg-white border border-black/[0.06] dark:border-white/[0.08] overflow-hidden ${
+              isApk
+                ? 'dark:bg-[#1C1C1E] rounded-[22px] apple-apk-card'
+                : 'dark:bg-[#171A21] rounded-2xl apple-web-window'
+            }`}
+          >
             <div className="px-5 py-3.5 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between">
               <h3 className="text-sm font-semibold text-[#0B1F3A] dark:text-white">
                 Live Bid Feed
@@ -518,7 +573,13 @@ export function LiveAuctionView() {
           </section>
 
           {/* Latest Sold Players */}
-          <section className="bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] rounded-[22px] overflow-hidden">
+          <section
+            className={`bg-white border border-black/[0.06] dark:border-white/[0.08] overflow-hidden ${
+              isApk
+                ? 'dark:bg-[#1C1C1E] rounded-[22px] apple-apk-card'
+                : 'dark:bg-[#171A21] rounded-2xl apple-web-window'
+            }`}
+          >
             <div className="px-5 py-3.5 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between">
               <h3 className="text-sm font-semibold text-[#0B1F3A] dark:text-white">
                 Latest Sold Players

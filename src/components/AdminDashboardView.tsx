@@ -24,6 +24,7 @@ import {
   Users,
   Wallet,
 } from 'lucide-react';
+import { usePlatformStyle } from '../context/PlatformStyleContext';
 import { useAuth } from '../context/AuthContext';
 import { useTournamentData } from '../hooks/useTournamentData';
 import {
@@ -85,6 +86,8 @@ type AdminModule =
   | 'backup';
 
 export function AdminDashboardView() {
+  const { uiMode } = usePlatformStyle();
+  const isApk = uiMode === 'apk';
   const { profile, isSuperAdmin, isAuctionAdmin, isTeamManager, signOut } = useAuth();
   const data = useTournamentData();
   const [module, setModule] = useState<AdminModule>('overview');
@@ -435,10 +438,16 @@ export function AdminDashboardView() {
       : data.teams;
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
-      {/* iOS Grouped Sidebar / Mobile Module Bar */}
-      <aside className="lg:col-span-3 xl:col-span-2 bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] rounded-[22px] p-3.5 space-y-3 no-print">
-        <div className="px-2 py-2 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between lg:block">
+    <div className={isApk ? 'grid grid-cols-1 gap-4 items-start' : 'grid grid-cols-1 lg:grid-cols-12 gap-6 items-start'}>
+      {/* Apple APK Horizontal Strip vs macOS Finder Sidebar Rail */}
+      <aside
+        className={`${
+          isApk
+            ? 'rounded-[22px] bg-white dark:bg-[#1C1C1E] p-3.5'
+            : 'lg:col-span-3 xl:col-span-2 rounded-2xl bg-[#ECEEF2]/80 dark:bg-[#14171F]/90 backdrop-blur-md p-3.5 apple-web-window'
+        } border border-black/[0.06] dark:border-white/[0.08] space-y-3 no-print`}
+      >
+        <div className={`px-2 py-2 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between ${isApk ? '' : 'lg:block'}`}>
           <div className="min-w-0">
             <p className="text-sm font-semibold text-[#0B1F3A] dark:text-white truncate">
               {profile.displayName}
@@ -450,7 +459,7 @@ export function AdminDashboardView() {
           <button
             type="button"
             onClick={signOut}
-            className="lg:hidden min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-semibold text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/30 cursor-pointer"
+            className={`${isApk ? '' : 'lg:hidden'} min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-semibold text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/30 cursor-pointer`}
           >
             Sign Out
           </button>
@@ -475,7 +484,7 @@ export function AdminDashboardView() {
           </div>
         )}
 
-        <nav className="flex lg:flex-col gap-1.5 overflow-x-auto no-scrollbar pb-1 lg:pb-0">
+        <nav className={`flex gap-1.5 overflow-x-auto no-scrollbar pb-1 ${isApk ? '' : 'lg:flex-col lg:pb-0'}`}>
           {navItems
             .filter((item) => item.allowed)
             .map((item) => {
@@ -489,7 +498,7 @@ export function AdminDashboardView() {
                   className={`min-h-[42px] flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs font-medium whitespace-nowrap shrink-0 transition-all active:scale-95 cursor-pointer ${
                     active
                       ? 'bg-[#007AFF] dark:bg-[#0A84FF] text-white font-semibold'
-                      : 'bg-[#F2F2F7] lg:bg-transparent dark:bg-[#2C2C2E] lg:dark:bg-transparent text-slate-700 dark:text-slate-300 hover:bg-black/[0.04] dark:hover:bg-white/[0.06]'
+                      : `${isApk ? 'bg-[#F2F2F7] dark:bg-[#2C2C2E]' : 'bg-white/70 lg:bg-transparent dark:bg-[#2C2C2E] lg:dark:bg-transparent'} text-slate-700 dark:text-slate-300 hover:bg-black/[0.04] dark:hover:bg-white/[0.06]`
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5 shrink-0" />
@@ -509,20 +518,22 @@ export function AdminDashboardView() {
           )}
         </nav>
 
-        <div className="hidden lg:block pt-2 border-t border-black/[0.06] dark:border-white/[0.08]">
-          <button
-            type="button"
-            onClick={signOut}
-            className="w-full min-h-[42px] flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-red-700 dark:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
-          >
-            <LogOut className="w-3.5 h-3.5" />
-            <span>Sign Out</span>
-          </button>
-        </div>
+        {!isApk && (
+          <div className="hidden lg:block pt-2 border-t border-black/[0.06] dark:border-white/[0.08]">
+            <button
+              type="button"
+              onClick={signOut}
+              className="w-full min-h-[42px] flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-red-700 dark:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              <span>Sign Out</span>
+            </button>
+          </div>
+        )}
       </aside>
 
       {/* Main Panel */}
-      <div className="lg:col-span-9 xl:col-span-10 space-y-5 sm:space-y-6 min-w-0">
+      <div className={isApk ? 'space-y-4 min-w-0' : 'lg:col-span-9 xl:col-span-10 space-y-5 sm:space-y-6 min-w-0'}>
         {message && (
           <div
             className={`px-4 py-3 rounded-2xl border text-xs font-medium ${

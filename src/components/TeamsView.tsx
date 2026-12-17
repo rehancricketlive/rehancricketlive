@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ChevronRight, Search, X } from 'lucide-react';
+import { usePlatformStyle } from '../context/PlatformStyleContext';
 import { useTournamentData } from '../hooks/useTournamentData';
 import { formatCurrency, type Player, type PlayingRole } from '../types/auction';
 import { firebaseServices } from '../services/firebase';
@@ -7,6 +8,8 @@ import { FirebaseConfigScreen } from './FirebaseConfigScreen';
 import { SafeImage } from './SafeImage';
 
 export function TeamsView() {
+  const { uiMode } = usePlatformStyle();
+  const isApk = uiMode === 'apk';
   const data = useTournamentData();
   const [viewMode, setViewMode] = useState<'teams' | 'players'>('teams');
   const [selectedTeamId, setSelectedTeamId] = useState<string>('');
@@ -74,9 +77,11 @@ export function TeamsView() {
           <p className="text-xs text-[#8E8E93]">
             {t.name} · {t.season}
           </p>
-          <h1 className="text-[28px] sm:text-[32px] leading-tight font-display font-bold tracking-tight text-[#0B1F3A] dark:text-white">
-            Teams &amp; Players
-          </h1>
+          {!isApk && (
+            <h1 className="text-[28px] sm:text-[32px] leading-tight font-display font-bold tracking-tight text-[#0B1F3A] dark:text-white">
+              Teams &amp; Players
+            </h1>
+          )}
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
@@ -124,15 +129,19 @@ export function TeamsView() {
 
       {viewMode === 'teams' ? (
         <div className="space-y-5 sm:space-y-6">
-          <div className="bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] rounded-[22px] overflow-hidden">
+          <div
+            className={`bg-white border border-black/[0.06] dark:border-white/[0.08] overflow-hidden ${
+              isApk
+                ? 'dark:bg-[#1C1C1E] rounded-[22px]'
+                : 'dark:bg-[#171A21] rounded-2xl apple-web-window'
+            }`}
+          >
             {data.teams.length === 0 ? (
               <p className="p-10 text-sm text-[#8E8E93] text-center">
                 No teams registered in this tournament yet.
               </p>
-            ) : (
-              <>
-                {/* Mobile iOS Inset Grouped Franchise Rows */}
-                <ul className="sm:hidden divide-y divide-black/[0.06] dark:divide-white/[0.08]">
+            ) : isApk ? (
+                <ul className="divide-y divide-black/[0.06] dark:divide-white/[0.08]">
                   {data.teams.map((team) => {
                     const pct =
                       team.initialPurse > 0
@@ -186,9 +195,8 @@ export function TeamsView() {
                     );
                   })}
                 </ul>
-
-                {/* Desktop Table */}
-                <div className="hidden sm:block overflow-x-auto">
+            ) : (
+                <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse text-sm">
                     <thead>
                       <tr className="border-b border-black/[0.06] dark:border-white/[0.08] bg-[#F2F2F7]/70 dark:bg-black/40 text-xs text-[#8E8E93]">
@@ -264,7 +272,6 @@ export function TeamsView() {
                     </tbody>
                   </table>
                 </div>
-              </>
             )}
           </div>
 
@@ -304,10 +311,8 @@ export function TeamsView() {
                 <p className="p-8 text-sm text-[#8E8E93] text-center">
                   No players acquired by {selectedTeam.name} yet.
                 </p>
-              ) : (
-                <>
-                  {/* Mobile Inset Tap Rows */}
-                  <ul className="sm:hidden divide-y divide-black/[0.06] dark:divide-white/[0.08]">
+              ) : isApk ? (
+                  <ul className="divide-y divide-black/[0.06] dark:divide-white/[0.08]">
                     {selectedTeamRoster.map((p) => (
                       <li key={p.id}>
                         <button
@@ -342,9 +347,8 @@ export function TeamsView() {
                       </li>
                     ))}
                   </ul>
-
-                  {/* Desktop Table */}
-                  <div className="hidden sm:block overflow-x-auto">
+              ) : (
+                  <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse text-sm">
                       <thead>
                         <tr className="border-b border-black/[0.06] dark:border-white/[0.08] bg-[#F2F2F7]/70 dark:bg-black/40 text-xs text-[#8E8E93]">
@@ -392,7 +396,6 @@ export function TeamsView() {
                       </tbody>
                     </table>
                   </div>
-                </>
               )}
             </section>
           )}
@@ -438,13 +441,17 @@ export function TeamsView() {
             </select>
           </div>
 
-          <div className="bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] rounded-[22px] overflow-hidden">
+          <div
+            className={`bg-white border border-black/[0.06] dark:border-white/[0.08] overflow-hidden ${
+              isApk
+                ? 'dark:bg-[#1C1C1E] rounded-[22px]'
+                : 'dark:bg-[#171A21] rounded-2xl apple-web-window'
+            }`}
+          >
             {filteredPlayers.length === 0 ? (
               <p className="p-10 text-sm text-[#8E8E93] text-center">No matching players found.</p>
-            ) : (
-              <>
-                {/* Mobile Inset Grouped Tap Rows */}
-                <ul className="sm:hidden divide-y divide-black/[0.06] dark:divide-white/[0.08]">
+            ) : isApk ? (
+                <ul className="divide-y divide-black/[0.06] dark:divide-white/[0.08]">
                   {filteredPlayers.map((p) => {
                     const buyer = p.soldToTeamId ? teamMap.get(p.soldToTeamId) : null;
                     return (
@@ -486,9 +493,8 @@ export function TeamsView() {
                     );
                   })}
                 </ul>
-
-                {/* Desktop Table */}
-                <div className="hidden sm:block overflow-x-auto">
+            ) : (
+                <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse text-sm">
                     <thead>
                       <tr className="border-b border-black/[0.06] dark:border-white/[0.08] bg-[#F2F2F7]/70 dark:bg-black/40 text-xs text-[#8E8E93]">
@@ -548,7 +554,6 @@ export function TeamsView() {
                     </tbody>
                   </table>
                 </div>
-              </>
             )}
           </div>
         </div>
@@ -557,17 +562,23 @@ export function TeamsView() {
       {/* iPhone Bottom Sheet / Desktop Modal for Player Profile */}
       {profilePlayer && (
         <div
-          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center sm:p-4"
+          className={`fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex justify-center ${
+            isApk ? 'items-end' : 'items-center p-4'
+          }`}
           onClick={() => setProfilePlayer(null)}
         >
           <div
-            className="ios-sheet-enter max-w-lg w-full bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.1] rounded-t-[28px] sm:rounded-[26px] overflow-hidden pb-safe"
+            className={`ios-sheet-enter max-w-lg w-full bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.1] overflow-hidden pb-safe ${
+              isApk ? 'rounded-t-[28px]' : 'rounded-2xl shadow-2xl'
+            }`}
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="bg-[#0B1F3A] text-white px-6 pt-3 sm:pt-5 pb-5">
-              <div className="sm:hidden pb-3 flex justify-center">
-                <div className="w-10 h-1 rounded-full bg-white/30" />
-              </div>
+            <div className={`bg-[#0B1F3A] text-white px-6 pb-5 ${isApk ? 'pt-3' : 'pt-5'}`}>
+              {isApk && (
+                <div className="pb-3 flex justify-center">
+                  <div className="w-10 h-1 rounded-full bg-white/30" />
+                </div>
+              )}
               <div className="flex items-start justify-between gap-4">
                 <div className="flex items-center gap-4">
                   <SafeImage

@@ -2,11 +2,13 @@ import {
   GoogleAuthProvider,
   RecaptchaVerifier,
   createUserWithEmailAndPassword,
+  getRedirectResult,
   sendPasswordResetEmail,
   signInWithCustomToken,
   signInWithEmailAndPassword,
   signInWithPhoneNumber,
   signInWithPopup,
+  signInWithRedirect,
   signOut,
   updateProfile,
   type ConfirmationResult,
@@ -63,6 +65,27 @@ export async function loginWithGoogle(): Promise<User> {
   const credential = await signInWithPopup(auth, provider);
   await syncUserProfileOnLogin(credential.user, 'google');
   return credential.user;
+}
+
+export async function loginWithGoogleRedirect(): Promise<void> {
+  const auth = requireAuth();
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: 'select_account' });
+  await signInWithRedirect(auth, provider);
+}
+
+export async function consumeGoogleRedirectResult(): Promise<User | null> {
+  if (!firebaseServices.auth) return null;
+  try {
+    const result = await getRedirectResult(firebaseServices.auth);
+    if (result?.user) {
+      await syncUserProfileOnLogin(result.user, 'google_redirect');
+      return result.user;
+    }
+  } catch {
+    // Ignore stale redirect errors on unrelated page loads
+  }
+  return null;
 }
 
 export async function requestPasswordReset(email: string): Promise<void> {

@@ -1,7 +1,20 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import type { ConfirmationResult, RecaptchaVerifier } from 'firebase/auth';
-import { Eye, EyeOff, Lock, LogOut, RefreshCw, ShieldCheck } from 'lucide-react';
+import {
+  Check,
+  Copy,
+  Eye,
+  EyeOff,
+  Lock,
+  LogOut,
+  Mail,
+  MessageCircle,
+  Phone,
+  RefreshCw,
+  ShieldCheck,
+} from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { usePlatformStyle } from '../context/PlatformStyleContext';
 import {
   COUNTRY_DIAL_CODES,
   buildE164PhoneNumber,
@@ -9,19 +22,24 @@ import {
 } from '../data/countryCodes';
 import {
   callBootstrapSuperAdmin,
+  consumeGoogleRedirectResult,
   createRecaptchaVerifier,
   formatFirebaseAuthError,
   loginWithEmail,
   loginWithGoogle,
+  loginWithGoogleRedirect,
   registerWithEmail,
   requestPasswordReset,
+  requestWhatsAppOtp,
   sendSmsOtp,
   verifySmsOtp,
+  verifyWhatsAppOtp,
 } from '../services/authService';
 import { firebaseServices } from '../services/firebase';
+import trophyEmblemUrl from '../assets/images/broadcast_trophy_emblem_1797479046758.jpg';
 import { FirebaseConfigScreen } from './FirebaseConfigScreen';
 
-type AuthTab = 'google' | 'email' | 'sms';
+type AuthTab = 'google' | 'email' | 'sms' | 'whatsapp';
 
 interface AuthGateProps {
   children: ReactNode;
@@ -29,11 +47,121 @@ interface AuthGateProps {
   title?: string;
 }
 
+function evaluatePasswordStrength(pw: string): {
+  label: string;
+  score: number;
+  barCls: string;
+  textCls: string;
+} {
+  if (!pw) {
+    return { label: '', score: 0, barCls: 'bg-slate-300', textCls: 'text-[#8E8E93]' };
+  }
+  let score = 0;
+  if (pw.length >= 6) score += 1;
+  if (pw.length >= 10) score += 1;
+  if (/[A-Z]/.test(pw) && /[0-9!@#$%^&*]/.test(pw)) score += 1;
+
+  if (score <= 1) {
+    return {
+      label: 'Weak · Use 8+ chars with numbers',
+      score: 1,
+      barCls: 'bg-red-500',
+      textCls: 'text-red-600 dark:text-red-400',
+    };
+  }
+  if (score === 2) {
+    return {
+      label: 'Good · Add symbol or uppercase for max security',
+      score: 2,
+      barCls: 'bg-amber-500',
+      textCls: 'text-amber-600 dark:text-amber-400',
+    };
+  }
+  return {
+    label: 'Strong password',
+    score: 3,
+    barCls: 'bg-emerald-500',
+    textCls: 'text-emerald-600 dark:text-emerald-400',
+  };
+}
+
+function OtpDigitBoxes({
+  value,
+  onChange,
+  disabled,
+}: {
+  value: string;
+  onChange: (next: string) => void;
+  disabled?: boolean;
+}) {
+  const inputsRef = useRef<Array<HTMLInputElement | null>>([]);
+  const digits = Array.from({ length: 6 }, (_, idx) => value[idx] ?? '');
+
+  const setCharAt = (idx: number, char: string) => {
+    const clean = char.replace(/\D/g, '');
+    if (!clean) {
+      const arr = [...digits];
+      arr[idx] = '';
+      onChange(arr.join(''));
+      return;
+    }
+    if (clean.length > 1) {
+      onChange(clean.slice(0, 6));
+      const focusIdx = Math.min(5, clean.length - 1);
+      inputsRef.current[focusIdx]?.focus();
+      return;
+    }
+    const arr = [...digits];
+    arr[idx] = clean;
+    onChange(arr.join(''));
+    if (idx < 5) {
+      inputsRef.current[idx + 1]?.focus();
+    }
+  };
+
+  return (
+    <div className="grid grid-cols-6 gap-2">
+      {digits.map((digit, idx) => (
+        <input
+          key={idx}
+          ref={(el) => {
+            inputsRef.current[idx] = el;
+          }}
+          type="text"
+          inputMode="numeric"
+          autoComplete={idx === 0 ? 'one-time-code' : 'off'}
+          maxLength={6}
+          disabled={disabled}
+          aria-label={`OTP digit ${idx + 1}`}
+          value={digit}
+          onChange={(e) => setCharAt(idx, e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Backspace' && !digits[idx] && idx > 0) {
+              inputsRef.current[idx - 1]?.focus();
+            }
+          }}
+          onPaste={(e) => {
+            const pasted = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6);
+            if (pasted) {
+              e.preventDefault();
+              onChange(pasted);
+              inputsRef.current[Math.min(5, pasted.length - 1)]?.focus();
+            }
+          }}
+          className="w-full h-12 sm:h-13 text-center text-lg font-mono font-bold bg-[#F2F2F7] dark:bg-[#242936] text-[#0B1F3A] dark:text-white border border-black/[0.08] dark:border-white/[0.12] rounded-xl focus:outline-none focus:border-[#007AFF] focus:ring-2 focus:ring-[#007AFF]/20 transition-all"
+        />
+      ))}
+    </div>
+  );
+}
+
 export function AuthGate({
   children,
   requireAdminRole = true,
   title = 'Administrator Sign In',
 }: AuthGateProps) {
+  const { uiMode } = usePlatformStyle();
+  const isApk = uiMode === 'apk';
   const { firebaseUser, profile, loading, hasAdminAccess, refreshProfile, signOut } = useAuth();
 
   const [tab, setTab] = useState<AuthTab>('google');
@@ -47,6 +175,7 @@ export function AuthGate({
   const [localPhone, setLocalPhone] = useState('');
   const [otpCode, setOtpCode] = useState('');
   const [smsConfirmation, setSmsConfirmation] = useState<ConfirmationResult | null>(null);
+  const [waSent, setWaSent] = useState(false);
   const [sentToPhone, setSentToPhone] = useState('');
   const [cooldown, setCooldown] = useState(0);
   const [otpAttempts, setOtpAttempts] = useState(0);
@@ -57,8 +186,10 @@ export function AuthGate({
   const recaptchaSlotRef = useRef<HTMLDivElement | null>(null);
 
   const [busy, setBusy] = useState(false);
+  const [popupBlocked, setPopupBlocked] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [copiedUid, setCopiedUid] = useState(false);
 
   // Bootstrap Super Admin state
   const [setupSecret, setSetupSecret] = useState('');
@@ -74,6 +205,12 @@ export function AuthGate({
     () => buildE164PhoneNumber(selectedCountry.dialCode, localPhone),
     [selectedCountry.dialCode, localPhone]
   );
+
+  const pwStrength = useMemo(() => evaluatePasswordStrength(password), [password]);
+
+  useEffect(() => {
+    void consumeGoogleRedirectResult();
+  }, []);
 
   const clearRecaptcha = () => {
     const prevVerifier = recaptchaRef.current;
@@ -91,7 +228,6 @@ export function AuthGate({
       }
     }
     if (prevSlot) {
-      // Remove detached slot after Google reCAPTCHA finishes any pending frame callbacks
       window.setTimeout(() => {
         if (prevSlot.parentNode) {
           prevSlot.parentNode.removeChild(prevSlot);
@@ -158,7 +294,7 @@ export function AuthGate({
   if (loading) {
     return (
       <div className="max-w-md mx-auto py-16 text-center space-y-3">
-        <div className="w-8 h-8 mx-auto rounded-full border-2 border-[#1D4ED8] border-t-transparent animate-spin" />
+        <div className="w-8 h-8 mx-auto rounded-full border-2 border-[#007AFF] border-t-transparent animate-spin" />
         <p className="text-sm text-slate-600 dark:text-slate-300">Verifying session and role...</p>
       </div>
     );
@@ -202,13 +338,32 @@ export function AuthGate({
 
     const handleGoogle = async () => {
       setBusy(true);
+      setPopupBlocked(false);
       setError(null);
       setNotice(null);
       try {
         await loginWithGoogle();
       } catch (err) {
+        const code =
+          err && typeof err === 'object' && 'code' in err
+            ? String((err as { code?: unknown }).code || '')
+            : '';
+        if (code === 'auth/popup-blocked') {
+          setPopupBlocked(true);
+        }
         setError(formatFirebaseAuthError(err));
       } finally {
+        setBusy(false);
+      }
+    };
+
+    const handleGoogleRedirect = async () => {
+      setBusy(true);
+      setError(null);
+      try {
+        await loginWithGoogleRedirect();
+      } catch (err) {
+        setError(formatFirebaseAuthError(err));
         setBusy(false);
       }
     };
@@ -288,15 +443,56 @@ export function AuthGate({
       }
     };
 
+    const handleSendWhatsApp = async (e: FormEvent) => {
+      e.preventDefault();
+      if (cooldown > 0) return;
+      if (!isValidE164(formattedE164)) {
+        setError(
+          `Enter a valid mobile number for ${selectedCountry.name} (e.g. ${selectedCountry.dialCode} ${selectedCountry.sample}).`
+        );
+        return;
+      }
+      setBusy(true);
+      setError(null);
+      setNotice(null);
+      try {
+        const res = await requestWhatsAppOtp(formattedE164);
+        setWaSent(true);
+        setSentToPhone(formattedE164);
+        setOtpCode('');
+        setCooldown(res.cooldownSeconds ?? 60);
+        setNotice(res.message);
+      } catch (err) {
+        setError(formatFirebaseAuthError(err));
+      } finally {
+        setBusy(false);
+      }
+    };
+
+    const handleVerifyWhatsApp = async (e: FormEvent) => {
+      e.preventDefault();
+      setBusy(true);
+      setError(null);
+      try {
+        await verifyWhatsAppOtp(sentToPhone || formattedE164, otpCode);
+      } catch (err) {
+        setError(formatFirebaseAuthError(err));
+      } finally {
+        setBusy(false);
+      }
+    };
+
     const renderCountryPhoneInput = (labelText: string) => (
       <div className="space-y-1.5">
-        <label className="block text-xs text-slate-600 dark:text-slate-300">{labelText}</label>
+        <label className="block text-xs font-medium text-slate-600 dark:text-slate-300">
+          {labelText}
+        </label>
         <div className="flex gap-2">
           <select
             aria-label="Country code"
             value={countryIso}
             onChange={(e) => setCountryIso(e.target.value)}
-            className="w-[132px] shrink-0 min-h-[44px] px-2.5 py-2 text-xs sm:text-sm bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[#0B1F3A] dark:text-white border border-black/[0.06] dark:border-white/[0.1] rounded-xl focus:outline-none focus:border-[#007AFF]"
+            className="w-[132px] shrink-0 min-h-[44px] px-2.5 py-2 text-xs sm:text-sm bg-[#F2F2F7] dark:bg-[#242936] text-[#0B1F3A] dark:text-white border border-black/[0.06] dark:border-white/[0.1] rounded-xl focus:outline-none focus:border-[#007AFF]"
           >
             {COUNTRY_DIAL_CODES.map((c) => (
               <option key={c.iso} value={c.iso}>
@@ -312,12 +508,12 @@ export function AuthGate({
             value={localPhone}
             onChange={(e) => setLocalPhone(e.target.value)}
             placeholder={selectedCountry.sample}
-            className="flex-1 min-w-0 min-h-[44px] px-3.5 py-2 text-sm font-mono bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[#0B1F3A] dark:text-white border border-black/[0.06] dark:border-white/[0.1] rounded-xl focus:outline-none focus:border-[#007AFF]"
+            className="flex-1 min-w-0 min-h-[44px] px-3.5 py-2 text-sm font-mono bg-[#F2F2F7] dark:bg-[#242936] text-[#0B1F3A] dark:text-white border border-black/[0.06] dark:border-white/[0.1] rounded-xl focus:outline-none focus:border-[#007AFF]"
           />
         </div>
         {localPhone.trim().length > 0 && (
           <p className="text-[11px] text-slate-500 dark:text-slate-400">
-            OTP number:{' '}
+            OTP target:{' '}
             <span
               className={`font-mono font-semibold ${
                 isValidE164(formattedE164)
@@ -332,260 +528,409 @@ export function AuthGate({
       </div>
     );
 
-    return (
-      <div className="max-w-md mx-auto py-4 sm:py-10">
-        <div className="bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] rounded-[28px] p-6 sm:p-8 space-y-6 shadow-xs">
-          <div className="space-y-1.5">
-            <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#007AFF] dark:text-[#0A84FF]">
-              <Lock className="w-3.5 h-3.5" />
-              <span>Protected Workspace</span>
-            </div>
-            <h1 className="text-[26px] leading-tight font-display font-bold text-[#0B1F3A] dark:text-white">
-              {title}
-            </h1>
-            <p className="text-xs text-[#8E8E93] leading-relaxed">
-              Signing in verifies your identity via Firebase Authentication. Administrative access
-              requires an explicitly assigned role.
+    const authTabs: Array<{ id: AuthTab; label: string; icon: typeof Mail }> = [
+      { id: 'google', label: 'Google', icon: ShieldCheck },
+      { id: 'email', label: 'Email', icon: Mail },
+      { id: 'sms', label: 'SMS', icon: Phone },
+      { id: 'whatsapp', label: 'WhatsApp', icon: MessageCircle },
+    ];
+
+    const authFormCard = (
+      <div className="space-y-5">
+        <div className="space-y-1.5">
+          <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#007AFF] dark:text-[#0A84FF]">
+            <Lock className="w-3.5 h-3.5" />
+            <span>Verified Workspace Access</span>
+          </div>
+          <h1 className="text-[24px] sm:text-[26px] leading-tight font-display font-bold text-[#0B1F3A] dark:text-white">
+            {title}
+          </h1>
+          <p className="text-xs text-[#8E8E93] leading-relaxed">
+            Sign in securely with Google, Email, SMS OTP, or WhatsApp OTP. Admin roles are verified server-side.
+          </p>
+        </div>
+
+        {/* 4-Method Apple Segmented Control */}
+        <div className="grid grid-cols-4 p-1 bg-black/[0.06] dark:bg-white/[0.09] rounded-[13px] gap-1 text-xs font-semibold">
+          {authTabs.map(({ id, label, icon: Icon }) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => {
+                setTab(id);
+                setError(null);
+                setNotice(null);
+                setPopupBlocked(false);
+                if (id !== 'sms') {
+                  clearRecaptcha();
+                }
+              }}
+              className={`min-h-[38px] inline-flex items-center justify-center gap-1 px-1.5 py-1.5 rounded-[10px] transition-all whitespace-nowrap cursor-pointer ${
+                tab === id
+                  ? 'bg-white dark:bg-[#2C2C2E] text-[#0B1F3A] dark:text-white shadow-xs'
+                  : 'text-[#8E8E93] hover:text-[#0B1F3A] dark:hover:text-white'
+              }`}
+            >
+              <Icon className="w-3.5 h-3.5 shrink-0 hidden sm:inline" />
+              <span>{label}</span>
+            </button>
+          ))}
+        </div>
+
+        {error && (
+          <div className="p-3.5 rounded-2xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 text-xs text-red-700 dark:text-red-200 leading-relaxed">
+            {error}
+          </div>
+        )}
+
+        {notice && (
+          <div className="p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 text-xs text-emerald-800 dark:text-emerald-200 leading-relaxed">
+            {notice}
+          </div>
+        )}
+
+        {tab === 'google' && (
+          <div className="space-y-3.5">
+            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+              Recommended for tournament owners and broadcast operators. Sign in with one tap using your verified Google account.
             </p>
-          </div>
-
-          <div className="grid grid-cols-3 p-1 bg-black/[0.06] dark:bg-white/[0.1] rounded-[13px] gap-1 text-xs font-semibold">
-            {(
-              [
-                ['google', 'Google'],
-                ['email', 'Email'],
-                ['sms', 'SMS OTP'],
-              ] as const
-            ).map(([id, label]) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => {
-                  setTab(id);
-                  setError(null);
-                  setNotice(null);
-                  if (id !== 'sms') {
-                    clearRecaptcha();
-                  }
-                }}
-                className={`min-h-[38px] py-1.5 rounded-[10px] transition-all whitespace-nowrap cursor-pointer ${
-                  tab === id
-                    ? 'bg-white dark:bg-[#2C2C2E] text-[#0B1F3A] dark:text-white shadow-xs'
-                    : 'text-[#8E8E93] hover:text-[#0B1F3A] dark:hover:text-white'
-                }`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-
-          {error && (
-            <div className="p-3.5 rounded-2xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 text-xs text-red-700 dark:text-red-200 leading-relaxed">
-              {error}
-            </div>
-          )}
-
-          {notice && (
-            <div className="p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 text-xs text-emerald-800 dark:text-emerald-200 leading-relaxed">
-              {notice}
-            </div>
-          )}
-
-          {tab === 'google' && (
-            <div className="space-y-4">
-              <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                Google Sign-In is ready immediately. Use your verified Google account to access the
-                workspace.
-              </p>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={handleGoogle}
+              className="w-full min-h-[48px] py-3 px-4 text-sm font-semibold bg-[#0B1F3A] dark:bg-white text-white dark:text-[#0B1F3A] hover:opacity-90 disabled:opacity-50 rounded-2xl active:scale-[0.98] transition-all cursor-pointer"
+            >
+              {busy ? 'Opening Google...' : 'Continue with Google'}
+            </button>
+            {popupBlocked && (
               <button
                 type="button"
                 disabled={busy}
-                onClick={handleGoogle}
-                className="w-full min-h-[48px] py-3 px-4 text-sm font-semibold bg-[#0B1F3A] dark:bg-white text-white dark:text-[#0B1F3A] hover:opacity-90 disabled:opacity-50 rounded-2xl active:scale-[0.98] transition-all cursor-pointer"
+                onClick={handleGoogleRedirect}
+                className="w-full min-h-[44px] py-2.5 px-4 text-xs font-semibold text-[#007AFF] dark:text-[#0A84FF] bg-[#EBF3FC] dark:bg-[#0A84FF]/15 rounded-xl cursor-pointer"
               >
-                {busy ? 'Opening Google...' : 'Continue with Google'}
+                Popup blocked? Use Full-Page Google Redirect
               </button>
-            </div>
-          )}
+            )}
+          </div>
+        )}
 
-          {tab === 'email' && (
-            <form onSubmit={handleEmailSubmit} className="space-y-4">
-              {isRegister && (
-                <label className="block space-y-1.5 text-xs text-slate-600 dark:text-slate-300">
-                  <span>Full Name</span>
-                  <input
-                    required
-                    type="text"
-                    value={displayName}
-                    onChange={(e) => setDisplayName(e.target.value)}
-                    placeholder="Rehan Akhtar"
-                    className="w-full min-h-[44px] px-3.5 py-2 text-sm bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[#0B1F3A] dark:text-white border border-black/[0.06] dark:border-white/[0.1] rounded-xl focus:outline-none focus:border-[#007AFF]"
-                  />
-                </label>
-              )}
+        {tab === 'email' && (
+          <form onSubmit={handleEmailSubmit} className="space-y-3.5">
+            {isRegister && (
               <label className="block space-y-1.5 text-xs text-slate-600 dark:text-slate-300">
-                <span>Email Address</span>
+                <span>Full Name</span>
                 <input
                   required
-                  type="email"
-                  autoComplete="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="admin@example.com"
-                  className="w-full min-h-[44px] px-3.5 py-2 text-sm bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[#0B1F3A] dark:text-white border border-black/[0.06] dark:border-white/[0.1] rounded-xl focus:outline-none focus:border-[#007AFF]"
+                  type="text"
+                  value={displayName}
+                  onChange={(e) => setDisplayName(e.target.value)}
+                  placeholder="Rehan Akhtar"
+                  className="w-full min-h-[44px] px-3.5 py-2 text-sm bg-[#F2F2F7] dark:bg-[#242936] text-[#0B1F3A] dark:text-white border border-black/[0.06] dark:border-white/[0.1] rounded-xl focus:outline-none focus:border-[#007AFF]"
                 />
               </label>
-              <label className="block space-y-1.5 text-xs text-slate-600 dark:text-slate-300">
-                <span>Password</span>
-                <div className="relative">
-                  <input
-                    required
-                    minLength={6}
-                    type={showPassword ? 'text' : 'password'}
-                    autoComplete={isRegister ? 'new-password' : 'current-password'}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="••••••••"
-                    className="w-full min-h-[44px] px-3.5 py-2 pr-11 text-sm bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[#0B1F3A] dark:text-white border border-black/[0.06] dark:border-white/[0.1] rounded-xl focus:outline-none focus:border-[#007AFF]"
-                  />
-                  <button
-                    type="button"
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    onClick={() => setShowPassword((v) => !v)}
-                    className="absolute right-1 top-1/2 -translate-y-1/2 min-w-[40px] min-h-[40px] flex items-center justify-center text-[#8E8E93] hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
-                  >
-                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                  </button>
+            )}
+            <label className="block space-y-1.5 text-xs text-slate-600 dark:text-slate-300">
+              <span>Email Address</span>
+              <input
+                required
+                type="email"
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="admin@example.com"
+                className="w-full min-h-[44px] px-3.5 py-2 text-sm bg-[#F2F2F7] dark:bg-[#242936] text-[#0B1F3A] dark:text-white border border-black/[0.06] dark:border-white/[0.1] rounded-xl focus:outline-none focus:border-[#007AFF]"
+              />
+            </label>
+            <div className="space-y-1.5">
+              <label className="block text-xs text-slate-600 dark:text-slate-300">Password</label>
+              <div className="relative">
+                <input
+                  required
+                  minLength={6}
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete={isRegister ? 'new-password' : 'current-password'}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="w-full min-h-[44px] px-3.5 py-2 pr-11 text-sm bg-[#F2F2F7] dark:bg-[#242936] text-[#0B1F3A] dark:text-white border border-black/[0.06] dark:border-white/[0.1] rounded-xl focus:outline-none focus:border-[#007AFF]"
+                />
+                <button
+                  type="button"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  onClick={() => setShowPassword((v) => !v)}
+                  className="absolute right-1 top-1/2 -translate-y-1/2 min-w-[40px] min-h-[40px] flex items-center justify-center text-[#8E8E93] hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+              {isRegister && password.length > 0 && (
+                <div className="space-y-1 pt-0.5">
+                  <div className="grid grid-cols-3 gap-1 h-1">
+                    {[1, 2, 3].map((step) => (
+                      <div
+                        key={step}
+                        className={`rounded-full transition-colors ${
+                          pwStrength.score >= step
+                            ? pwStrength.barCls
+                            : 'bg-black/[0.08] dark:bg-white/[0.1]'
+                        }`}
+                      />
+                    ))}
+                  </div>
+                  <p className={`text-[11px] font-medium ${pwStrength.textCls}`}>
+                    {pwStrength.label}
+                  </p>
                 </div>
-              </label>
+              )}
+            </div>
+            <button
+              type="submit"
+              disabled={busy}
+              className="w-full min-h-[48px] py-3 text-sm font-semibold text-white bg-[#007AFF] dark:bg-[#0A84FF] hover:opacity-90 disabled:opacity-50 rounded-2xl active:scale-[0.98] transition-all cursor-pointer"
+            >
+              {busy ? 'Please wait...' : isRegister ? 'Create Account' : 'Sign In'}
+            </button>
+            <div className="flex items-center justify-between text-xs pt-0.5">
               <button
-                type="submit"
-                disabled={busy}
-                className="w-full min-h-[48px] py-3 text-sm font-semibold text-white bg-[#007AFF] dark:bg-[#0A84FF] hover:opacity-90 disabled:opacity-50 rounded-2xl active:scale-[0.98] transition-all cursor-pointer"
+                type="button"
+                onClick={() => {
+                  setIsRegister((v) => !v);
+                  setError(null);
+                  setNotice(null);
+                }}
+                className="text-[#007AFF] dark:text-[#0A84FF] font-medium hover:underline cursor-pointer min-h-[40px]"
               >
-                {busy ? 'Please wait...' : isRegister ? 'Create Account' : 'Sign In'}
+                {isRegister ? 'Have an account? Sign in' : 'Create new account'}
               </button>
-              <div className="flex items-center justify-between text-xs pt-1">
+              {!isRegister && (
+                <button
+                  type="button"
+                  onClick={handleResetPassword}
+                  className="text-[#8E8E93] hover:underline cursor-pointer min-h-[40px]"
+                >
+                  Forgot password?
+                </button>
+              )}
+            </div>
+          </form>
+        )}
+
+        {tab === 'sms' && (
+          <div className="space-y-4">
+            {!smsConfirmation ? (
+              <form onSubmit={handleSendSms} className="space-y-4">
+                {renderCountryPhoneInput('Mobile Number (SMS OTP)')}
+                <button
+                  type="submit"
+                  disabled={
+                    busy ||
+                    cooldown > 0 ||
+                    !isValidE164(formattedE164) ||
+                    (useVisibleCaptcha && !captchaSolved)
+                  }
+                  className="w-full min-h-[48px] py-3 text-sm font-semibold text-white bg-[#007AFF] dark:bg-[#0A84FF] hover:opacity-90 disabled:opacity-50 rounded-2xl active:scale-[0.98] transition-all cursor-pointer"
+                >
+                  {cooldown > 0
+                    ? `Resend in ${cooldown}s`
+                    : busy
+                      ? 'Sending OTP...'
+                      : 'Send 6-Digit SMS OTP'}
+                </button>
                 <button
                   type="button"
                   onClick={() => {
-                    setIsRegister((v) => !v);
+                    setUseVisibleCaptcha((v) => !v);
                     setError(null);
-                    setNotice(null);
                   }}
-                  className="text-[#007AFF] dark:text-[#0A84FF] font-medium hover:underline cursor-pointer min-h-[40px]"
+                  className="w-full min-h-[40px] text-[11px] text-[#8E8E93] hover:underline cursor-pointer"
                 >
-                  {isRegister ? 'Have an account? Sign in' : 'Create new account'}
+                  {useVisibleCaptcha
+                    ? 'Switch to automatic reCAPTCHA'
+                    : 'OTP not sending? Show "I\'m not a robot" checkbox'}
                 </button>
-                {!isRegister && (
-                  <button
-                    type="button"
-                    onClick={handleResetPassword}
-                    className="text-[#8E8E93] hover:underline cursor-pointer min-h-[40px]"
-                  >
-                    Forgot password?
-                  </button>
-                )}
-              </div>
-            </form>
-          )}
-
-          {tab === 'sms' && (
-            <div className="space-y-4">
-              {!smsConfirmation ? (
-                <form onSubmit={handleSendSms} className="space-y-4">
-                  {renderCountryPhoneInput('Mobile Number (SMS OTP)')}
-                  <button
-                    type="submit"
-                    disabled={
-                      busy ||
-                      cooldown > 0 ||
-                      !isValidE164(formattedE164) ||
-                      (useVisibleCaptcha && !captchaSolved)
-                    }
-                    className="w-full min-h-[48px] py-3 text-sm font-semibold text-white bg-[#007AFF] dark:bg-[#0A84FF] hover:opacity-90 disabled:opacity-50 rounded-2xl active:scale-[0.98] transition-all cursor-pointer"
-                  >
-                    {cooldown > 0
-                      ? `Resend in ${cooldown}s`
-                      : busy
-                        ? 'Sending OTP...'
-                        : 'Send SMS OTP'}
-                  </button>
+              </form>
+            ) : (
+              <form onSubmit={handleVerifySms} className="space-y-4">
+                <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-300 bg-[#F2F2F7] dark:bg-[#242936] px-3.5 py-2.5 rounded-xl">
+                  <span>
+                    Code sent to <strong className="font-mono">{sentToPhone}</strong>
+                  </span>
                   <button
                     type="button"
                     onClick={() => {
-                      setUseVisibleCaptcha((v) => !v);
+                      setSmsConfirmation(null);
+                      setOtpCode('');
                       setError(null);
+                      setNotice(null);
+                      clearRecaptcha();
                     }}
-                    className="w-full min-h-[40px] text-[11px] text-[#8E8E93] hover:underline cursor-pointer"
+                    className="text-[#007AFF] dark:text-[#0A84FF] font-semibold hover:underline cursor-pointer"
                   >
-                    {useVisibleCaptcha
-                      ? 'Switch to automatic reCAPTCHA'
-                      : "OTP not sending? Show \"I'm not a robot\" checkbox"}
+                    Change
                   </button>
-                </form>
-              ) : (
-                <form onSubmit={handleVerifySms} className="space-y-4">
-                  <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-300 bg-[#F2F2F7] dark:bg-[#2C2C2E] px-3.5 py-2.5 rounded-xl">
-                    <span>
-                      Code sent to <strong className="font-mono">{sentToPhone}</strong>
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSmsConfirmation(null);
-                        setOtpCode('');
-                        setError(null);
-                        setNotice(null);
-                        clearRecaptcha();
-                      }}
-                      className="text-[#007AFF] dark:text-[#0A84FF] font-semibold hover:underline cursor-pointer"
-                    >
-                      Change
-                    </button>
-                  </div>
-                  <label className="block space-y-1.5 text-xs text-slate-600 dark:text-slate-300">
-                    <span>6-Digit SMS Verification Code</span>
-                    <input
-                      required
-                      maxLength={6}
-                      inputMode="numeric"
-                      autoComplete="one-time-code"
-                      value={otpCode}
-                      onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ''))}
-                      placeholder="123456"
-                      className="w-full min-h-[48px] px-3 py-2 text-center text-lg tracking-widest font-mono bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[#0B1F3A] dark:text-white border border-black/[0.06] dark:border-white/[0.1] rounded-xl focus:outline-none focus:border-[#007AFF]"
-                    />
+                </div>
+                <div className="space-y-2">
+                  <label className="block text-xs font-medium text-slate-600 dark:text-slate-300">
+                    Enter 6-Digit Verification Code
                   </label>
-                  <button
-                    type="submit"
-                    disabled={busy || otpCode.length < 6}
-                    className="w-full min-h-[48px] py-3 text-sm font-semibold text-white bg-[#007AFF] dark:bg-[#0A84FF] hover:opacity-90 disabled:opacity-50 rounded-2xl active:scale-[0.98] transition-all cursor-pointer"
-                  >
-                    {busy ? 'Verifying...' : 'Verify & Sign In'}
-                  </button>
+                  <OtpDigitBoxes value={otpCode} onChange={setOtpCode} disabled={busy} />
+                </div>
+                <button
+                  type="submit"
+                  disabled={busy || otpCode.length < 6}
+                  className="w-full min-h-[48px] py-3 text-sm font-semibold text-white bg-[#007AFF] dark:bg-[#0A84FF] hover:opacity-90 disabled:opacity-50 rounded-2xl active:scale-[0.98] transition-all cursor-pointer"
+                >
+                  {busy ? 'Verifying...' : 'Verify & Sign In'}
+                </button>
+                <button
+                  type="button"
+                  disabled={busy || cooldown > 0}
+                  onClick={sendSmsCode}
+                  className="w-full min-h-[40px] text-xs text-[#8E8E93] hover:underline disabled:opacity-50 cursor-pointer"
+                >
+                  {cooldown > 0 ? `Resend OTP in ${cooldown}s` : 'Resend SMS OTP'}
+                </button>
+              </form>
+            )}
+          </div>
+        )}
+
+        {tab === 'whatsapp' && (
+          <div className="space-y-4">
+            {!firebaseServices.functionsBaseUrl && (
+              <div className="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 text-xs text-amber-900 dark:text-amber-200 leading-relaxed">
+                WhatsApp Cloud API requires <code className="font-mono">VITE_FUNCTIONS_BASE_URL</code> and Meta Cloud API secrets configured in Cloud Functions. Use Google, Email, or SMS OTP if your Functions URL is not deployed yet.
+              </div>
+            )}
+            {!waSent ? (
+              <form onSubmit={handleSendWhatsApp} className="space-y-4">
+                {renderCountryPhoneInput('WhatsApp Mobile Number')}
+                <button
+                  type="submit"
+                  disabled={
+                    busy ||
+                    cooldown > 0 ||
+                    !isValidE164(formattedE164) ||
+                    !firebaseServices.functionsBaseUrl
+                  }
+                  className="w-full min-h-[48px] py-3 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 rounded-2xl active:scale-[0.98] transition-all cursor-pointer"
+                >
+                  {cooldown > 0
+                    ? `Resend in ${cooldown}s`
+                    : busy
+                      ? 'Sending WhatsApp OTP...'
+                      : 'Send 6-Digit WhatsApp OTP'}
+                </button>
+              </form>
+            ) : (
+              <form onSubmit={handleVerifyWhatsApp} className="space-y-4">
+                <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-300 bg-[#F2F2F7] dark:bg-[#242936] px-3.5 py-2.5 rounded-xl">
+                  <span>
+                    WhatsApp OTP sent to <strong className="font-mono">{sentToPhone}</strong>
+                  </span>
                   <button
                     type="button"
-                    disabled={busy || cooldown > 0}
-                    onClick={sendSmsCode}
-                    className="w-full min-h-[40px] text-xs text-[#8E8E93] hover:underline disabled:opacity-50 cursor-pointer"
+                    onClick={() => {
+                      setWaSent(false);
+                      setOtpCode('');
+                      setError(null);
+                      setNotice(null);
+                    }}
+                    className="text-[#007AFF] dark:text-[#0A84FF] font-semibold hover:underline cursor-pointer"
                   >
-                    {cooldown > 0 ? `Resend OTP in ${cooldown}s` : 'Resend SMS OTP'}
+                    Change
                   </button>
-                </form>
-              )}
-            </div>
-          )}
+                </div>
+                <div className="space-y-2">
+                  <label className="block text-xs font-medium text-slate-600 dark:text-slate-300">
+                    Enter 6-Digit WhatsApp Code
+                  </label>
+                  <OtpDigitBoxes value={otpCode} onChange={setOtpCode} disabled={busy} />
+                </div>
+                <button
+                  type="submit"
+                  disabled={busy || otpCode.length < 6}
+                  className="w-full min-h-[48px] py-3 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 rounded-2xl active:scale-[0.98] transition-all cursor-pointer"
+                >
+                  {busy ? 'Verifying...' : 'Verify WhatsApp & Sign In'}
+                </button>
+              </form>
+            )}
+          </div>
+        )}
 
-          {/* Persistent host so Google reCAPTCHA never references a detached/null node on tab change */}
-          <div
-            ref={recaptchaHostRef}
-            className={
-              tab === 'sms' && useVisibleCaptcha && !smsConfirmation
-                ? 'flex justify-center pt-1 overflow-x-auto'
-                : 'hidden'
-            }
-          />
+        {/* Persistent host so Google reCAPTCHA never references a detached/null node on tab change */}
+        <div
+          ref={recaptchaHostRef}
+          className={
+            tab === 'sms' && useVisibleCaptcha && !smsConfirmation
+              ? 'flex justify-center pt-1 overflow-x-auto'
+              : 'hidden'
+          }
+        />
+      </div>
+    );
+
+    if (isApk) {
+      return (
+        <div className="py-2 space-y-4">
+          <div className="bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] rounded-[26px] p-5 shadow-xs space-y-5">
+            <div className="flex items-center gap-3.5 pb-4 border-b border-black/[0.06] dark:border-white/[0.08]">
+              <img
+                src={trophyEmblemUrl}
+                alt="REHAN CRICKET LIVE"
+                referrerPolicy="no-referrer"
+                className="w-12 h-12 rounded-2xl object-cover shrink-0 border border-black/[0.08] dark:border-white/[0.12]"
+              />
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-[#C69320] dark:text-[#E5B84B]">
+                  REHAN CRICKET LIVE
+                </p>
+                <p className="text-xs text-[#8E8E93] truncate">
+                  Tournament, Scorer &amp; Broadcast Access
+                </p>
+              </div>
+            </div>
+            {authFormCard}
+          </div>
+        </div>
+      );
+    }
+
+    return (
+      <div className="max-w-4xl mx-auto py-6">
+        <div className="grid grid-cols-1 lg:grid-cols-12 bg-white dark:bg-[#131722] border border-black/[0.08] dark:border-white/[0.09] rounded-3xl overflow-hidden apple-web-window">
+          {/* Apple Studio Showcase Left Rail */}
+          <div className="lg:col-span-5 bg-gradient-to-b from-[#071426] via-[#0B1F3A] to-[#08172C] text-white p-7 flex flex-col justify-between gap-6">
+            <div className="space-y-4">
+              <img
+                src={trophyEmblemUrl}
+                alt="REHAN CRICKET LIVE Emblem"
+                referrerPolicy="no-referrer"
+                className="w-20 h-20 rounded-2xl object-cover border border-white/15"
+              />
+              <div className="space-y-2">
+                <p className="text-xs font-semibold text-[#E5B84B]">
+                  REHAN CRICKET LIVE
+                </p>
+                <h2 className="text-2xl font-display font-bold leading-snug">
+                  Match Scoring, Auction &amp; OBS Broadcast Control
+                </h2>
+                <p className="text-xs text-slate-300 leading-relaxed">
+                  Role-protected operator access with server-verified bids, real-time score synchronization, and custom broadcast overlays.
+                </p>
+              </div>
+            </div>
+            <div className="pt-4 border-t border-white/10 text-[11px] text-slate-300 space-y-1">
+              <p>Supported Sign-In Methods</p>
+              <p className="text-white font-medium">
+                Google · Email &amp; Password · SMS OTP · WhatsApp OTP
+              </p>
+            </div>
+          </div>
+
+          <div className="lg:col-span-7 p-6 sm:p-8">{authFormCard}</div>
         </div>
       </div>
     );
@@ -595,7 +940,7 @@ export function AuthGate({
   if (profile?.status === 'suspended') {
     return (
       <div className="max-w-lg mx-auto py-12">
-        <div className="bg-white dark:bg-[#0F1D33] border border-red-200 dark:border-red-900 rounded-2xl p-8 space-y-4 text-center">
+        <div className="bg-white dark:bg-[#1C1C1E] border border-red-200 dark:border-red-900 rounded-2xl p-8 space-y-4 text-center">
           <h1 className="text-xl font-display font-bold text-red-700 dark:text-red-300">
             Account Suspended
           </h1>
@@ -606,7 +951,7 @@ export function AuthGate({
           <button
             type="button"
             onClick={signOut}
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold bg-[#0B1F3A] text-white rounded-lg cursor-pointer"
+            className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold bg-[#0B1F3A] text-white rounded-xl cursor-pointer"
           >
             <LogOut className="w-3.5 h-3.5" />
             Sign Out
@@ -634,9 +979,15 @@ export function AuthGate({
       }
     };
 
+    const handleCopyUid = () => {
+      navigator.clipboard?.writeText(firebaseUser.uid).catch(() => {});
+      setCopiedUid(true);
+      window.setTimeout(() => setCopiedUid(false), 1800);
+    };
+
     return (
-      <div className="max-w-xl mx-auto py-10 space-y-6">
-        <div className="bg-white dark:bg-[#0F1D33] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 space-y-5">
+      <div className="max-w-xl mx-auto py-8 space-y-6">
+        <div className="bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.1] rounded-3xl p-6 sm:p-8 space-y-5 apple-web-window">
           <div className="space-y-1.5">
             <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#C69320] dark:text-[#E5B84B]">
               <ShieldCheck className="w-4 h-4" />
@@ -653,19 +1004,29 @@ export function AuthGate({
             </p>
           </div>
 
-          <div className="p-4 rounded-xl bg-[#F4F7FB] dark:bg-[#081222] border border-slate-200 dark:border-slate-800 space-y-1.5 text-xs">
-            <p className="text-slate-500 dark:text-slate-400">
-              Your Firebase UID (share with Super Admin):
-            </p>
-            <p className="font-mono font-semibold text-[#0B1F3A] dark:text-slate-100 break-all select-all">
-              {firebaseUser.uid}
-            </p>
+          <div className="p-4 rounded-2xl bg-[#F2F2F7] dark:bg-[#242936] border border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-3 text-xs">
+            <div className="min-w-0 space-y-1">
+              <p className="text-slate-500 dark:text-slate-400">
+                Your Firebase UID (share with Super Admin):
+              </p>
+              <p className="font-mono font-semibold text-[#0B1F3A] dark:text-slate-100 break-all select-all">
+                {firebaseUser.uid}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handleCopyUid}
+              className="min-h-[40px] px-3 py-2 inline-flex items-center gap-1.5 rounded-xl bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.1] text-xs font-semibold text-[#007AFF] dark:text-[#0A84FF] shrink-0 cursor-pointer"
+            >
+              {copiedUid ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+              <span>{copiedUid ? 'Copied' : 'Copy UID'}</span>
+            </button>
           </div>
 
           {firebaseServices.functionsBaseUrl && (
             <form
               onSubmit={handleBootstrap}
-              className="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-3"
+              className="pt-4 border-t border-black/[0.06] dark:border-white/[0.08] space-y-3"
             >
               <h2 className="text-sm font-semibold text-[#0B1F3A] dark:text-white">
                 First-Time Super Admin Bootstrap
@@ -687,7 +1048,7 @@ export function AuthGate({
                     value={setupSecret}
                     onChange={(e) => setSetupSecret(e.target.value)}
                     placeholder="Enter server bootstrap secret"
-                    className="w-full px-3 py-2 pr-10 text-sm bg-white dark:bg-[#081222] border border-slate-200 dark:border-slate-700 rounded-lg"
+                    className="w-full min-h-[44px] px-3.5 py-2 pr-10 text-sm bg-[#F2F2F7] dark:bg-[#242936] border border-black/[0.06] dark:border-white/[0.1] rounded-xl"
                   />
                   <button
                     type="button"
@@ -701,7 +1062,7 @@ export function AuthGate({
                 <button
                   type="submit"
                   disabled={busy}
-                  className="px-4 py-2 text-xs font-semibold text-white bg-[#1D4ED8] hover:bg-[#1E40AF] rounded-lg whitespace-nowrap cursor-pointer"
+                  className="min-h-[44px] px-4 py-2 text-xs font-semibold text-white bg-[#007AFF] hover:opacity-90 rounded-xl whitespace-nowrap cursor-pointer"
                 >
                   Claim Role
                 </button>
@@ -709,11 +1070,11 @@ export function AuthGate({
             </form>
           )}
 
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200 dark:border-slate-800">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-black/[0.06] dark:border-white/[0.08]">
             <button
               type="button"
               onClick={refreshProfile}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#0B1F3A] dark:text-white border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+              className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-[#0B1F3A] dark:text-white border border-black/[0.1] dark:border-white/[0.15] rounded-xl hover:bg-black/[0.04] dark:hover:bg-white/[0.06] cursor-pointer"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               Re-check Role
@@ -721,7 +1082,7 @@ export function AuthGate({
             <button
               type="button"
               onClick={signOut}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-red-700 dark:text-red-300 border border-red-200 dark:border-red-900 rounded-lg hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
+              className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-red-700 dark:text-red-300 border border-red-200 dark:border-red-900 rounded-xl hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" />
               Sign Out
