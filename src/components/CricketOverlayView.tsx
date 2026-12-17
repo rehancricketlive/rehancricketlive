@@ -142,12 +142,14 @@ function ballBadgeClass(token: string): string {
 interface CricketOverlayViewProps {
   matchId?: string;
   stateOverride?: CricketMatchState;
+  themeOverride?: BroadcastTheme;
   previewMode?: boolean;
 }
 
 export function CricketOverlayView({
   matchId,
   stateOverride,
+  themeOverride,
   previewMode = false,
 }: CricketOverlayViewProps) {
   const [params] = useSearchParams();
@@ -163,7 +165,7 @@ export function CricketOverlayView({
 
   const m = stateOverride ?? liveState;
   const themeKey: BroadcastTheme =
-    (params.get('theme') as BroadcastTheme) || m.theme || 'royal_gold';
+    themeOverride || (params.get('theme') as BroadcastTheme) || m.theme || 'royal_gold';
   const th = THEME_MAP[themeKey] ?? THEME_MAP.royal_gold;
 
   const isTransparent =

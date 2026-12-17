@@ -185,14 +185,7 @@ function ShellLayout() {
               </AuthGate>
             }
           />
-          <Route
-            path="/broadcast"
-            element={
-              <AuthGate title="Broadcast Studio Sign In">
-                <BroadcastStudioView />
-              </AuthGate>
-            }
-          />
+          <Route path="/broadcast" element={<BroadcastStudioView />} />
           <Route path="/overlay" element={<BroadcastOverlayView />} />
           <Route path="/cricket-overlay" element={<CricketOverlayView />} />
           <Route path="*" element={<Navigate to="/live" replace />} />

@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
-import { Copy, Check, ExternalLink, Gavel, Trophy, Upload } from 'lucide-react';
+import { Copy, Check, ExternalLink, Gavel, Lock, Radio, Trophy, Upload, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTournamentData } from '../hooks/useTournamentData';
 import { updateBroadcastConfig, uploadImageAsset } from '../services/auctionService';
 import type { BroadcastScene, BroadcastTheme } from '../types/auction';
+import { AuthGate } from './AuthGate';
 import { BroadcastOverlayView } from './BroadcastOverlayView';
 import { CricketControlPanel } from './CricketControlPanel';
+import { CricketOverlayView } from './CricketOverlayView';
 
 const SCENES: Array<{ id: BroadcastScene; label: string }> = [
   { id: 'full_auction', label: 'Full Auction' },
@@ -37,11 +39,15 @@ export function BroadcastStudioView() {
   const [breakMsg, setBreakMsg] = useState('');
   const [bgUrl, setBgUrl] = useState('');
   const [copied, setCopied] = useState(false);
+  const [copiedCricketKey, setCopiedCricketKey] = useState<string | null>(null);
+  const [previewTheme, setPreviewTheme] = useState<BroadcastTheme>('royal_gold');
+  const [showSignInSheet, setShowSignInSheet] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
 
   const t = data.activeTournament;
   const cfg = data.broadcast;
+  const canControl = Boolean(isAuctionAdmin && profile);
 
   useEffect(() => {
     if (!cfg) return;
@@ -53,24 +59,23 @@ export function BroadcastStudioView() {
     setBgUrl(cfg.customBackgroundUrl ?? '');
   }, [cfg]);
 
-  if (!isAuctionAdmin) {
-    return (
-      <div className="bg-white dark:bg-[#0F1D33] border border-slate-200 dark:border-slate-800 rounded-xl p-8 text-center text-sm text-slate-600 dark:text-slate-300">
-        Broadcast control studio is restricted to Super Admin and Auction Admin accounts.
-      </div>
-    );
-  }
+  useEffect(() => {
+    if (canControl && showSignInSheet) {
+      setShowSignInSheet(false);
+    }
+  }, [canControl, showSignInSheet]);
 
-  if (!profile) {
-    return null;
-  }
+  const matchId = t?.id || 'live-main';
+  const cricketBaseUrl = `${window.location.origin}${window.location.pathname}#/cricket-overlay?match=${encodeURIComponent(matchId)}&theme=${previewTheme}`;
+  const cricketTransparentUrl = `${cricketBaseUrl}&transparent=1`;
+  const cricketChromaUrl = `${cricketBaseUrl}&chroma=1`;
 
   const overlayUrl = t
     ? `${window.location.origin}${window.location.pathname}#/overlay?mode=auction&tournament=${encodeURIComponent(t.id)}${cfg?.chromaKeyEnabled ? '&chroma=1' : ''}`
-    : '';
+    : `${window.location.origin}${window.location.pathname}#/overlay?mode=auction`;
 
   const pushPatch = async (patch: Parameters<typeof updateBroadcastConfig>[2], message?: string) => {
-    if (!t) return;
+    if (!t || !profile) return;
     try {
       await updateBroadcastConfig(profile, t.id, patch);
       if (message) {
@@ -87,6 +92,12 @@ export function BroadcastStudioView() {
     navigator.clipboard?.writeText(overlayUrl).catch(() => {});
     setCopied(true);
     window.setTimeout(() => setCopied(false), 2000);
+  };
+
+  const handleCopyCricket = (key: string, url: string) => {
+    navigator.clipboard?.writeText(url).catch(() => {});
+    setCopiedCricketKey(key);
+    window.setTimeout(() => setCopiedCricketKey(null), 1800);
   };
 
   const handleBgUpload = async (file: File) => {
@@ -159,18 +170,149 @@ export function BroadcastStudioView() {
         </div>
       </div>
 
+      {!canControl && (
+        <div className="bg-white dark:bg-[#1C1C1E] border border-[#007AFF]/25 dark:border-[#0A84FF]/30 rounded-[22px] p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 shadow-xs">
+          <div className="flex items-start gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-xl bg-[#EBF3FC] dark:bg-[#0A84FF]/15 text-[#007AFF] dark:text-[#0A84FF] flex items-center justify-center shrink-0">
+              <Radio className="w-5 h-5" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-[#0B1F3A] dark:text-white">
+                Broadcast Studio Preview Mode
+              </p>
+              <p className="text-xs text-[#8E8E93] leading-relaxed">
+                Copy OBS / PRISM Browser Source URLs and preview live overlays below. Sign in as a
+                Broadcast Operator or Admin to push live scores and scene switches.
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowSignInSheet(true)}
+            className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#007AFF] dark:bg-[#0A84FF] rounded-xl active:scale-95 transition-transform whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <Lock className="w-3.5 h-3.5" />
+            <span>Sign In to Control Live</span>
+          </button>
+        </div>
+      )}
+
       {studioMode === 'cricket' ? (
-        <CricketControlPanel
-          matchId={t?.id || 'live-main'}
-          defaultSeries={t?.name || 'REHAN CRICKET LIVE'}
-          profile={profile}
-          auctionTeams={data.teams}
-          auctionPlayers={data.players}
-        />
+        canControl && profile ? (
+          <CricketControlPanel
+            matchId={matchId}
+            defaultSeries={t?.name || 'REHAN CRICKET LIVE'}
+            profile={profile}
+            auctionTeams={data.teams}
+            auctionPlayers={data.players}
+          />
+        ) : (
+          <div className="space-y-5">
+            <section className="bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] rounded-[24px] p-4 sm:p-5 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 className="text-sm font-semibold text-[#0B1F3A] dark:text-white">
+                    Live Cricket Broadcast Feed (16:9)
+                  </h2>
+                  <p className="text-xs text-[#8E8E93]">
+                    Preview themes and copy your OBS Studio / PRISM Live Browser Source link.
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleCopyCricket('std', cricketBaseUrl)}
+                    className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium bg-[#F2F2F7] dark:bg-[#2C2C2E] rounded-xl cursor-pointer"
+                  >
+                    {copiedCricketKey === 'std' ? (
+                      <Check className="w-3.5 h-3.5 text-emerald-600" />
+                    ) : (
+                      <Copy className="w-3.5 h-3.5" />
+                    )}
+                    <span>{copiedCricketKey === 'std' ? 'Copied' : 'OBS Standard'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleCopyCricket('tr', cricketTransparentUrl)}
+                    className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium bg-[#F2F2F7] dark:bg-[#2C2C2E] rounded-xl cursor-pointer"
+                  >
+                    {copiedCricketKey === 'tr' ? (
+                      <Check className="w-3.5 h-3.5 text-emerald-600" />
+                    ) : (
+                      <Copy className="w-3.5 h-3.5" />
+                    )}
+                    <span>{copiedCricketKey === 'tr' ? 'Copied' : 'Transparent'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleCopyCricket('ch', cricketChromaUrl)}
+                    className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium bg-[#F2F2F7] dark:bg-[#2C2C2E] rounded-xl cursor-pointer"
+                  >
+                    {copiedCricketKey === 'ch' ? (
+                      <Check className="w-3.5 h-3.5 text-emerald-600" />
+                    ) : (
+                      <Copy className="w-3.5 h-3.5" />
+                    )}
+                    <span>{copiedCricketKey === 'ch' ? 'Copied' : 'Chroma'}</span>
+                  </button>
+                  <a
+                    href={cricketBaseUrl}
+                    className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#007AFF] dark:bg-[#0A84FF] rounded-xl"
+                  >
+                    <span>Open TV Overlay</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                </div>
+              </div>
+
+              <CricketOverlayView matchId={matchId} themeOverride={previewTheme} previewMode />
+
+              <div className="pt-2 border-t border-black/[0.06] dark:border-white/[0.08] flex flex-wrap items-center justify-between gap-3">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 flex-1">
+                  {THEMES.map((th) => (
+                    <button
+                      key={th.id}
+                      type="button"
+                      onClick={() => setPreviewTheme(th.id)}
+                      className={`min-h-[40px] px-3 py-2 text-xs font-semibold rounded-xl transition-all cursor-pointer ${
+                        previewTheme === th.id
+                          ? 'bg-[#0B1F3A] dark:bg-[#0A84FF] text-white'
+                          : 'bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[#0B1F3A] dark:text-white'
+                      }`}
+                    >
+                      {th.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </section>
+          </div>
+        )
       ) : !t ? (
         <div className="bg-white dark:bg-[#1C1C1E] border border-black/[0.06] dark:border-white/[0.08] rounded-[24px] p-8 text-center text-sm text-[#8E8E93]">
           Create a tournament in the <strong>Admin</strong> tab to activate the Auction Overlay.
           (Cricket Live Match Overlay works immediately without a tournament!)
+        </div>
+      ) : !canControl ? (
+        <div className="space-y-5">
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            <button
+              type="button"
+              onClick={handleCopyUrl}
+              className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.1] rounded-xl cursor-pointer"
+            >
+              {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+              {copied ? 'OBS URL Copied' : 'Copy Auction OBS URL'}
+            </button>
+            <a
+              href={overlayUrl}
+              className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#007AFF] dark:bg-[#0A84FF] rounded-xl"
+            >
+              Open Overlay
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+          </div>
+          <BroadcastOverlayView tournamentId={t.id} previewMode />
         </div>
       ) : (
         <>
@@ -407,6 +549,36 @@ export function BroadcastStudioView() {
         </section>
       </div>
         </>
+      )}
+
+      {/* Inline Operator Sign-In Sheet (keeps Broadcast Studio separate from Admin page) */}
+      {showSignInSheet && !canControl && (
+        <div
+          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
+          onClick={() => setShowSignInSheet(false)}
+        >
+          <div
+            className="ios-sheet-enter w-full sm:max-w-lg max-h-[90vh] overflow-y-auto bg-[#F2F2F7] dark:bg-black rounded-t-[28px] sm:rounded-[28px] p-4 sm:p-6 pb-safe"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between pb-2">
+              <span className="text-xs font-semibold text-[#8E8E93]">
+                Broadcast Studio Authentication
+              </span>
+              <button
+                type="button"
+                aria-label="Close sign in"
+                onClick={() => setShowSignInSheet(false)}
+                className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full bg-white dark:bg-[#1C1C1E] text-slate-600 dark:text-slate-300 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <AuthGate title="Broadcast Operator Sign In">
+              <div />
+            </AuthGate>
+          </div>
+        </div>
       )}
     </div>
   );
